@@ -1,0 +1,14 @@
+# Aarick's Coding Plan Value Index
+
+How many five-hour windows fit in my weekly coding quota? I compare four subscriptions using estimates from my own work on one computer. Model choice, cache behavior and the kind of code I write all affect the result. The numbers are personal estimates. Only the providers can state their official limits.
+
+[Open the English entry point](index.html) after downloading the repository. Open `index.html` directly in a browser to use the dashboard offline. To host it, serve the repository root as static files. No build, account or API key is required. The header switches between English, German and Chinese. You can also use `?lang=de` or `?lang=zh`.
+
+## Reading the index
+
+- The quota view estimates weekly capacity in units of a full five-hour window. The estimate uses changes within windows and accounts for rounding.
+- The API view prices observed token types at the corresponding standard API rates. It estimates the equivalent cost of the same workload. It cannot predict a subscription bill.
+- The task view divides that value by the mean cost per task from [Artificial Analysis FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0). Task mix and the coding environment affect the comparison.
+- History & Method explains the observations, assumptions and sources of uncertainty.
+
+The [latest snapshot](data/latest.json) and [history](data/history.json) contain aggregates. The offline bundle mirrors those two files. The local collector, individual observations, account details and conversation logs stay private.

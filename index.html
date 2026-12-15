@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aarick's Coding Plan Value Index — personal, subjective estimates</title>
+  <meta name="description" content="Aarick's personal, subjective estimates of how much quota four AI coding subscriptions include, converted into official API dollar value and FrontierCode 2.0 tasks. Updated weekly." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("cpt-theme");
+        var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-main">
+        <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="header.eyebrow">Personal usage log · Subjective estimates</span></div>
+        <h1 class="site-title">Aarick's Coding Plan Value Index</h1>
+        <p class="site-subtitle" data-i18n="header.subtitle">
+          How much 5-hour and weekly quota Aarick's own AI coding subscriptions seem to include, converted into official API dollar value and
+          <a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0" target="_blank" rel="noopener">Artificial Analysis FrontierCode 2.0</a>
+          task capacity.
+        </p>
+        <p class="site-notice" role="note">
+          <strong data-i18n="header.noticeTitle">Personal and highly subjective.</strong>
+          <span data-i18n="header.noticeBody">Every number on this page is inferred from Aarick's own day-to-day usage on a single machine and is shaped by Aarick's workflows, model choices, prompts and caching habits. It is not an objective measurement and not an official vendor limit; other usage patterns will give different results.</span>
+          <strong data-i18n="header.noticeCadence">Updated weekly.</strong>
+        </p>
+      </div>
+      <div class="header-actions">
+        <span class="meta-pill" id="meta-updated">Loading snapshot…</span>
+        <div class="seg-control lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:header.langLabel">
+          <button type="button" class="seg-opt active" data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
+          <button type="button" class="seg-opt" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button>
+          <button type="button" class="seg-opt" data-lang="zh" lang="zh-CN" title="中文" aria-pressed="false">中文</button>
+        </div>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-i18n-attr="aria-label:theme.toggleLabel">Theme</button>
+      </div>
+    </header>
+
+    <nav class="nav-bar" aria-label="Comparison views" data-i18n-attr="aria-label:nav.label">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" data-tab="tasks" data-i18n="tab.tasks">Task Value (FC 2.0)</button>
+        <button class="tab-btn" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="false" data-tab="api" data-i18n="tab.api">API Value ($)</button>
+        <button class="tab-btn" role="tab" id="tab-quota" aria-controls="panel-quota" aria-selected="false" data-tab="quota" data-i18n="tab.quota">Quota (5h vs Wk)</button>
+        <button class="tab-btn" role="tab" id="tab-benchmarks" aria-controls="panel-benchmarks" aria-selected="false" data-tab="benchmarks" data-i18n="tab.benchmarks">Model Benchmarks</button>
+        <button class="tab-btn" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" data-tab="history" data-i18n="tab.history">History &amp; Method</button>
+      </div>
+
+      <div class="controls-bar" id="global-controls">
+        <div class="control-group">
+          <span class="control-label" data-i18n="controls.billing">Billing</span>
+          <div class="seg-control" data-control="billing">
+            <button type="button" class="seg-opt active" data-value="monthly" data-i18n="controls.monthly">Monthly</button>
+            <button type="button" class="seg-opt" data-value="annual" data-i18n="controls.annual">Annual</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <span class="control-label" data-i18n="controls.claudeCache">Claude Cache</span>
+          <div class="seg-control" data-control="cacheMode">
+            <button type="button" class="seg-opt active" data-value="observed" data-i18n="controls.observed1h">Observed 1h ($8/M)</button>
+            <button type="button" class="seg-opt" data-value="matched5m" data-i18n="controls.matched5m">Matched 5m ($5/M)</button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <section class="tab-panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks"></section>
+      <section class="tab-panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden></section>
+      <section class="tab-panel" id="panel-quota" role="tabpanel" aria-labelledby="tab-quota" hidden></section>
+      <section class="tab-panel" id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" hidden></section>
+      <section class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden></section>
+    </main>
+
+    <footer class="site-footer">
+      <span data-i18n="footer.note">Personal, subjective snapshot · No emails, file paths, account IDs or conversation logs are published.</span>
+      <span id="footer-source">Data: official API pricing &amp; Artificial Analysis FrontierCode-AA 2.0</span>
+    </footer>
+  </div>
+
+  <!-- Local file:// fallback bundle (also loads fresh JSON via fetch() over HTTP) -->
+  <script src="./data/latest.js"></script>
+  <!-- UI strings (English default, German, Chinese) and the language runtime -->
+  <script src="./i18n/en.js"></script>
+  <script src="./i18n/de.js"></script>
+  <script src="./i18n/zh.js"></script>
+  <script src="./i18n/runtime.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
