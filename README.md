@@ -12,3 +12,7 @@ How many five-hour windows fit in my weekly coding quota? I compare four subscri
 - History & Method explains the observations, assumptions and sources of uncertainty.
 
 The [latest snapshot](data/latest.json) and [history](data/history.json) contain aggregates. The offline bundle mirrors those two files. The local collector, individual observations, account details and conversation logs stay private.
+
+## Publishing
+
+The index is live at https://aarick.lol/coding-plan-tracker/. A push to `main` runs the [publish workflow](.github/workflows/publish.yml), which deploys this repository together with the [homepage](https://github.com/aarick-lol/aarick-lol.github.io) to Cloudflare Pages. The build and privacy checks live in the homepage repository.
