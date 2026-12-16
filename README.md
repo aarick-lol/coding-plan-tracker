@@ -10,7 +10,7 @@ Read the [design report](REPORT.md) before changing the interface. It documents 
 
 ## Reading the index
 
-The plan key below the introduction lists each plan with its subscription tier, list price and reference model. Quotas differ by tier, so every figure applies only to the tier and reference model shown. Each chart labels its rows the same way, and each numbered block is one full five-hour window. The Codex resets switch adds the quota that official OpenAI resets gave back, and lists each reset with its date.
+The plan key below the introduction lists each plan with its subscription tier, list price and reference model. Quotas differ by tier, so every figure applies only to the tier and reference model shown. Each chart labels its rows the same way. Each block is one full five-hour window: the quota view numbers the windows, the API view shows what one window is worth in dollars, and the task view shows how many FrontierCode tasks it covers. The Codex resets switch adds the quota that official OpenAI resets gave back, and lists each reset with its date.
 
 Select a plan in the task or API view to expand its pricing and workload details. The selection stays open while you compare billing and cache settings.
 

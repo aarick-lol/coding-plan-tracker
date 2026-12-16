@@ -98,7 +98,8 @@ window.CPT_I18N.zh = {
   "tasks.section.roi": "每美元订阅费可完成的任务量",
   "tasks.section.roiSubMonthly": "实色 = 月付 · 浅色 = 年付",
   "tasks.section.roiSubAnnual": "当前按年付的月均价计算",
-  "legend.block": "每格代表一个完整的 5 小时窗口。",
+  "legend.blockApi": "每格是一个完整的 5 小时窗口，数字为其等值 API 费用；末尾不足一格的部分按比例显示。",
+  "legend.blockTasks": "每格是一个完整的 5 小时窗口，数字为其可完成的任务数；末尾不足一格的部分按比例显示。",
   "legend.ref": "参考：{provider} {benchmark}（{n} 个任务）",
 
   "api.metric": "{usd}<span class='metric-unit'> / 周</span>",

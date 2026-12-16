@@ -98,7 +98,8 @@ window.CPT_I18N.en = {
   "tasks.section.roi": "Tasks per subscription dollar",
   "tasks.section.roiSubMonthly": "Solid = monthly · Shaded = annual",
   "tasks.section.roiSubAnnual": "Annualized monthly pricing active",
-  "legend.block": "Each block represents one full 5-hour window.",
+  "legend.blockApi": "Each block is one full 5-hour window and shows its API value. A partial last block shows its share.",
+  "legend.blockTasks": "Each block is one full 5-hour window and shows the tasks it covers. A partial last block shows its share.",
   "legend.ref": "Ref: {provider} {benchmark} ({n} tasks)",
 
   "api.metric": "{usd}<span class='metric-unit'> / wk</span>",

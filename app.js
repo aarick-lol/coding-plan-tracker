@@ -182,16 +182,20 @@
   }
 
   /**
-   * Numbered 5h blocks, each proportional to one window including the fractional tail. Quota restored by
-   * included resets continues the count in a lighter shade; a block that straddles both is split.
+   * 5h blocks, each proportional to one window including the fractional tail. Every full block shows the same
+   * figure, the value of one full window (`perWindow`, written by `format`); a partial block shows its share.
+   * Quota restored by included resets continues in a lighter shade and keeps the figure; a block that
+   * straddles both is split.
    */
-  function windowBlocks(standard, windows) {
+  function windowBlocks(standard, windows, perWindow, format) {
     return Array.from({ length: Math.ceil(windows) }, (_, i) => {
       const size = Math.min(1, windows - i);
       const share = Math.max(0, Math.min(size, standard - i)) / size;
       const kind = share >= 1 ? "seg" : share <= 0 ? "seg extra" : share >= 0.5 ? "seg split" : "seg split extra";
       const split = share > 0 && share < 1 ? `;--std:${(share * 100).toFixed(1)}%` : "";
-      return `<span class="${kind}" style="flex:${size.toFixed(4)}${split}"><span class="seg-num">${int(i + 1)}</span></span>`;
+      const label = format(perWindow * size);
+      // data-n is the label length: CSS hides a figure that is wider than its block.
+      return `<span class="${kind}" style="flex:${size.toFixed(4)}${split}"><span class="seg-num" data-n="${label.length}">${label}</span></span>`;
     }).join("");
   }
 
@@ -207,10 +211,10 @@
     })}</span>`;
   }
 
-  function capacityRow({ p, scale, marks = [], value, metric, secondary, details }) {
+  function capacityRow({ p, scale, marks = [], value, metric, secondary, details, blockValue, blockFormat }) {
     const standard = p.quota.weeklyTo5hRatio;
     const windows = standard * resetFactor(p);
-    const blocks = windowBlocks(standard, windows);
+    const blocks = windowBlocks(standard, windows, blockValue, blockFormat);
     const width = Math.min(100, (value / scale) * 100);
     return `
       <details class="capacity-row" data-plan="${esc(p.id)}">
@@ -315,6 +319,7 @@
     const interiorMarks = gridMarks.filter((v) => v > 0 && v < scaleMax);
     const cardsHtml = rows.map(({ p, m, eff, effCostTask }) => capacityRow({
       p, scale: scaleMax, marks: interiorMarks, value: m.weeklyTasks,
+      blockValue: m.full5hTasks, blockFormat: (n) => num(n, 1),
       metric: t("tasks.metric", { n: num(m.weeklyTasks, 1) }),
       secondary: t("tasks.apiPill", { usd: usd(m.weeklyApiUsd, 0) }),
       details: `
@@ -444,6 +449,7 @@
     const interiorMarks = gridMarks.filter((v) => v > 0 && v < scaleMax);
     const cardsHtml = rows.map(({ p, m, eff }) => capacityRow({
       p, scale: scaleMax, marks: interiorMarks, value: m.weeklyApiUsd,
+      blockValue: m.full5hApiUsd, blockFormat: (n) => usd(n, 0),
       metric: t("api.metric", { usd: usd(m.weeklyApiUsd, 0) }),
       secondary: t("api.pill", { usd: usd(m.monthlyApiUsd, 0) }),
       details: `
@@ -1195,7 +1201,7 @@
     if (showControls) {
       document.getElementById("comparison-title").innerHTML =
         STATE.tab === "tasks" ? t("tasks.section.capacity") : t("api.section.value");
-      document.getElementById("comparison-note").innerHTML = t("legend.block");
+      document.getElementById("comparison-note").innerHTML = STATE.tab === "tasks" ? t("legend.blockTasks") : t("legend.blockApi");
       renderResetNote();
     }
 

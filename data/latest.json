@@ -430,7 +430,7 @@
     {
       "id": "claude",
       "name": "Claude",
-      "tierLabel": "Team Standard",
+      "tierLabel": "Claude Team Standard",
       "flagshipModel": "claude-opus-5-5",
       "flagshipDisplayName": "Claude Opus 5.5",
       "flagshipEffort": "max",

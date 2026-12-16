@@ -98,7 +98,8 @@ window.CPT_I18N.de = {
   "tasks.section.roi": "Aufgaben pro Abo-Dollar",
   "tasks.section.roiSubMonthly": "Voll = monatlich · Hell = jährlich",
   "tasks.section.roiSubAnnual": "Jahrespreis (pro Monat) aktiv",
-  "legend.block": "Ein Block entspricht einem vollen 5-Stunden-Fenster.",
+  "legend.blockApi": "Jeder Block ist ein volles 5-Stunden-Fenster und zeigt dessen API-Gegenwert. Ein angebrochener letzter Block zeigt seinen Anteil.",
+  "legend.blockTasks": "Jeder Block ist ein volles 5-Stunden-Fenster und zeigt die damit lösbaren Aufgaben. Ein angebrochener letzter Block zeigt seinen Anteil.",
   "legend.ref": "Ref.: {provider} {benchmark} ({n} Aufgaben)",
 
   "api.metric": "{usd}<span class='metric-unit'> / Wo.</span>",
