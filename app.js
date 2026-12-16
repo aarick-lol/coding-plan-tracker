@@ -11,6 +11,7 @@
     tab: "tasks",
     billing: "monthly", // "monthly" | "annual"
     cacheMode: "observed", // "observed" | "matched5m"
+    resets: "exclude", // "exclude" | "include": official Codex resets
     trendMetric: "weeklyTasks",
     loadState: "loading", // "loading" | "ready" | "missing"
     data: null,
@@ -46,11 +47,46 @@
     return value || t("confidence.unknown");
   }
 
+  const DAY_MS = 86400000;
+  // Weekly and monthly values that grow with extra weekly quota. Per-5h values and $ per 1% stay.
+  const RESET_SCALED = new Set([
+    "weeklyApiUsd", "monthlyApiUsd", "apiMultiplierMonthly", "apiMultiplierAnnual",
+    "weeklyTasks", "monthlyTasks", "expectedSolvedWeekly", "expectedSolvedMonthly",
+    "tasksPerDollarMonthly", "tasksPerDollarAnnual", "solvedPerDollarMonthly",
+  ]);
+
+  /**
+   * Official Codex resets of one plan. Each restores the weekly quota used before it (weeklyUsedPct).
+   * The restored share is spread over the tracked weeks (at least one) up to the snapshot date.
+   */
+  function resetInfo(plan) {
+    const resets = (STATE.data && STATE.data.officialResets) || {};
+    const events = (resets.events || []).filter((e) => e.planId === plan.id);
+    const restored = events.reduce((sum, e) => sum + (Number(e.weeklyUsedPct) || 0) / 100, 0);
+    const weeks = trackedWeeks();
+    return { events, restored, weeks, perWeek: restored / weeks };
+  }
+
+  /** Weeks from the start of reset tracking to the snapshot date, at least one. */
+  function trackedWeeks() {
+    const resets = (STATE.data && STATE.data.officialResets) || {};
+    const since = Date.parse(`${resets.trackedSince}T00:00:00Z`);
+    const until = Date.parse(`${String(STATE.data && STATE.data.generatedAt).slice(0, 10)}T00:00:00Z`);
+    return Math.max(1, (until - since) / (7 * DAY_MS) || 0);
+  }
+
+  /** 1, or 1 plus the restored quota per week while official resets are included. */
+  const resetFactor = (plan) => (STATE.resets === "include" ? 1 + resetInfo(plan).perWeek : 1);
+  const resetCount = (n) => (n === 1 ? t("resetNote.one") : t("resetNote.other", { n: int(n) }));
+
   function getPlanMetrics(plan) {
-    if (STATE.cacheMode === "matched5m" && plan.metrics && plan.metrics.matched5m) {
-      return plan.metrics.matched5m;
-    }
-    return plan.metrics.observed;
+    const base =
+      STATE.cacheMode === "matched5m" && plan.metrics && plan.metrics.matched5m ? plan.metrics.matched5m : plan.metrics.observed;
+    const factor = resetFactor(plan);
+    if (factor === 1) return base;
+    return Object.fromEntries(
+      Object.entries(base).map(([key, v]) => [key, RESET_SCALED.has(key) && typeof v === "number" ? v * factor : v])
+    );
   }
 
   function getEffectivePrice(plan) {
@@ -61,7 +97,6 @@
         price: annual,
         label: t("price.annualLabel", { annual: priceText(annual), monthly: priceText(monthly) }),
         shortLabel: t("price.annualShort", { annual: priceText(annual) }),
-        tierBadge: plan.tierLabel,
       };
     }
     return {
@@ -70,7 +105,6 @@
         ? t("price.monthlyWithAnnual", { monthly: priceText(monthly), annual: priceText(annual) })
         : t("price.monthly", { monthly: priceText(monthly) }),
       shortLabel: t("price.monthly", { monthly: priceText(monthly) }),
-      tierBadge: plan.tierLabel,
     };
   }
 
@@ -93,22 +127,98 @@
 
   const planName = (plan) => plan.name.replaceAll("_", " ");
 
-  /** Keep each full block proportional to one 5h window, including fractional tails. */
-  function capacityRow({ p, scale, value, metric, secondary, details }) {
-    const windows = p.quota.weeklyTo5hRatio;
-    const blocks = Array.from({ length: Math.ceil(windows) }, (_, i) =>
-      `<span class="seg" style="flex:${Math.min(1, windows - i)}"></span>`
-    ).join("");
+  // Plan identity. Quotas differ by subscription tier, so every view names the plan together with its
+  // paid tier, and charts add the reference model. See "Plan identity" in REPORT.md.
+  const planText = (plan) => t("plan.text", { name: planName(plan), tier: plan.tierLabel });
+  const modelText = (plan) => t("plan.model", { model: plan.flagshipDisplayName, effort: plan.flagshipEffort });
+  const planDot = (plan) => `<span class="dot" style="background:${colorVar(plan.colorVar)}"></span>`;
+
+  /** Stacked chart label: dot and plan name, then the subscription tier and optionally the reference model. */
+  function planLabel(plan, withModel = true) {
+    return `
+      <span class="plan-label">
+        ${planDot(plan)}
+        <strong class="plan-name">${esc(planName(plan))}</strong>
+        <span class="plan-tier">${esc(plan.tierLabel)}</span>
+        ${withModel ? `<span class="plan-model">${modelText(plan)}</span>` : ""}
+      </span>`;
+  }
+
+  /** One-line label for tables and legends: dot, plan name in bold, subscription tier. */
+  const planCell = (plan) =>
+    `<span class="plan-inline">${planDot(plan)}<strong>${esc(planName(plan))}</strong><span class="plan-tier">${esc(plan.tierLabel)}</span></span>`;
+
+  /** Plans that use a reference model, each with its colour and tier (neither name nor tier splits across lines). */
+  function referencePlans(modelId) {
+    const unbroken = (text) => String(text).replaceAll(" ", "\u00a0");
+    return STATE.data.plans
+      .filter((plan) => plan.flagshipModel === modelId)
+      .map((plan) => {
+        const label = t("plan.text", { name: unbroken(planName(plan)), tier: unbroken(plan.tierLabel) });
+        return `<span class="legend-item">${planDot(plan)}<span>${label}</span></span>`;
+      })
+      .join("");
+  }
+
+  /** Description key: each plan with its paid tier, list price and reference model with thinking level. */
+  function renderPlanKey() {
+    const section = document.getElementById("plan-key");
+    section.hidden = !STATE.data;
+    if (!STATE.data) return;
+    section.querySelector("tbody").innerHTML = STATE.data.plans
+      .map((plan) => {
+        const monthly = priceText(plan.pricing.monthlyUsd);
+        const price = plan.pricing.annualUsd
+          ? t("price.monthlyWithAnnual", { monthly, annual: priceText(plan.pricing.annualUsd) })
+          : t("price.monthly", { monthly });
+        return `
+          <tr>
+            <th scope="row">${planCell(plan)}</th>
+            <td class="key-price">${price}</td>
+            <td class="key-model">${modelText(plan)}</td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  /**
+   * Numbered 5h blocks, each proportional to one window including the fractional tail. Quota restored by
+   * included resets continues the count in a lighter shade; a block that straddles both is split.
+   */
+  function windowBlocks(standard, windows) {
+    return Array.from({ length: Math.ceil(windows) }, (_, i) => {
+      const size = Math.min(1, windows - i);
+      const share = Math.max(0, Math.min(size, standard - i)) / size;
+      const kind = share >= 1 ? "seg" : share <= 0 ? "seg extra" : share >= 0.5 ? "seg split" : "seg split extra";
+      const split = share > 0 && share < 1 ? `;--std:${(share * 100).toFixed(1)}%` : "";
+      return `<span class="${kind}" style="flex:${size.toFixed(4)}${split}"><span class="seg-num">${int(i + 1)}</span></span>`;
+    }).join("");
+  }
+
+  /** Row detail for plans with official resets: dates, restored share and the weekly average. */
+  function resetDetail(p) {
+    const info = resetInfo(p);
+    if (!info.events.length) return "";
+    return `<span>${t("rows.resets", {
+      dates: info.events.map((e) => I18N.date(e.date)).join(" · "),
+      restored: pct(info.restored * 100, 0),
+      perWeek: `+${pct(info.perWeek * 100, 0)}`,
+      weeks: num(info.weeks, 1),
+    })}</span>`;
+  }
+
+  function capacityRow({ p, scale, marks = [], value, metric, secondary, details }) {
+    const standard = p.quota.weeklyTo5hRatio;
+    const windows = standard * resetFactor(p);
+    const blocks = windowBlocks(standard, windows);
     const width = Math.min(100, (value / scale) * 100);
     return `
       <details class="capacity-row" data-plan="${esc(p.id)}">
         <summary>
-          <span class="name-wrap">
-            <strong>${esc(planName(p))}</strong>
-            <span class="sub-tag">${esc(p.flagshipDisplayName)}</span>
-          </span>
+          ${planLabel(p)}
           <span class="bar-track" aria-hidden="true">
-            <span class="seg-bar" style="width:${width.toFixed(2)}%;color:${colorVar(p.colorVar)}">${blocks}</span>
+            <span class="gridlines">${gridLines(marks, scale)}</span>
+            <span class="seg-bar" style="width:${width.toFixed(2)}%;--c:${colorVar(p.colorVar)}">${blocks}</span>
           </span>
           <span class="metric-wrap">
             <strong class="metric-main">${metric}</strong>
@@ -116,15 +226,16 @@
           </span>
         </summary>
         <div class="row-meta">
-          <strong>${esc(p.tierLabel)} · ${esc(p.flagshipDisplayName)} (${esc(p.flagshipEffort)}) · ${t("common.windows", { n: num(windows, 2) })}</strong>
+          <strong>${esc(p.vendor)} · ${t("common.windows", { n: num(windows, 2) })}</strong>
           ${details}
+          ${resetDetail(p)}
         </div>
       </details>
     `;
   }
 
   function gridLines(marks, max) {
-    return marks.map((g) => `<div class="gridline" style="left:${((g / max) * 100).toFixed(2)}%"></div>`).join("");
+    return marks.map((g) => `<span class="gridline" style="left:${((g / max) * 100).toFixed(2)}%"></span>`).join("");
   }
 
   function axisTicks(values, max, label, markLast) {
@@ -138,23 +249,18 @@
   }
 
   function renderFlagshipStrip(data) {
-    const colorByModel = {};
-    data.plans.forEach((p) => {
-      if (!colorByModel[p.flagshipModel]) colorByModel[p.flagshipModel] = p.colorVar;
-    });
     return `
       <div class="rates-strip">
         ${data.flagshipModels
           .map((fm) => {
             const bm = fm.benchmark || {};
-            const c = colorVar(colorByModel[fm.id] || "chart-1");
             return `
               <div class="rate-pill">
                 <div class="rate-head">
-                  <span class="dot" style="background:${c}"></span>
                   ${esc(fm.displayName)}
                   <span style="font-weight:400;color:var(--muted-foreground)">(${esc(fm.effort)})</span>
                 </div>
+                <div class="reference-plans"><span>${t("plan.referenceFor")}</span>${referencePlans(fm.id)}</div>
                 <div class="rate-nums">
                   ${formatApiRatesLine(fm.officialPricingPerM)}<br/>
                   ${t("rates.fc2", {
@@ -206,8 +312,9 @@
     const roiTicks = [];
     for (let v = 0; v <= Math.floor(roiMax); v++) roiTicks.push(v);
 
+    const interiorMarks = gridMarks.filter((v) => v > 0 && v < scaleMax);
     const cardsHtml = rows.map(({ p, m, eff, effCostTask }) => capacityRow({
-      p, scale: scaleMax, value: m.weeklyTasks,
+      p, scale: scaleMax, marks: interiorMarks, value: m.weeklyTasks,
       metric: t("tasks.metric", { n: num(m.weeklyTasks, 1) }),
       secondary: t("tasks.apiPill", { usd: usd(m.weeklyApiUsd, 0) }),
       details: `
@@ -234,13 +341,13 @@
         }
         return `
           <div class="roi-row">
-            <div class="roi-name"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(planName(p))}</div>
+            <div class="roi-name">${planLabel(p, false)}</div>
             <div class="roi-track">
-              <div class="gridlines">${gridLines(roiTicks.filter((v) => v > 0), roiMax)}</div>
+              <div class="gridlines">${gridLines(roiTicks.filter((v) => v > 0 && v < roiMax), roiMax)}</div>
               <div class="roi-fill" style="width:${fillPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>
               ${extra}
             </div>
-            <div class="roi-val">${t("unit.perDollar", { n: num(tPerDollar, 2) })} <span>(${note})</span></div>
+            <div class="roi-val">${t("unit.perDollar", { n: num(tPerDollar, 2) })}<span>${note}</span></div>
           </div>
         `;
       })
@@ -257,7 +364,7 @@
           <span class="kpi-label">${t("tasks.kpi.capacity")}</span>
           <div class="kpi-value"><span class="dot" style="background:${colorVar(topCap.p.colorVar)}"></span>${t("tasks.kpi.tasksValue", { n: num(topCap.m.weeklyTasks, 1) })}</div>
           <span class="kpi-sub">${t("tasks.kpi.capacitySub", {
-            plan: planName(topCap.p),
+            plan: planText(topCap.p),
             usd: usd(topCap.m.weeklyApiUsd, 0),
             solved: num(topCap.m.expectedSolvedWeekly, 1),
           })}</span>
@@ -266,7 +373,7 @@
           <span class="kpi-label">${t("tasks.kpi.efficiency")}</span>
           <div class="kpi-value"><span class="dot" style="background:${colorVar(topEff.p.colorVar)}"></span>${t("tasks.kpi.efficiencyValue", { n: num(topEff.tPerDollar, 2) })}</div>
           <span class="kpi-sub">${t("tasks.kpi.efficiencySub", {
-            plan: planName(topEff.p),
+            plan: planText(topEff.p),
             price: topEff.eff.shortLabel,
             cost: usd(topEff.effCostTask, 2),
           })}</span>
@@ -274,7 +381,7 @@
         <div class="kpi-card">
           <span class="kpi-label">${t("tasks.kpi.burst")}</span>
           <div class="kpi-value"><span class="dot" style="background:${colorVar(topBurst.p.colorVar)}"></span>${t("tasks.kpi.tasksValue", { n: num(topBurst.m.full5hTasks, 1) })}</div>
-          <span class="kpi-sub">${t("tasks.kpi.burstSub", { plan: planName(topBurst.p), usd: usd(topBurst.m.full5hApiUsd, 0) })}</span>
+          <span class="kpi-sub">${t("tasks.kpi.burstSub", { plan: planText(topBurst.p), usd: usd(topBurst.m.full5hApiUsd, 0) })}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">${t("tasks.kpi.costSolved")}</span>
@@ -287,14 +394,16 @@
         </div>
       </div>
 
-      <div class="section-label">
-        <h2>${t("tasks.section.roi")}</h2>
-        <span class="section-sub">${STATE.billing === "monthly" ? t("tasks.section.roiSubMonthly") : t("tasks.section.roiSubAnnual")}</span>
-      </div>
-      <div class="roi-card">
-        <div class="chart-rows">${roiRowsHtml}</div>
-        <div class="roi-axis">${axisTicks(roiTicks, roiMax, (v) => (v === 0 ? "0" : t("unit.perDollar", { n: int(v) })))}</div>
-      </div>
+      <section class="chart-section">
+        <div class="section-label">
+          <h2>${t("tasks.section.roi")}</h2>
+          <span class="section-sub">${STATE.billing === "monthly" ? t("tasks.section.roiSubMonthly") : t("tasks.section.roiSubAnnual")}</span>
+        </div>
+        <div class="roi-card">
+          <div class="chart-rows">${roiRowsHtml}</div>
+          <div class="roi-axis">${axisTicks(roiTicks, roiMax, (v) => (v === 0 ? "0" : t("unit.perDollar", { n: int(v) })))}</div>
+        </div>
+      </section>
 
       ${renderFlagshipStrip(data)}
 
@@ -332,8 +441,9 @@
     const multTicks = [];
     for (let v = 0; v <= multMax; v += 10) multTicks.push(v);
 
+    const interiorMarks = gridMarks.filter((v) => v > 0 && v < scaleMax);
     const cardsHtml = rows.map(({ p, m, eff }) => capacityRow({
-      p, scale: scaleMax, value: m.weeklyApiUsd,
+      p, scale: scaleMax, marks: interiorMarks, value: m.weeklyApiUsd,
       metric: t("api.metric", { usd: usd(m.weeklyApiUsd, 0) }),
       secondary: t("api.pill", { usd: usd(m.monthlyApiUsd, 0) }),
       details: `
@@ -359,13 +469,13 @@
         }
         return `
           <div class="roi-row">
-            <div class="roi-name"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(planName(p))}</div>
+            <div class="roi-name">${planLabel(p, false)}</div>
             <div class="roi-track">
               <div class="gridlines">${gridLines(multTicks.filter((v) => v > 0 && v < multMax), multMax)}</div>
               <div class="roi-fill" style="width:${fillPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>
               ${extra}
             </div>
-            <div class="roi-val">~${mult(multiplier, 0)} <span>(${note})</span></div>
+            <div class="roi-val">~${mult(multiplier, 0)}<span>${note}</span></div>
           </div>
         `;
       })
@@ -375,8 +485,8 @@
       .map(
         ({ p, m, eff, multiplier }) => `
         <tr>
-          <td><span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(planName(p))}</strong> <span style="color:var(--muted-foreground)">(${esc(eff.tierBadge)})</span></td>
-          <td>${esc(p.flagshipDisplayName)}</td>
+          <td>${planCell(p)}</td>
+          <td>${modelText(p)}</td>
           <td class="num">${usd(m.usdPer1PctWeekly, 2)}</td>
           <td class="num">~${usd(m.full5hApiUsd, 0)}</td>
           <td class="num"><strong>~${usd(m.weeklyApiUsd, 0)}</strong></td>
@@ -396,38 +506,42 @@
         <div class="scale-axis">${axisTicks([0, ...gridMarks], scaleMax, (v) => usd(v, 0))}</div>
       </div>
 
-      <div class="section-label">
-        <h2>${t("api.section.mult")}</h2>
-        <span class="section-sub">${STATE.billing === "monthly" ? t("api.section.multSub") : t("tasks.section.roiSubAnnual")}</span>
-      </div>
-      <div class="roi-card">
-        <div class="chart-rows">${roiRowsHtml}</div>
-        <div class="roi-axis">${axisTicks(multTicks, multMax, (v) => mult(v, 0), true)}</div>
-      </div>
+      <section class="chart-section">
+        <div class="section-label">
+          <h2>${t("api.section.mult")}</h2>
+          <span class="section-sub">${STATE.billing === "monthly" ? t("api.section.multSub") : t("tasks.section.roiSubAnnual")}</span>
+        </div>
+        <div class="roi-card">
+          <div class="chart-rows">${roiRowsHtml}</div>
+          <div class="roi-axis">${axisTicks(multTicks, multMax, (v) => mult(v, 0), true)}</div>
+        </div>
+      </section>
 
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("api.section.table")}</h2>
-          <span class="section-sub">${t("api.section.tableSub", { mode: cacheMode })}</span>
+          <span class="section-sub">${t("api.section.tableSub", { mode: cacheMode })}${STATE.resets === "include" ? ` · ${t("controls.resetsIncludedShort")}` : ""}</span>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>${t("api.th.plan")}</th>
-                <th>${t("api.th.model")}</th>
-                <th class="num">${t("api.th.pct1")}</th>
-                <th class="num">${t("api.th.full5h")}</th>
-                <th class="num">${t("api.th.fullWeek")}</th>
-                <th class="num">${t("api.th.monthly", { weeks: num(data.weeksPerMonth, 2) })}</th>
-                <th class="num">${t("api.th.price")}</th>
-                <th class="num">${t("api.th.mult")}</th>
-              </tr>
-            </thead>
-            <tbody>${tableRows}</tbody>
-          </table>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("api.th.plan")}</th>
+                  <th>${t("api.th.model")}</th>
+                  <th class="num">${t("api.th.pct1")}</th>
+                  <th class="num">${t("api.th.full5h")}</th>
+                  <th class="num">${t("api.th.fullWeek")}</th>
+                  <th class="num">${t("api.th.monthly", { weeks: num(data.weeksPerMonth, 2) })}</th>
+                  <th class="num">${t("api.th.price")}</th>
+                  <th class="num">${t("api.th.mult")}</th>
+                </tr>
+              </thead>
+              <tbody>${tableRows}</tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
     `;
   }
 
@@ -476,11 +590,7 @@
         return `
           <div class="row-card">
             <div class="row-top">
-              <div class="name-wrap">
-                <span class="dot" style="background:${colorVar(p.colorVar)}"></span>
-                <span class="sub-name">${esc(planName(p))}</span>
-                <span class="sub-tag">${esc(p.tierLabel)}</span>
-              </div>
+              ${planLabel(p)}
               <div class="metric-wrap">
                 <span class="metric-main">${t("quota.metric", { ratio: mult(val, 2), ratioNum: num(val, 2) })}</span>
                 <span class="api-pill">${t("quota.pill", { pct: pct(p.quota.pctWeeklyPerFull5h, 1) })}</span>
@@ -509,7 +619,7 @@
         const pacing = val >= 6.0 ? t("quota.pacingDaily") : t("quota.pacingWeekly", { n: int(val) });
         return `
           <tr>
-            <td><span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(planName(p))}</strong></td>
+            <td>${planCell(p)}</td>
             <td class="num"><strong>${mult(val, 2)}</strong></td>
             <td class="num">${mult(lo, 2)}–${mult(hi, 2)}</td>
             <td class="num">${pct(p.quota.pctWeeklyPerFull5h, 1)}</td>
@@ -524,48 +634,53 @@
     const loosest = ordered[0];
     const tightest = ordered[ordered.length - 1];
     const summary = t("quota.legend.summary", {
-      loosest: planName(loosest),
+      loosest: planText(loosest),
       looseRatio: mult(loosest.quota.weeklyTo5hRatio, 2),
-      tightest: planName(tightest),
+      tightest: planText(tightest),
       tightRatio: mult(tightest.quota.weeklyTo5hRatio, 2),
     });
 
     container.innerHTML = `
-      <div class="section-label">
-        <h2>${t("quota.section.blocks")}</h2>
-        <span class="section-sub">${t("quota.section.blocksSub")}</span>
-      </div>
-      <div class="plan-list">${cardsHtml}</div>
-
-      <div class="legend-bar">
-        <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>${t("quota.legend.capacity")}</span>
-          <span class="legend-item"><span class="swatch-range"></span>${t("quota.legend.range")}</span>
+      <section class="chart-section">
+        <div class="section-label">
+          <h2>${t("quota.section.blocks")}</h2>
+          <span class="section-sub">${t("quota.section.blocksSub")}</span>
         </div>
-        <span>${summary}</span>
-      </div>
+        <div class="surface-card quota-card">
+          ${cardsHtml}
+          <div class="chart-legend">
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>${t("quota.legend.capacity")}</span>
+              <span class="legend-item"><span class="swatch-range"></span>${t("quota.legend.range")}</span>
+            </div>
+            <span>${summary}</span>
+          </div>
+        </div>
+      </section>
 
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("quota.section.table")}</h2>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>${t("quota.th.plan")}</th>
-                <th class="num">${t("quota.th.ratio")}</th>
-                <th class="num">${t("quota.th.interval")}</th>
-                <th class="num">${t("quota.th.pct")}</th>
-                <th class="num">${t("quota.th.points")}</th>
-                <th>${t("quota.th.confidence")}</th>
-                <th>${t("quota.th.cadence")}</th>
-              </tr>
-            </thead>
-            <tbody>${cadenceRows}</tbody>
-          </table>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("quota.th.plan")}</th>
+                  <th class="num">${t("quota.th.ratio")}</th>
+                  <th class="num">${t("quota.th.interval")}</th>
+                  <th class="num">${t("quota.th.pct")}</th>
+                  <th class="num">${t("quota.th.points")}</th>
+                  <th>${t("quota.th.confidence")}</th>
+                  <th>${t("quota.th.cadence")}</th>
+                </tr>
+              </thead>
+              <tbody>${cadenceRows}</tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
     `;
   }
 
@@ -601,15 +716,15 @@
       ...xTicks.map((tick) => {
         const x = xPos(tick);
         return `
-          <line x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" stroke="var(--border)" stroke-dasharray="3 3" />
-          <text x="${x.toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="var(--font-mono)">${usd(tick, 0)}</text>
+          <line class="chart-gridline" x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" />
+          <text class="chart-tick" x="${x.toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle">${usd(tick, 0)}</text>
         `;
       }),
       ...yTicks.map((tick) => {
         const y = yPos(tick);
         return `
-          <line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3" />
-          <text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-family="var(--font-mono)">${pct(tick, 0)}</text>
+          <line class="chart-gridline" x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" />
+          <text class="chart-tick" x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${pct(tick, 0)}</text>
         `;
       }),
     ].join("");
@@ -659,8 +774,13 @@
     // Cost breakdown stacked bars for the tracked flagships
     const flagships = data.flagshipModels.slice().sort((a, b) => a.benchmark.costPerTaskUsd - b.benchmark.costPerTaskUsd);
     const maxCpt = Math.max(...flagships.map((f) => f.benchmark.costPerTaskUsd));
+    const cptStep = Math.max(2, niceCeiling(maxCpt / 4, 5));
+    const cptMax = Math.max(cptStep, niceCeiling(maxCpt, cptStep));
+    const cptTicks = [];
+    for (let v = 0; v <= cptMax; v += cptStep) cptTicks.push(v);
+    const cptInterior = cptTicks.filter((v) => v > 0 && v < cptMax);
     const stackSeg = (value, label, color) => {
-      const width = ((value / maxCpt) * 100).toFixed(2);
+      const width = ((value / cptMax) * 100).toFixed(2);
       const title = t("bench.segTitle", { label, value: usd(value, 2) });
       return `<div class="stack-seg" style="width:${width}%;background:${color}" title="${title}">${value >= 1.5 ? usd(value, 1) : ""}</div>`;
     };
@@ -670,8 +790,12 @@
         const cb = fm.benchmark.costBreakdownPerTaskUsd;
         return `
           <div class="breakdown-row">
-            <div class="roi-name"><span class="dot" style="background:${colorVar(colorBySlug[fm.benchmark.slug] || "chart-1")}"></span>${esc(fm.displayName)}</div>
+            <div class="roi-name model-label">
+              <strong>${esc(fm.displayName)} <span>(${esc(fm.effort)})</span></strong>
+              <span class="reference-plans">${referencePlans(fm.id)}</span>
+            </div>
             <div class="stacked-track">
+              <span class="gridlines">${gridLines(cptInterior, cptMax)}</span>
               ${stackSeg(cb.cacheRead, t("bench.cacheRead"), "var(--cost-read)")}
               ${stackSeg(cb.cacheWrite, t("bench.cacheWrite"), "var(--cost-write)")}
               ${stackSeg(cb.output, t("bench.output"), "var(--cost-output)")}
@@ -721,59 +845,66 @@
       .join("");
 
     container.innerHTML = `
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("bench.section.scatter")}</h2>
           <span class="section-sub">${t("bench.section.scatterSub", { n: int(data.benchmark.taskCount), harness: data.benchmark.harness || "Stirrup" })}</span>
         </div>
-        <div class="chart-box">
-          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("bench.scatterAria")}">
-            ${gridSvg}
-            <text x="${pad.l + pw / 2}" y="${H - 4}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11">${t("bench.axisX")}</text>
-            ${pointsSvg}
-          </svg>
+        <div class="surface-card">
+          <div class="chart-box">
+            <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${t("bench.scatterAria")}">
+              ${gridSvg}
+              <text class="chart-axis-title" x="${pad.l + pw / 2}" y="${H - 4}" text-anchor="middle">${t("bench.axisX")}</text>
+              ${pointsSvg}
+            </svg>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("bench.section.breakdown")}</h2>
           <span class="section-sub">${t("bench.section.breakdownSub")}</span>
         </div>
-        <div class="chart-rows">${breakdownHtml}</div>
-        <div class="legend-bar" style="padding-top:4px">
-          <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:var(--cost-read)"></span>${t("bench.cacheRead")}</span>
-            <span class="legend-item"><span class="swatch" style="background:var(--cost-write)"></span>${t("bench.cacheWrite")}</span>
-            <span class="legend-item"><span class="swatch" style="background:var(--cost-output)"></span>${t("bench.output")}</span>
+        <div class="surface-card breakdown-card">
+          <div class="chart-rows">${breakdownHtml}</div>
+          <div class="scale-axis">${axisTicks(cptTicks, cptMax, (v) => usd(v, 0), true)}</div>
+          <div class="chart-legend">
+            <div class="legend">
+              <span class="legend-item"><span class="swatch" style="background:var(--cost-read)"></span>${t("bench.cacheRead")}</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--cost-write)"></span>${t("bench.cacheWrite")}</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--cost-output)"></span>${t("bench.output")}</span>
+            </div>
+            <span>${tokenGap}</span>
           </div>
-          <span>${tokenGap}</span>
         </div>
-      </div>
+      </section>
 
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("bench.section.table")}</h2>
           <span class="section-sub">${t("bench.section.tableSub")}</span>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>${t("bench.th.model")}</th>
-                <th class="num">${t("bench.th.score")}</th>
-                <th class="num">${t("bench.th.intel")}</th>
-                <th class="num">${t("bench.th.costTask")}</th>
-                <th class="num">${t("bench.th.costSolved")}</th>
-                <th class="num">${t("bench.th.inTask")}</th>
-                <th class="num">${t("bench.th.outTask")}</th>
-                <th class="num">${t("bench.th.time")}</th>
-              </tr>
-            </thead>
-            <tbody>${peerTableRows}</tbody>
-          </table>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("bench.th.model")}</th>
+                  <th class="num">${t("bench.th.score")}</th>
+                  <th class="num">${t("bench.th.intel")}</th>
+                  <th class="num">${t("bench.th.costTask")}</th>
+                  <th class="num">${t("bench.th.costSolved")}</th>
+                  <th class="num">${t("bench.th.inTask")}</th>
+                  <th class="num">${t("bench.th.outTask")}</th>
+                  <th class="num">${t("bench.th.time")}</th>
+                </tr>
+              </thead>
+              <tbody>${peerTableRows}</tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
     `;
   }
 
@@ -783,19 +914,21 @@
   function renderTrend(hist) {
     if (hist.length < 2) {
       return `
-        <div class="surface-card">
+        <section class="chart-section">
           <div class="section-label">
             <h2>${t("history.trackingTitle")}</h2>
             <span class="section-sub">${t("history.trackingSub")}</span>
           </div>
-          <p>${t("history.trackingBody")}</p>
-        </div>
+          <div class="surface-card">
+            <p>${t("history.trackingBody")}</p>
+          </div>
+        </section>
       `;
     }
 
     const data = STATE.data;
     const W = 860, H = 240;
-    const pad = { l: 50, r: 50, t: 18, b: 34 };
+    const pad = { l: 56, r: 56, t: 18, b: 34 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
@@ -836,7 +969,7 @@
           ${pts
             .map(
               (pt) =>
-                `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"><title>${t("history.pointTitle", { plan: planName(p), date: I18N.date(pt[3]), value: num(pt[2], valueDigits) })}</title></circle>`
+                `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"><title>${t("history.pointTitle", { plan: planText(p), date: I18N.date(pt[3]), value: num(pt[2], valueDigits) })}</title></circle>`
             )
             .join("")}
         `;
@@ -848,7 +981,7 @@
       .map((h, i) => {
         const remaining = hist.length - 1 - i;
         if (remaining && (i % labelStep || remaining < labelStep)) return "";
-        return `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5" font-family="var(--font-mono)">${esc(I18N.date(h.date))}</text>`;
+        return `<text class="chart-tick" x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle">${esc(I18N.date(h.date))}</text>`;
       })
       .join("");
 
@@ -857,16 +990,16 @@
         const v = yMin + f * (yMax - yMin);
         const y = yAt(v);
         return `
-          <line x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="3 3" />
-          <text x="${pad.l - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted-foreground)" font-size="10.5" font-family="var(--font-mono)">${num(v, metricKey === "weeklyApiUsd" ? 0 : 1)}</text>
+          <line class="chart-gridline" x1="${pad.l}" y1="${y.toFixed(1)}" x2="${W - pad.r}" y2="${y.toFixed(1)}" />
+          <text class="chart-tick" x="${pad.l - 10}" y="${(y + 4).toFixed(1)}" text-anchor="end">${num(v, metricKey === "weeklyApiUsd" ? 0 : 1)}</text>
         `;
       })
       .join("");
 
     return `
-      <div class="surface-card">
-        <div class="row-top">
-          <div class="section-label"><h2>${t("history.trendTitle", { n: int(hist.length) })}</h2></div>
+      <section class="chart-section">
+        <div class="section-label has-controls">
+          <h2>${t("history.trendTitle", { n: int(hist.length) })}</h2>
           <div class="seg-control" data-trend-control>
             ${Object.entries(metricLabels)
               .map(
@@ -876,13 +1009,17 @@
               .join("")}
           </div>
         </div>
-        <div class="chart-box">
-          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metricLabels[metricKey]}">${yGrid}${linesSvg}${xLabels}</svg>
+        <div class="surface-card">
+          <div class="chart-box">
+            <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metricLabels[metricKey]}">${yGrid}${linesSvg}${xLabels}</svg>
+          </div>
+          <div class="chart-legend">
+            <div class="legend">
+              ${data.plans.map((p) => `<span class="legend-item">${planDot(p)}${planText(p)}</span>`).join("")}
+            </div>
+          </div>
         </div>
-        <div class="legend trend-key">
-          ${data.plans.map((p) => `<span class="legend-item"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(planName(p))}</span>`).join("")}
-        </div>
-      </div>
+      </section>
     `;
   }
 
@@ -891,11 +1028,7 @@
     const resets = STATE.data && STATE.data.officialResets;
     if (!resets || !Array.isArray(resets.plans)) return "";
     const planById = new Map(STATE.data.plans.map((p) => [p.id, p]));
-    const planCell = (id) => {
-      const p = planById.get(id);
-      if (!p) return esc(id);
-      return `<span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(planName(p))}</strong>`;
-    };
+    const planCellById = (id) => (planById.has(id) ? planCell(planById.get(id)) : esc(id));
     const evidence = (e) => e.evidence === "manual" ? t("resets.evidence.manual") : t("resets.evidence.credits");
 
     const summary = resets.plans
@@ -903,7 +1036,9 @@
         const count = s.resets
           ? t("resets.count", { n: int(s.resets), date: I18N.date(s.lastResetDate) })
           : t("resets.countNone");
-        return `<span class="legend-item">${planCell(s.planId)}<span>${count}</span></span>`;
+        const p = planById.get(s.planId);
+        const who = p ? `${planDot(p)}<strong>${planText(p)}</strong>` : esc(s.planId);
+        return `<span class="legend-item">${who}<span>${count}</span></span>`;
       })
       .join("");
 
@@ -915,7 +1050,7 @@
         (e) => `
           <tr>
             <td style="font-family:var(--font-mono)">${esc(I18N.date(e.date))}</td>
-            <td>${planCell(e.planId)}</td>
+            <td>${planCellById(e.planId)}</td>
             <td class="num">${pct(e.weeklyUsedPct, 0)}</td>
             <td class="num">${e.sessionUsedPct == null ? "—" : pct(e.sessionUsedPct, 0)}</td>
             <td class="num">${t("resets.days", { n: int(e.weeklyDaysLeft) })}</td>
@@ -929,29 +1064,31 @@
       : "";
 
     return `
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("resets.title")}</h2>
           ${sub}
         </div>
-        <div class="legend-bar"><div class="legend">${summary}</div></div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>${t("history.th.date")}</th>
-                <th>${t("quota.th.plan")}</th>
-                <th class="num">${t("resets.th.weekly")}</th>
-                <th class="num">${t("resets.th.session")}</th>
-                <th class="num">${t("resets.th.daysLeft")}</th>
-                <th>${t("resets.th.evidence")}</th>
-              </tr>
-            </thead>
-            <tbody>${rows || `<tr><td colspan="6">${t("resets.empty")}</td></tr>`}</tbody>
-          </table>
+        <div class="surface-card">
+          <div class="legend-bar reset-summary"><div class="legend">${summary}</div></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("history.th.date")}</th>
+                  <th>${t("quota.th.plan")}</th>
+                  <th class="num">${t("resets.th.weekly")}</th>
+                  <th class="num">${t("resets.th.session")}</th>
+                  <th class="num">${t("resets.th.daysLeft")}</th>
+                  <th>${t("resets.th.evidence")}</th>
+                </tr>
+              </thead>
+              <tbody>${rows || `<tr><td colspan="6">${t("resets.empty")}</td></tr>`}</tbody>
+            </table>
+          </div>
+          <div class="row-meta"><span>${t("resets.note")}</span></div>
         </div>
-        <div class="row-meta"><span>${t("resets.note")}</span></div>
-      </div>
+      </section>
     `;
   }
 
@@ -977,6 +1114,13 @@
       })
       .join("");
 
+    const planById = new Map((STATE.data ? STATE.data.plans : []).map((p) => [p.id, p]));
+    const ledgerHeads = LEDGER_PLAN_IDS.map((pid) => {
+      const p = planById.get(pid);
+      const label = p ? `<span class="th-plan">${esc(planName(p))}<span class="th-tier">${esc(p.tierLabel)}</span></span>` : esc(pid);
+      return `<th class="num">${label}</th>`;
+    }).join("");
+
     const caveats = [
       "method.caveat.subjective",
       "method.caveat.local",
@@ -991,27 +1135,26 @@
     container.innerHTML = `
       ${renderTrend(hist)}
 
-      <div class="surface-card">
+      <section class="chart-section">
         <div class="section-label">
           <h2>${t("history.section.ledger")}</h2>
           <span class="section-sub">${t("history.section.ledgerSub")}</span>
         </div>
-        <div class="table-wrap">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>${t("history.th.date")}</th>
-                <th>${t("history.th.benchmark")}</th>
-                <th class="num">Claude</th>
-                <th class="num">Codex Plus</th>
-                <th class="num">Codex Biz</th>
-                <th class="num">Antigravity</th>
-              </tr>
-            </thead>
-            <tbody>${histRows}</tbody>
-          </table>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("history.th.date")}</th>
+                  <th>${t("history.th.benchmark")}</th>
+                  ${ledgerHeads}
+                </tr>
+              </thead>
+              <tbody>${histRows}</tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
 
       ${renderResetLedger()}
 
@@ -1022,6 +1165,7 @@
             <li><strong>${t("method.quotaRatioLabel")}</strong> ${t("method.quotaRatio")}</li>
             <li><strong>${t("method.apiValueLabel")}</strong> ${t("method.apiValue")}</li>
             <li><strong>${t("method.taskValueLabel")}</strong> ${t("method.taskValue")}</li>
+            <li><strong>${t("method.resetsLabel")}</strong> ${t("method.resets")}</li>
           </ul>
         </div>
         <div class="meth-card">
@@ -1052,6 +1196,7 @@
       document.getElementById("comparison-title").innerHTML =
         STATE.tab === "tasks" ? t("tasks.section.capacity") : t("api.section.value");
       document.getElementById("comparison-note").innerHTML = t("legend.block");
+      renderResetNote();
     }
 
     VALID_TABS.forEach((tab) => {
@@ -1076,6 +1221,27 @@
     });
   }
 
+  /** Under the controls: official Codex resets per plan with their dates, and whether values count them. */
+  function renderResetNote() {
+    const note = document.getElementById("reset-note");
+    const resets = STATE.data && STATE.data.officialResets;
+    note.hidden = !(resets && Array.isArray(resets.plans));
+    if (note.hidden) return;
+    const planById = new Map(STATE.data.plans.map((p) => [p.id, p]));
+    const items = resets.plans
+      .map((s) => {
+        const p = planById.get(s.planId);
+        const dates = (resets.events || []).filter((e) => e.planId === s.planId).map((e) => I18N.date(e.date));
+        const what = dates.length ? `${resetCount(dates.length)} · ${esc(dates.join(" · "))}` : t("resetNote.none");
+        const who = p ? `${planDot(p)}<strong>${planText(p)}</strong>` : esc(s.planId);
+        return `<span class="legend-item">${who}<span>${what}</span></span>`;
+      })
+      .join("");
+    const status =
+      STATE.resets === "include" ? t("resetNote.included", { weeks: num(trackedWeeks(), 1) }) : t("resetNote.excluded");
+    note.innerHTML = `<span>${t("resetNote.lead", { date: I18N.date(resets.trackedSince) })}</span>${items}<span>${status}</span>`;
+  }
+
   function setTab(tab, pushHash) {
     if (!VALID_TABS.includes(tab)) tab = "tasks";
     STATE.tab = tab;
@@ -1089,8 +1255,9 @@
     renderActiveTab();
   }
 
-  /** Header date and footer source line: loading, missing, or the snapshot date. */
+  /** Header date, plan key and footer source line: loading, missing, or the snapshot date. */
   function renderChrome() {
+    renderPlanKey();
     const meta = document.getElementById("meta-updated");
     const footer = document.getElementById("footer-source");
     if (!STATE.data) {

@@ -18,6 +18,19 @@
   --cost-read: #235aca;
   --cost-write: #ad570b;
   --cost-output: #7045bb;
+  --chart-grid: var(--border-strong);
+  --bar-ink: #fff;
+  --bar-ink-shadow: 0 1px 2px rgba(17, 21, 28, .28);
+  --bar-h: 24px;
+  --bar-h-sm: 16px;
+  --bar-radius: 4px;
+  --bar-num-size: 11px;
+  --chart-tick-size: 11px;
+  --chart-name: 188px;
+  --chart-value: 176px;
+  --chart-gap: 20px;
+  --val-primary: 20px;
+  --val-secondary: 15px;
   --radius: 12px;
   --inset: clamp(16px, 2.2vw, 28px);
   --font-sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -39,6 +52,11 @@
   --chart-3: #f08e65;
   --chart-4: #b393fa;
   --chart-5: #a7b3c5;
+  --cost-read: #6b97ff;
+  --cost-write: #e89b4c;
+  --cost-output: #b393fa;
+  --bar-ink: #101318;
+  --bar-ink-shadow: none;
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
@@ -56,11 +74,11 @@ button { font: inherit; color: inherit; border: 0; padding: 0; background: none;
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
 .page-shell { width: min(1120px, 90%); margin: 0 auto }
 .site-header, .brand, .header-actions, .lang-switch, .tabs, .tab-btn, .comparison-head,
-.controls-bar, .seg-control, .section-label, .row-top, .legend-bar, .legend, .site-footer {
+.controls-bar, .seg-control, .section-label, .row-top, .legend-bar, .chart-legend, .legend, .site-footer {
   display: flex;
   align-items: center;
 }
-.site-header, .comparison-head, .section-label, .row-top, .legend-bar, .site-footer { justify-content: space-between }
+.site-header, .comparison-head, .section-label, .row-top, .legend-bar, .chart-legend, .site-footer { justify-content: space-between }
 .site-header { min-height: 76px; border-bottom: 1px solid var(--border-strong) }
 .brand {
   gap: 10px;
@@ -97,6 +115,19 @@ button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke
 .site-notice { margin-top: 9px; color: var(--muted-foreground); font-size: 13px; text-wrap: pretty }
 .site-notice strong { font-weight: 600 }
 
+/* Plan key: plan with paid tier, list price, reference model with thinking level (rendered from the data). */
+.plan-key { margin-bottom: 34px }
+.plan-key-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding-bottom: 12px }
+.plan-key h2 { font-size: 18px; letter-spacing: -.02em }
+.plan-key-head p { max-width: 620px; color: var(--muted-foreground); font-size: 13px }
+.plan-key table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px }
+.plan-key :is(th, td) { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); font-weight: 400 }
+.plan-key thead th { padding-block: 8px; border-color: var(--border-strong); color: var(--muted-foreground); font: 500 11px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase }
+.plan-key .plan-inline { gap: 9px }
+.plan-key .plan-inline .plan-tier { margin-left: 0 }
+.plan-key :is(th, td) { white-space: nowrap }
+.plan-key .key-price { font-family: var(--font-mono); font-size: 13px }
+
 /* Navigation and parameters */
 .nav-bar { position: sticky; top: 0; z-index: 2; background: var(--background); border-bottom: 1px solid var(--border-strong) }
 .tabs { gap: clamp(18px, 3vw, 40px); overflow-x: auto; scrollbar-width: thin }
@@ -105,10 +136,12 @@ button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke
 .tab-btn[aria-selected=true] { color: var(--accent); border-color: currentColor }
 .tab-btn:focus-visible { outline-offset: -3px }
 main { margin: 28px 0 36px }
-.comparison-head, .section-label, .row-top, .legend-bar, .legend, .site-footer { gap: 12px; flex-wrap: wrap }
-.comparison-head { margin-bottom: 16px }
+.comparison-head, .section-label, .row-top, .legend-bar, .chart-legend, .legend, .site-footer { gap: 12px; flex-wrap: wrap }
+.section-label { align-items: baseline; gap: 6px 16px }
+.section-label.has-controls { align-items: center }
+.comparison-head { margin-bottom: 12px }
 h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-spacing: -.03em; font-weight: 650 }
-.section-sub, #comparison-note, .control-label, .sub-tag, .api-pill, .row-meta, .kpi-sub, .legend-bar, .site-footer {
+.section-sub, #comparison-note, .control-label, .api-pill, .row-meta, .kpi-sub, .legend-bar, .chart-legend, .site-footer {
   color: var(--muted-foreground);
   font-size: 13px;
   font-weight: 400;
@@ -116,6 +149,8 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   letter-spacing: normal;
 }
 #comparison-note { margin-top: 5px }
+.reset-note { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; flex-basis: 100%; color: var(--muted-foreground); font-size: 13px }
+.reset-note strong { color: var(--foreground); font-weight: 600 }
 .controls-bar { gap: 18px; flex-wrap: wrap }
 .control-group { display: flex; align-items: center; gap: 9px }
 .control-label { font-weight: 500 }
@@ -124,16 +159,17 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .seg-control:not(.lang-switch) .active { background: var(--accent); color: var(--card) }
 
 /* One comparison surface with a shared zero and aligned totals. */
-.tab-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px }
-.tab-panel > .section-label:not(:first-child) { margin-top: 12px }
+.tab-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px }
+.chart-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px }
 .plan-list, .roi-card, .surface-card, .meth-card {
   border: 1px solid var(--border);
   background: var(--card);
   border-radius: var(--radius);
   padding: var(--inset);
 }
-.plan-list, .roi-card { --name: 178px; --value: 176px; --gap: 20px }
+.plan-list, .roi-card, .breakdown-card { --name: var(--chart-name); --value: var(--chart-value); --gap: var(--chart-gap) }
 .plan-list { padding-block: 4px 16px }
+.quota-card { gap: 0 }
 .capacity-row + .capacity-row, .row-card + .row-card { border-top: 1px solid var(--border) }
 .capacity-row summary, .roi-row, .breakdown-row {
   display: grid;
@@ -154,17 +190,43 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   transform: rotate(45deg);
 }
 .capacity-row[open] summary::after { transform: rotate(225deg) }
-.capacity-row summary:hover strong, .capacity-row[open] .name-wrap strong { color: var(--accent) }
-.name-wrap, .metric-wrap { display: grid; gap: 1px }
-.name-wrap strong, .sub-name { font-size: 16px; letter-spacing: -.018em; font-weight: 600 }
+.capacity-row summary:hover strong, .capacity-row[open] .plan-name { color: var(--accent) }
+.metric-wrap { display: grid; gap: 1px }
+/* Plan identity: name, then subscription tier, then reference model. See "Plan identity" in REPORT.md. */
+.plan-label { display: grid; grid-template-columns: 9px minmax(0, 1fr); column-gap: 9px; align-items: center; line-height: 1.35 }
+.plan-label > :not(.dot) { grid-column: 2 }
+.plan-name { font-size: 16px; letter-spacing: -.018em; font-weight: 600; white-space: nowrap }
+.plan-label .plan-tier { font-size: 14px; font-weight: 500; white-space: nowrap }
+.plan-model { color: var(--muted-foreground); font-size: 13px }
+.plan-inline { display: inline-flex; align-items: center; gap: 6px }
+.plan-inline .plan-tier { margin-left: 3px }
+.roi-name .plan-name { font-size: 14px }
+.roi-name .plan-tier { font-size: 12.5px; font-weight: 400 }
+.reference-plans { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; font-size: 12.5px }
+.reference-plans > span:not(.legend-item) { color: var(--muted-foreground) }
+.model-label { display: grid; gap: 4px }
+.model-label strong { font-size: 14px; font-weight: 600; line-height: 1.3 }
+.model-label strong span { color: var(--muted-foreground); font-weight: 400 }
+.model-label .reference-plans { display: grid; gap: 2px; font-weight: 400 }
+.model-label .legend-item { display: grid; grid-template-columns: 9px minmax(0, 1fr); align-items: start; gap: 6px; line-height: 1.35 }
+.model-label .legend-item .dot { margin-top: 4px }
+.data-table .th-plan { font-family: var(--font-sans) }
+.data-table .th-tier { display: block; font-weight: 400 }
 .metric-wrap { text-align: right; padding-right: 30px }
-.metric-main { font-size: 21px; line-height: 1.25; font-weight: 650; letter-spacing: -.025em }
+.metric-main { font-size: var(--val-primary); line-height: 1.25; font-weight: 650; letter-spacing: -.025em }
 .metric-unit { font-size: 13px; letter-spacing: 0; font-weight: 500 }
-.bar-track, .roi-track, .stacked-track, .q-cell { position: relative; overflow: hidden; background: var(--secondary); border-radius: 4px }
-.bar-track { height: 22px }
-.seg-bar { display: flex; height: 100%; border-radius: inherit; overflow: hidden }
-.seg { background: currentColor; box-shadow: inset 2px 0 var(--card) }
+.bar-track, .roi-track, .stacked-track, .q-cell { position: relative; overflow: hidden; background: var(--secondary); border-radius: var(--bar-radius) }
+.bar-track, .stacked-track { height: var(--bar-h) }
+.seg-bar { position: relative; z-index: 1; display: flex; height: 100%; border-radius: inherit; overflow: hidden }
+/* Numbered 5h blocks, as in the quota view. Quota restored by included resets is lighter. */
+.seg { container-type: inline-size; display: grid; place-items: center; min-width: 0; background: var(--c); box-shadow: inset 2px 0 var(--card); color: var(--bar-ink) }
 .seg:first-child { box-shadow: none }
+.seg.extra { background: color-mix(in srgb, var(--c) 32%, var(--card)); color: var(--foreground) }
+.seg.split { background: linear-gradient(90deg, var(--c) var(--std), color-mix(in srgb, var(--c) 32%, var(--card)) var(--std)) }
+.seg-num, .q-num, .stack-seg { font: 600 var(--bar-num-size)/1 var(--font-mono) }
+.seg-num { text-shadow: var(--bar-ink-shadow) }
+.seg.extra .seg-num { text-shadow: none }
+@container (max-width: 13px) { .seg-num { display: none } }
 .row-meta { display: flex; flex-wrap: wrap; gap: 4px 20px; justify-content: space-between }
 .capacity-row .row-meta { padding: 12px 16px; background: var(--tint); margin-bottom: 16px; border-radius: 6px }
 .row-meta strong { width: 100%; color: var(--foreground) }
@@ -172,7 +234,7 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   position: relative;
   height: 16px;
   margin: 0 calc(var(--value) + var(--gap)) 0 calc(var(--name) + var(--gap));
-  font: 12px/16px var(--font-mono);
+  font: 400 var(--chart-tick-size)/16px var(--font-mono);
   color: var(--muted-foreground);
 }
 .scale-tick { position: absolute; transform: translateX(-50%); white-space: nowrap }
@@ -190,25 +252,28 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50% }
 .kpi-value .dot { vertical-align: middle; margin-right: 8px }
 .roi-card, .surface-card, .chart-rows, .row-card { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
-.roi-name, .rate-head, .row-top .name-wrap, .row-top .metric-wrap { display: flex; align-items: center; gap: 9px; flex-wrap: wrap }
+.roi-name, .rate-head { display: flex; align-items: center; gap: 9px; flex-wrap: wrap }
+.row-top .metric-wrap { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap }
 .roi-name { font-size: 14px; font-weight: 500 }
-.roi-track { height: 14px }
+.roi-track { height: var(--bar-h-sm) }
 .gridlines, .gridline, .roi-fill, .roi-annual { position: absolute; inset: 0 }
-.gridline { width: 1px; background: var(--border-strong) }
+.gridline { width: 1px; background: repeating-linear-gradient(to bottom, var(--chart-grid) 0 3px, transparent 3px 6px) }
+.roi-fill, .roi-annual { z-index: 1 }
 .roi-annual { opacity: .35; border-right: 2px solid var(--foreground) }
-.roi-val { text-align: right; font: 600 13px var(--font-mono) }
-.roi-val span { font: 12px var(--font-sans); color: var(--muted-foreground) }
-.rates-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 12px }
+.roi-val { display: grid; gap: 1px; text-align: right; font: 650 var(--val-secondary)/1.25 var(--font-sans); letter-spacing: -.02em }
+.roi-val span { font: 400 12.5px/1.4 var(--font-sans); letter-spacing: 0; color: var(--muted-foreground) }
+.rates-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: 4px }
 .rate-nums { font: 12px/1.7 var(--font-mono); color: var(--muted-foreground) }
 
 /* Quotas */
 .row-card { padding: 18px 0; gap: 10px }
-.row-card:last-child { padding-bottom: 4px }
+.quota-card .row-card:first-child { padding-top: 0 }
+.quota-card .row-card:last-of-type { padding-bottom: 0 }
 .row-top .metric-wrap { padding-right: 0 }
-.quota-blocks { display: grid; grid-template-columns: repeat(var(--blocks), 1fr); gap: 5px; height: 24px }
+.quota-blocks { display: grid; grid-template-columns: repeat(var(--blocks), 1fr); gap: 5px; height: var(--bar-h) }
 .q-fill { height: 100% }
-.q-num { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px var(--font-mono) }
-.q-cell.filled .q-num { color: var(--card); text-shadow: 0 1px 2px #11151c55 }
+.q-num { position: absolute; inset: 0; display: grid; place-items: center; color: var(--foreground) }
+.q-cell.filled .q-num { color: var(--bar-ink); text-shadow: var(--bar-ink-shadow) }
 .whisker-track { position: relative; height: 10px }
 .range-line, .range-cap, .range-mid { position: absolute; top: 50%; background: var(--foreground); transform: translateY(-50%) }
 .range-line { height: 2px }
@@ -217,7 +282,12 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 
 /* Benchmarks, history, methodology */
 .table-wrap, .chart-box { overflow-x: auto; overscroll-behavior-inline: contain }
-.trend-key { justify-content: center; color: var(--muted-foreground); font-size: 13px }
+.chart-legend { padding-top: 14px; border-top: 1px solid var(--border); gap: 8px 18px; font-size: 12.5px }
+.quota-card .chart-legend { margin-top: 18px }
+.reset-summary { padding-bottom: 14px; border-bottom: 1px solid var(--border) }
+.chart-gridline { stroke: var(--chart-grid); stroke-width: 1; stroke-dasharray: 3 3; opacity: .75 }
+.chart-tick { fill: var(--muted-foreground); font: 400 var(--chart-tick-size)/1 var(--font-mono) }
+.chart-axis-title { fill: var(--muted-foreground); font: 400 var(--chart-tick-size)/1 var(--font-sans) }
 .data-table { width: 100%; border-collapse: collapse; font-size: 13px; text-align: left; white-space: nowrap }
 .data-table :is(td, th) { padding: 12px 10px; border-bottom: 1px solid var(--border) }
 .data-table th { color: var(--muted-foreground); font-size: 12px; font-weight: 500 }
@@ -226,9 +296,8 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .is-flagship, .data-table tbody tr:hover { background: var(--tint) }
 .badge-soft { padding: 3px 6px; background: var(--secondary); font-size: 12px; border-radius: 4px }
 .chart-box svg { display: block; width: 100%; min-width: 800px }
-.breakdown-row { --name: 178px; --value: 100px; --gap: 14px }
-.stacked-track { height: 26px; display: flex }
-.stack-seg { display: grid; place-items: center; font: 600 11px var(--font-mono); color: white; overflow: hidden; white-space: nowrap }
+.stacked-track { display: flex }
+.stack-seg { position: relative; z-index: 1; display: grid; place-items: center; color: var(--bar-ink); text-shadow: var(--bar-ink-shadow); overflow: hidden; white-space: nowrap }
 [data-trend-control] { flex-wrap: wrap }
 .meth-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px }
 .meth-card h3 { margin-bottom: 16px }
@@ -243,14 +312,30 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .site-footer { padding: 22px 0 36px; border-top: 1px solid var(--border-strong); font-size: 12px }
 
 @media (max-width: 1050px) {
+  :root { --chart-name: 168px; --chart-value: 162px; --chart-gap: 14px }
   .control-group { display: grid; gap: 3px }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px }
   .kpi-card:nth-child(3) { border-left: none }
   .rates-strip { grid-template-columns: 1fr; gap: 18px }
   .rate-pill + .rate-pill { border-left: none }
-  .plan-list, .roi-card { --name: 150px; --gap: 14px }
 }
 @media (max-width: 800px) {
+  :root {
+    --bar-h: 20px;
+    --bar-h-sm: 14px;
+    --bar-num-size: 10px;
+    --chart-tick-size: 10px;
+    --val-primary: 18px;
+    --val-secondary: 14px;
+  }
+  .plan-key thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+  .plan-key table { border-top: 1px solid var(--border-strong) }
+  .plan-key tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(40%); column-gap: 12px; row-gap: 1px; padding: 11px 0; border-bottom: 1px solid var(--border) }
+  .plan-key tbody :is(th, td) { display: block; padding: 0; border: none; white-space: normal }
+  .plan-key .key-price { grid-area: 1 / 2; color: var(--muted-foreground); font-size: 12px; text-align: right; text-wrap: balance }
+  .plan-key .plan-inline { display: grid; grid-template-columns: 9px minmax(0, 1fr); row-gap: 1px }
+  .plan-key .plan-inline > :not(.dot) { grid-column: 2 }
+  .plan-key .key-model { grid-area: 2 / 1 / 3 / -1; padding-left: 18px; color: var(--muted-foreground); font-size: 13px }
   .page-shell { width: calc(100% - 40px) }
   .site-header { min-height: 64px }
   .brand { font-size: 23px; gap: 7px }
@@ -262,19 +347,18 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   .tabs { gap: 22px }
   .tab-btn { font-size: 14px; height: 48px; gap: 5px }
   main { margin-top: 22px }
-  .section-label { gap: 6px }
+  .section-label { gap: 4px 12px }
   .meth-grid { grid-template-columns: minmax(0, 1fr) }
   .roi-row, .breakdown-row { grid-template-columns: 1fr auto; gap: 6px }
   .roi-track, .stacked-track { grid-area: 2 / 1 / 3 / -1 }
   .roi-axis { margin: 0 }
   .capacity-row summary { grid-template-columns: 1fr auto; gap: 10px; padding: 14px 0 }
   .capacity-row summary::after { top: 29px }
-  .bar-track { height: 16px; grid-area: 2 / 1 / 3 / -1 }
+  .bar-track { grid-area: 2 / 1 / 3 / -1 }
   .metric-wrap { padding-right: 23px }
-  .metric-main { font-size: 19px }
-  .metric-unit, .api-pill, .sub-tag, .roi-val, .roi-name { font-size: 12px }
+  .metric-unit, .api-pill, .roi-val span, .roi-name { font-size: 12px }
+  .plan-name { font-size: 15px }
   .scale-axis { margin: 0 }
-  .scale-axis, .roi-axis { font-size: 10px }
 }
 @media (max-width: 680px) {
   .full-label { display: none }
@@ -291,8 +375,6 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   .kpi-label { font-size: 13px }
   .rate-pill { padding: 0 }
   .row-top { gap: 4px }
-  .roi-val span { display: block }
-  .stack-seg { font-size: 10px }
   .site-footer { gap: 6px }
 }
 @media (max-width: 400px) {
@@ -305,5 +387,5 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   .kpi-card + .kpi-card { border-left: none }
   .capacity-row .metric-unit { display: block }
   .capacity-row summary::after { top: 37px }
-  .name-wrap strong { font-size: 15px }
+  .plan-name { font-size: 15px }
 }

@@ -103,6 +103,24 @@
       </svg>
     </div>
 
+    <!-- Plan key: rows come from data/latest.json (renderPlanKey in app.js). -->
+    <section class="plan-key" id="plan-key" aria-labelledby="plan-key-title" hidden>
+      <div class="plan-key-head">
+        <h2 id="plan-key-title" data-i18n="key.title">Plans in this index</h2>
+        <p data-i18n="key.note">Each figure applies only to the subscription tier and reference model listed here. Other tiers come with different quotas, so their results differ.</p>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="key.th.plan">Plan (subscription tier)</th>
+            <th scope="col" data-i18n="key.th.price">List price</th>
+            <th scope="col" data-i18n="key.th.model">Reference model (thinking level)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
     <nav class="nav-bar" aria-label="Comparison views" data-i18n-attr="aria-label:nav.label">
       <div class="tabs" role="tablist" data-i18n-attr="aria-label:nav.label">
         <button class="tab-btn" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" data-tab="tasks">
@@ -154,7 +172,15 @@
               <button type="button" class="seg-opt" data-value="matched5m" data-i18n="controls.matched5m">5m · $5/M</button>
             </div>
           </div>
+          <div class="control-group">
+            <span id="resets-label" class="control-label" data-i18n="controls.resets">Codex resets</span>
+            <div class="seg-control" role="group" aria-labelledby="resets-label" data-control="resets">
+              <button type="button" class="seg-opt active" data-value="exclude" data-i18n="controls.resetsExclude">Exclude</button>
+              <button type="button" class="seg-opt" data-value="include" data-i18n="controls.resetsInclude">Include</button>
+            </div>
+          </div>
         </div>
+        <p class="reset-note" id="reset-note" hidden></p>
       </div>
       <section class="tab-panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks"></section>
       <section class="tab-panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden></section>

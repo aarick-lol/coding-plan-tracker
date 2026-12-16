@@ -734,7 +734,7 @@
     {
       "id": "antigravity",
       "name": "Antigravity",
-      "tierLabel": "AI Pro",
+      "tierLabel": "Google AI Pro",
       "flagshipModel": "gemini-4-neon",
       "flagshipDisplayName": "Gemini 4 Neon",
       "flagshipEffort": "xhigh",
