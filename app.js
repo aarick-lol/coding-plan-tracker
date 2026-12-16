@@ -928,6 +928,75 @@
     `;
   }
 
+  /** Official (OpenAI-side) Codex usage resets: per-plan counts, then a dated table (UTC days only). */
+  function renderResetLedger() {
+    const resets = STATE.data && STATE.data.officialResets;
+    if (!resets || !Array.isArray(resets.plans)) return "";
+    const planById = new Map(STATE.data.plans.map((p) => [p.id, p]));
+    const planCell = (id) => {
+      const p = planById.get(id);
+      if (!p) return esc(id);
+      return `<span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(p.name)}</strong>`;
+    };
+    const evidence = (e) => e.evidence === "manual" ? t("resets.evidence.manual") : t("resets.evidence.credits");
+
+    const summary = resets.plans
+      .map((s) => {
+        const count = s.resets
+          ? t("resets.count", { n: int(s.resets), date: I18N.date(s.lastResetDate) })
+          : t("resets.countNone");
+        return `<span class="legend-item">${planCell(s.planId)}<span>${count}</span></span>`;
+      })
+      .join("");
+
+    const events = Array.isArray(resets.events) ? resets.events : [];
+    const rows = events
+      .slice()
+      .reverse()
+      .map(
+        (e) => `
+          <tr>
+            <td style="font-family:var(--font-mono)">${esc(I18N.date(e.date))}</td>
+            <td>${planCell(e.planId)}</td>
+            <td class="num">${pct(e.weeklyUsedPct, 0)}</td>
+            <td class="num">${e.sessionUsedPct == null ? "—" : pct(e.sessionUsedPct, 0)}</td>
+            <td class="num">${t("resets.days", { n: int(e.weeklyDaysLeft) })}</td>
+            <td><span class="badge-soft">${evidence(e)}</span></td>
+          </tr>
+        `
+      )
+      .join("");
+    const sub = resets.trackedSince
+      ? `<span class="section-sub">${t("resets.sub", { date: I18N.date(resets.trackedSince) })}</span>`
+      : "";
+
+    return `
+      <div class="surface-card">
+        <div class="section-label" style="padding:0">
+          <span>${t("resets.title")}</span>
+          ${sub}
+        </div>
+        <div class="legend-bar"><div class="legend">${summary}</div></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>${t("history.th.date")}</th>
+                <th>${t("quota.th.plan")}</th>
+                <th class="num">${t("resets.th.weekly")}</th>
+                <th class="num">${t("resets.th.session")}</th>
+                <th class="num">${t("resets.th.daysLeft")}</th>
+                <th>${t("resets.th.evidence")}</th>
+              </tr>
+            </thead>
+            <tbody>${rows || `<tr><td colspan="6">${t("resets.empty")}</td></tr>`}</tbody>
+          </table>
+        </div>
+        <div class="row-meta"><span>${t("resets.note")}</span></div>
+      </div>
+    `;
+  }
+
   function renderHistoryTab(container) {
     const hist = STATE.history || [];
 
@@ -985,6 +1054,8 @@
           </table>
         </div>
       </div>
+
+      ${renderResetLedger()}
 
       <div class="meth-grid">
         <div class="meth-card">

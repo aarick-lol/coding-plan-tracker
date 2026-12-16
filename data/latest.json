@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T20:22:41Z",
+  "generatedAt": "2026-12-16T01:10:56Z",
   "weeksPerMonth": 4.35,
   "benchmark": {
     "id": "frontiercode-2-0",
@@ -600,37 +600,37 @@
         "pctWeeklyPerFull5h": 15.6
       },
       "tokens": {
-        "weeklyInputTokens": 154445530,
-        "weeklyOutputTokens": 575949
+        "weeklyInputTokens": 151735688,
+        "weeklyOutputTokens": 587002
       },
       "metrics": {
         "observed": {
-          "usdPer1PctWeekly": 1.18,
-          "full5hApiUsd": 18.5,
-          "weeklyApiUsd": 118.4,
-          "monthlyApiUsd": 515.0,
-          "apiMultiplierMonthly": 25.8,
+          "usdPer1PctWeekly": 1.16,
+          "full5hApiUsd": 18.1,
+          "weeklyApiUsd": 115.7,
+          "monthlyApiUsd": 503.0,
+          "apiMultiplierMonthly": 25.2,
           "apiMultiplierAnnual": null,
-          "full5hTasks": 2.38,
-          "weeklyTasks": 15.2,
-          "monthlyTasks": 66.2,
-          "expectedSolvedWeekly": 7.36,
-          "expectedSolvedMonthly": 32.0,
-          "tasksPerDollarMonthly": 3.31,
+          "full5hTasks": 2.33,
+          "weeklyTasks": 14.9,
+          "monthlyTasks": 64.7,
+          "expectedSolvedWeekly": 7.19,
+          "expectedSolvedMonthly": 31.3,
+          "tasksPerDollarMonthly": 3.23,
           "tasksPerDollarAnnual": null,
-          "solvedPerDollarMonthly": 1.6,
-          "effectiveUsdPerTaskMonthly": 0.3,
+          "solvedPerDollarMonthly": 1.56,
+          "effectiveUsdPerTaskMonthly": 0.31,
           "effectiveUsdPerTaskAnnual": null,
           "weeklyTo5hRatio": 6.4
         },
         "matched5m": null
       },
       "sample": {
-        "ratioWindows": 64,
-        "ratioPoints": 7252,
-        "value5hWindows": 6,
-        "value5hPctObserved": 438.0,
-        "valueWeeklyPctObserved": 68.0,
+        "ratioWindows": 65,
+        "ratioPoints": 7597,
+        "value5hWindows": 7,
+        "value5hPctObserved": 526.0,
+        "valueWeeklyPctObserved": 82.0,
         "full5hWindows": 3,
         "dateSpan": "2026-07–2026-12",
         "confidence": "High"
@@ -825,8 +825,34 @@
       }
     }
   ],
+  "officialResets": {
+    "trackedSince": "2026-12-02",
+    "plans": [
+      {
+        "planId": "codex",
+        "resets": 1,
+        "lastResetDate": "2026-12-15"
+      },
+      {
+        "planId": "codex_business",
+        "resets": 0,
+        "lastResetDate": null
+      }
+    ],
+    "events": [
+      {
+        "planId": "codex",
+        "date": "2026-12-15",
+        "weeklyUsedPct": 65,
+        "sessionUsedPct": null,
+        "weeklyDaysLeft": 4,
+        "evidence": "manual"
+      }
+    ]
+  },
   "methodology": {
     "quotaRatio": "Within-window demeaned OLS slope (Δ5h / Δweekly) across non-resetting 5h and 7d quota windows, cross-checked against integer-rounding feasible bounds.",
+    "officialResets": "Codex weekly windows restarting at least one hour early are counted when confirmed by the account holder or inferred from unchanged T3 Code reset credits and expiry across a single restart. The history omits personal and unresolved resets. Estimates use consumption within each window on both sides of any reset, without adding reset credits to standard capacity. Dates are UTC days. Usage figures are local lower bounds.",
     "apiDollarValue": "Observed token usage priced at each flagship model's official standard-tier API rate divided by observed weekly quota climb, scaled to 100% weekly capacity (monthly = ×4.35 weeks).",
     "taskValue": "Weekly API dollar capacity divided by Artificial Analysis FrontierCode-AA 2.0 average API cost per task (evalCost.total / 132 tasks, averaged across 3 Stirrup attempts). Expected solved tasks multiply task capacity by FrontierCode-AA 2.0 mergeability score.",
     "caveats": [

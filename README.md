@@ -10,6 +10,7 @@ How many five-hour windows fit in my weekly coding quota? I compare four subscri
 - The API view prices observed token types at the corresponding standard API rates. It estimates the equivalent cost of the same workload. It cannot predict a subscription bill.
 - The task view divides that value by the mean cost per task from [Artificial Analysis FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0). Task mix and the coding environment affect the comparison.
 - History & Method explains the observations, assumptions and sources of uncertainty.
+- The Codex reset history distinguishes server-side resets I confirmed from those inferred from an unchanged reset credit balance and expiry. The history omits personal and unresolved resets. Estimates use valid samples within each window before and after a reset, without adding reset credits to the standard quota.
 
 The [latest snapshot](data/latest.json) and [history](data/history.json) contain aggregates. The offline bundle mirrors those two files. The local collector, individual observations, account details and conversation logs stay private.
 
