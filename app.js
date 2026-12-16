@@ -91,20 +91,36 @@
     });
   }
 
-  /** One block per full 5h window inside the weekly quota, plus a partial block for the remainder. */
-  function windowSegments(windows, color, label) {
-    const full = Math.floor(windows);
-    const rem = windows - full;
-    const fullBlocks = rem >= 0.85 ? full + 1 : full;
-    const showRem = rem >= 0.08 && rem < 0.85;
-    let segs = "";
-    for (let i = 0; i < fullBlocks; i++) {
-      segs += `<div class="seg" style="flex:1;background:${color}">${label}</div>`;
-    }
-    if (showRem) {
-      segs += `<div class="seg partial" style="flex:${rem.toFixed(3)};background:${color}"></div>`;
-    }
-    return segs;
+  const planName = (plan) => plan.name.replaceAll("_", " ");
+
+  /** Keep each full block proportional to one 5h window, including fractional tails. */
+  function capacityRow({ p, scale, value, metric, secondary, details }) {
+    const windows = p.quota.weeklyTo5hRatio;
+    const blocks = Array.from({ length: Math.ceil(windows) }, (_, i) =>
+      `<span class="seg" style="flex:${Math.min(1, windows - i)}"></span>`
+    ).join("");
+    const width = Math.min(100, (value / scale) * 100);
+    return `
+      <details class="capacity-row" data-plan="${esc(p.id)}">
+        <summary>
+          <span class="name-wrap">
+            <strong>${esc(planName(p))}</strong>
+            <span class="sub-tag">${esc(p.flagshipDisplayName)}</span>
+          </span>
+          <span class="bar-track" aria-hidden="true">
+            <span class="seg-bar" style="width:${width.toFixed(2)}%;color:${colorVar(p.colorVar)}">${blocks}</span>
+          </span>
+          <span class="metric-wrap">
+            <strong class="metric-main">${metric}</strong>
+            <span class="api-pill">${secondary}</span>
+          </span>
+        </summary>
+        <div class="row-meta">
+          <strong>${esc(p.tierLabel)} · ${esc(p.flagshipDisplayName)} (${esc(p.flagshipEffort)}) · ${t("common.windows", { n: num(windows, 2) })}</strong>
+          ${details}
+        </div>
+      </details>
+    `;
   }
 
   function gridLines(marks, max) {
@@ -176,10 +192,10 @@
     )[0];
 
     const maxWk = Math.max(...rows.map((r) => r.m.weeklyTasks));
-    const scaleMax = Math.max(22, Math.ceil((maxWk * 1.15) / 2) * 2);
-    const gridStep = scaleMax <= 30 ? 5 : 10;
+    const gridStep = Math.max(5, niceCeiling(maxWk / 5, 5));
+    const scaleMax = Math.max(gridStep, niceCeiling(maxWk, gridStep));
     const gridMarks = [];
-    for (let v = gridStep; v < scaleMax; v += gridStep) gridMarks.push(v);
+    for (let v = gridStep; v <= scaleMax; v += gridStep) gridMarks.push(v);
 
     const maxRoiVal = Math.max(
       ...rows.map((r) =>
@@ -190,46 +206,21 @@
     const roiTicks = [];
     for (let v = 0; v <= Math.floor(roiMax); v++) roiTicks.push(v);
 
-    const cardsHtml = rows
-      .map(({ p, m, eff, effCostTask }) => {
-        const wPct = Math.min(100, (m.weeklyTasks / scaleMax) * 100);
-        const wins = p.quota.weeklyTo5hRatio;
-        const color = colorVar(p.colorVar);
-        const badgeParams = { n: num(m.weeklyTasks, 1), windows: mult(wins, 1), windowsNum: num(wins, 1) };
-        const badge = wPct < 74 ? t("tasks.badgeLong", badgeParams) : t("tasks.badgeShort", badgeParams);
-
-        return `
-          <div class="row-card">
-            <div class="row-top">
-              <div class="name-wrap">
-                <span class="dot" style="background:${color}"></span>
-                <span class="sub-name">${esc(p.name)}</span>
-                <span class="sub-tag">${esc(eff.tierBadge)} · ${esc(p.flagshipDisplayName)} (${esc(p.flagshipEffort)})</span>
-              </div>
-              <div class="metric-wrap">
-                <span class="metric-main">${t("tasks.metric", { n: num(m.weeklyTasks, 1) })}</span>
-                <span class="api-pill">${t("tasks.apiPill", { usd: usd(m.weeklyApiUsd, 0) })}</span>
-              </div>
-            </div>
-            <div class="bar-track">
-              <div class="gridlines">${gridLines(gridMarks, scaleMax)}</div>
-              <div class="seg-bar" style="width:${wPct.toFixed(2)}%">${windowSegments(wins, color, num(m.full5hTasks, 1))}</div>
-              <div class="end-badge" style="left:${wPct.toFixed(2)}%">${badge}</div>
-            </div>
-            <div class="row-meta">
-              <span>${t("tasks.rowMeta", {
-                h5: num(m.full5hTasks, 1),
-                h5usd: usd(m.full5hApiUsd, 0),
-                solved: num(m.expectedSolvedWeekly, 1),
-                mo: int(m.monthlyTasks),
-                mousd: usd(m.monthlyApiUsd, 0),
-              })}</span>
-              <span>${t("tasks.priceMeta", { price: eff.shortLabel, cost: usd(effCostTask, 2) })}</span>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
+    const cardsHtml = rows.map(({ p, m, eff, effCostTask }) => capacityRow({
+      p, scale: scaleMax, value: m.weeklyTasks,
+      metric: t("tasks.metric", { n: num(m.weeklyTasks, 1) }),
+      secondary: t("tasks.apiPill", { usd: usd(m.weeklyApiUsd, 0) }),
+      details: `
+        <span>${t("tasks.rowMeta", {
+          h5: num(m.full5hTasks, 1),
+          h5usd: usd(m.full5hApiUsd, 0),
+          solved: num(m.expectedSolvedWeekly, 1),
+          mo: int(m.monthlyTasks),
+          mousd: usd(m.monthlyApiUsd, 0),
+        })}</span>
+        <span>${t("tasks.priceMeta", { price: eff.shortLabel, cost: usd(effCostTask, 2) })}</span>
+      `,
+    })).join("");
 
     const roiRowsHtml = rows
       .map(({ p, m, tPerDollar, effCostTask }) => {
@@ -243,7 +234,7 @@
         }
         return `
           <div class="roi-row">
-            <div class="roi-name"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(p.name)}</div>
+            <div class="roi-name"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(planName(p))}</div>
             <div class="roi-track">
               <div class="gridlines">${gridLines(roiTicks.filter((v) => v > 0), roiMax)}</div>
               <div class="roi-fill" style="width:${fillPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>
@@ -256,12 +247,17 @@
       .join("");
 
     container.innerHTML = `
+      <div class="plan-list">
+        ${cardsHtml}
+        <div class="scale-axis">${axisTicks([0, ...gridMarks], scaleMax, (v) => int(v))}</div>
+      </div>
+
       <div class="kpi-grid">
         <div class="kpi-card">
           <span class="kpi-label">${t("tasks.kpi.capacity")}</span>
           <div class="kpi-value"><span class="dot" style="background:${colorVar(topCap.p.colorVar)}"></span>${t("tasks.kpi.tasksValue", { n: num(topCap.m.weeklyTasks, 1) })}</div>
           <span class="kpi-sub">${t("tasks.kpi.capacitySub", {
-            plan: topCap.p.name,
+            plan: planName(topCap.p),
             usd: usd(topCap.m.weeklyApiUsd, 0),
             solved: num(topCap.m.expectedSolvedWeekly, 1),
           })}</span>
@@ -270,7 +266,7 @@
           <span class="kpi-label">${t("tasks.kpi.efficiency")}</span>
           <div class="kpi-value"><span class="dot" style="background:${colorVar(topEff.p.colorVar)}"></span>${t("tasks.kpi.efficiencyValue", { n: num(topEff.tPerDollar, 2) })}</div>
           <span class="kpi-sub">${t("tasks.kpi.efficiencySub", {
-            plan: topEff.p.name,
+            plan: planName(topEff.p),
             price: topEff.eff.shortLabel,
             cost: usd(topEff.effCostTask, 2),
           })}</span>
@@ -278,7 +274,7 @@
         <div class="kpi-card">
           <span class="kpi-label">${t("tasks.kpi.burst")}</span>
           <div class="kpi-value"><span class="dot" style="background:${colorVar(topBurst.p.colorVar)}"></span>${t("tasks.kpi.tasksValue", { n: num(topBurst.m.full5hTasks, 1) })}</div>
-          <span class="kpi-sub">${t("tasks.kpi.burstSub", { plan: topBurst.p.name, usd: usd(topBurst.m.full5hApiUsd, 0) })}</span>
+          <span class="kpi-sub">${t("tasks.kpi.burstSub", { plan: planName(topBurst.p), usd: usd(topBurst.m.full5hApiUsd, 0) })}</span>
         </div>
         <div class="kpi-card">
           <span class="kpi-label">${t("tasks.kpi.costSolved")}</span>
@@ -292,28 +288,17 @@
       </div>
 
       <div class="section-label">
-        <span>${t("tasks.section.capacity")}</span>
-        <span class="section-sub">${t("tasks.section.capacitySub", { max: int(scaleMax), weeks: num(data.weeksPerMonth, 2) })}</span>
-      </div>
-      <div class="plan-list">${cardsHtml}</div>
-      <div class="scale-axis">${axisTicks([0, ...gridMarks], scaleMax, (v) => (v === 0 ? "0" : t("unit.tasksTick", { n: int(v) })))}</div>
-
-      <div class="section-label">
-        <span>${t("tasks.section.roi")}</span>
+        <h2>${t("tasks.section.roi")}</h2>
         <span class="section-sub">${STATE.billing === "monthly" ? t("tasks.section.roiSubMonthly") : t("tasks.section.roiSubAnnual")}</span>
       </div>
       <div class="roi-card">
-        <div style="display:flex;flex-direction:column;gap:9px;">${roiRowsHtml}</div>
+        <div class="chart-rows">${roiRowsHtml}</div>
         <div class="roi-axis">${axisTicks(roiTicks, roiMax, (v) => (v === 0 ? "0" : t("unit.perDollar", { n: int(v) })))}</div>
       </div>
 
       ${renderFlagshipStrip(data)}
 
       <div class="legend-bar">
-        <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background:var(--chart-3)"></span>${t("legend.block")}</span>
-          <span class="legend-item"><span class="swatch-annual"></span>${t("legend.annual")}</span>
-        </div>
         <span>${t("legend.ref", { provider: data.benchmark.provider, benchmark: data.benchmark.name, n: int(data.benchmark.taskCount) })}</span>
       </div>
     `;
@@ -333,9 +318,10 @@
     rows.sort((a, b) => b.m.weeklyApiUsd - a.m.weeklyApiUsd);
 
     const maxUsd = Math.max(...rows.map((r) => r.m.weeklyApiUsd));
-    const scaleMax = Math.max(260, niceCeiling(maxUsd * 1.08, 20));
+    const gridStep = Math.max(50, niceCeiling(maxUsd / 5, 50));
+    const scaleMax = Math.max(gridStep, niceCeiling(maxUsd, gridStep));
     const gridMarks = [];
-    for (let v = 50; v < scaleMax; v += 50) gridMarks.push(v);
+    for (let v = gridStep; v <= scaleMax; v += gridStep) gridMarks.push(v);
 
     const maxMultVal = Math.max(
       ...rows.map((r) =>
@@ -346,51 +332,20 @@
     const multTicks = [];
     for (let v = 0; v <= multMax; v += 10) multTicks.push(v);
 
-    const cardsHtml = rows
-      .map(({ p, m, eff }) => {
-        const wPct = Math.min(100, (m.weeklyApiUsd / scaleMax) * 100);
-        const wins = p.quota.weeklyTo5hRatio;
-        const color = colorVar(p.colorVar);
-        const outside =
-          wPct < 78
-            ? `<div class="end-badge" style="left:${wPct.toFixed(2)}%">${t("api.badge", {
-                usd: usd(m.weeklyApiUsd, 0),
-                windows: mult(wins, 1),
-                windowsNum: num(wins, 1),
-              })}</div>`
-            : "";
-
-        return `
-          <div class="row-card">
-            <div class="row-top">
-              <div class="name-wrap">
-                <span class="dot" style="background:${color}"></span>
-                <span class="sub-name">${esc(p.name)}</span>
-                <span class="sub-tag">${esc(eff.tierBadge)} · ${esc(p.flagshipDisplayName)}</span>
-              </div>
-              <div class="metric-wrap">
-                <span class="metric-main">${t("api.metric", { usd: usd(m.weeklyApiUsd, 0) })}</span>
-                <span class="api-pill">${t("api.pill", { usd: usd(m.monthlyApiUsd, 0) })}</span>
-              </div>
-            </div>
-            <div class="bar-track">
-              <div class="gridlines">${gridLines(gridMarks, scaleMax)}</div>
-              <div class="seg-bar" style="width:${wPct.toFixed(2)}%">${windowSegments(wins, color, usd(m.full5hApiUsd, 0))}</div>
-              ${outside}
-            </div>
-            <div class="row-meta">
-              <span>${t("api.rowMeta", {
-                h5usd: usd(m.full5hApiUsd, 0),
-                pctUsd: usd(m.usdPer1PctWeekly, 2),
-                inTok: fmtTokens(p.tokens.weeklyInputTokens),
-                outTok: fmtTokens(p.tokens.weeklyOutputTokens),
-              })}</span>
-              <span>${eff.label}</span>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
+    const cardsHtml = rows.map(({ p, m, eff }) => capacityRow({
+      p, scale: scaleMax, value: m.weeklyApiUsd,
+      metric: t("api.metric", { usd: usd(m.weeklyApiUsd, 0) }),
+      secondary: t("api.pill", { usd: usd(m.monthlyApiUsd, 0) }),
+      details: `
+        <span>${t("api.rowMeta", {
+          h5usd: usd(m.full5hApiUsd, 0),
+          pctUsd: usd(m.usdPer1PctWeekly, 2),
+          inTok: fmtTokens(p.tokens.weeklyInputTokens),
+          outTok: fmtTokens(p.tokens.weeklyOutputTokens),
+        })}</span>
+        <span>${eff.label}</span>
+      `,
+    })).join("");
 
     const roiRowsHtml = rows
       .map(({ p, m, eff, multiplier }) => {
@@ -404,7 +359,7 @@
         }
         return `
           <div class="roi-row">
-            <div class="roi-name"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(p.name)}</div>
+            <div class="roi-name"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(planName(p))}</div>
             <div class="roi-track">
               <div class="gridlines">${gridLines(multTicks.filter((v) => v > 0 && v < multMax), multMax)}</div>
               <div class="roi-fill" style="width:${fillPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>
@@ -420,7 +375,7 @@
       .map(
         ({ p, m, eff, multiplier }) => `
         <tr>
-          <td><span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(p.name)}</strong> <span style="color:var(--muted-foreground)">(${esc(eff.tierBadge)})</span></td>
+          <td><span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(planName(p))}</strong> <span style="color:var(--muted-foreground)">(${esc(eff.tierBadge)})</span></td>
           <td>${esc(p.flagshipDisplayName)}</td>
           <td class="num">${usd(m.usdPer1PctWeekly, 2)}</td>
           <td class="num">~${usd(m.full5hApiUsd, 0)}</td>
@@ -436,25 +391,23 @@
     const cacheMode = STATE.cacheMode === "matched5m" ? t("controls.matched5m") : t("controls.observed1h");
 
     container.innerHTML = `
-      <div class="section-label">
-        <span>${t("api.section.value")}</span>
-        <span class="section-sub">${t("api.section.valueSub", { max: usd(scaleMax, 0), weeks: num(data.weeksPerMonth, 2) })}</span>
+      <div class="plan-list">
+        ${cardsHtml}
+        <div class="scale-axis">${axisTicks([0, ...gridMarks], scaleMax, (v) => usd(v, 0))}</div>
       </div>
-      <div class="plan-list">${cardsHtml}</div>
-      <div class="scale-axis">${axisTicks([0, ...gridMarks], scaleMax, (v) => usd(v, 0))}</div>
 
       <div class="section-label">
-        <span>${t("api.section.mult")}</span>
-        <span class="section-sub">${t("api.section.multSub")}</span>
+        <h2>${t("api.section.mult")}</h2>
+        <span class="section-sub">${STATE.billing === "monthly" ? t("api.section.multSub") : t("tasks.section.roiSubAnnual")}</span>
       </div>
       <div class="roi-card">
-        <div style="display:flex;flex-direction:column;gap:9px;">${roiRowsHtml}</div>
+        <div class="chart-rows">${roiRowsHtml}</div>
         <div class="roi-axis">${axisTicks(multTicks, multMax, (v) => mult(v, 0), true)}</div>
       </div>
 
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("api.section.table")}</span>
+        <div class="section-label">
+          <h2>${t("api.section.table")}</h2>
           <span class="section-sub">${t("api.section.tableSub", { mode: cacheMode })}</span>
         </div>
         <div class="table-wrap">
@@ -484,7 +437,7 @@
   function renderQuotaTab(container) {
     const data = STATE.data;
     const ordered = [...data.plans].sort((a, b) => b.quota.weeklyTo5hRatio - a.quota.weeklyTo5hRatio);
-    const maxBlocks = 7;
+    const maxBlocks = Math.max(7, ...ordered.map((p) => Math.ceil(p.quota.ratioRange?.[1] || p.quota.weeklyTo5hRatio)));
     const gapPx = 5;
 
     function posExpr(val) {
@@ -525,7 +478,7 @@
             <div class="row-top">
               <div class="name-wrap">
                 <span class="dot" style="background:${colorVar(p.colorVar)}"></span>
-                <span class="sub-name">${esc(p.name)}</span>
+                <span class="sub-name">${esc(planName(p))}</span>
                 <span class="sub-tag">${esc(p.tierLabel)}</span>
               </div>
               <div class="metric-wrap">
@@ -533,7 +486,7 @@
                 <span class="api-pill">${t("quota.pill", { pct: pct(p.quota.pctWeeklyPerFull5h, 1) })}</span>
               </div>
             </div>
-            <div class="quota-blocks">${cells}</div>
+            <div class="quota-blocks" style="--blocks:${maxBlocks}">${cells}</div>
             <div class="whisker-track">
               <div class="range-line" style="left:${loX};width:calc(${hiX} - ${loX})"></div>
               <div class="range-cap" style="left:${loX}"></div>
@@ -556,7 +509,7 @@
         const pacing = val >= 6.0 ? t("quota.pacingDaily") : t("quota.pacingWeekly", { n: int(val) });
         return `
           <tr>
-            <td><span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(p.name)}</strong></td>
+            <td><span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(planName(p))}</strong></td>
             <td class="num"><strong>${mult(val, 2)}</strong></td>
             <td class="num">${mult(lo, 2)}–${mult(hi, 2)}</td>
             <td class="num">${pct(p.quota.pctWeeklyPerFull5h, 1)}</td>
@@ -571,15 +524,15 @@
     const loosest = ordered[0];
     const tightest = ordered[ordered.length - 1];
     const summary = t("quota.legend.summary", {
-      loosest: loosest.name,
+      loosest: planName(loosest),
       looseRatio: mult(loosest.quota.weeklyTo5hRatio, 2),
-      tightest: tightest.name,
+      tightest: planName(tightest),
       tightRatio: mult(tightest.quota.weeklyTo5hRatio, 2),
     });
 
     container.innerHTML = `
       <div class="section-label">
-        <span>${t("quota.section.blocks")}</span>
+        <h2>${t("quota.section.blocks")}</h2>
         <span class="section-sub">${t("quota.section.blocksSub")}</span>
       </div>
       <div class="plan-list">${cardsHtml}</div>
@@ -593,8 +546,8 @@
       </div>
 
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("quota.section.table")}</span>
+        <div class="section-label">
+          <h2>${t("quota.section.table")}</h2>
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -719,9 +672,9 @@
           <div class="breakdown-row">
             <div class="roi-name"><span class="dot" style="background:${colorVar(colorBySlug[fm.benchmark.slug] || "chart-1")}"></span>${esc(fm.displayName)}</div>
             <div class="stacked-track">
-              ${stackSeg(cb.cacheRead, t("bench.cacheRead"), "#3b82f6")}
-              ${stackSeg(cb.cacheWrite, t("bench.cacheWrite"), "#f59e0b")}
-              ${stackSeg(cb.output, t("bench.output"), "#8b5cf6")}
+              ${stackSeg(cb.cacheRead, t("bench.cacheRead"), "var(--cost-read)")}
+              ${stackSeg(cb.cacheWrite, t("bench.cacheWrite"), "var(--cost-write)")}
+              ${stackSeg(cb.output, t("bench.output"), "var(--cost-output)")}
             </div>
             <div class="roi-val">${t("bench.perTaskShort", { cost: usd(fm.benchmark.costPerTaskUsd, 2) })}</div>
           </div>
@@ -769,8 +722,8 @@
 
     container.innerHTML = `
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("bench.section.scatter")}</span>
+        <div class="section-label">
+          <h2>${t("bench.section.scatter")}</h2>
           <span class="section-sub">${t("bench.section.scatterSub", { n: int(data.benchmark.taskCount), harness: data.benchmark.harness || "Stirrup" })}</span>
         </div>
         <div class="chart-box">
@@ -783,24 +736,24 @@
       </div>
 
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("bench.section.breakdown")}</span>
+        <div class="section-label">
+          <h2>${t("bench.section.breakdown")}</h2>
           <span class="section-sub">${t("bench.section.breakdownSub")}</span>
         </div>
-        <div style="display:flex;flex-direction:column;gap:9px;">${breakdownHtml}</div>
+        <div class="chart-rows">${breakdownHtml}</div>
         <div class="legend-bar" style="padding-top:4px">
           <div class="legend">
-            <span class="legend-item"><span class="swatch" style="background:#3b82f6"></span>${t("bench.cacheRead")}</span>
-            <span class="legend-item"><span class="swatch" style="background:#f59e0b"></span>${t("bench.cacheWrite")}</span>
-            <span class="legend-item"><span class="swatch" style="background:#8b5cf6"></span>${t("bench.output")}</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cost-read)"></span>${t("bench.cacheRead")}</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cost-write)"></span>${t("bench.cacheWrite")}</span>
+            <span class="legend-item"><span class="swatch" style="background:var(--cost-output)"></span>${t("bench.output")}</span>
           </div>
           <span>${tokenGap}</span>
         </div>
       </div>
 
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("bench.section.table")}</span>
+        <div class="section-label">
+          <h2>${t("bench.section.table")}</h2>
           <span class="section-sub">${t("bench.section.tableSub")}</span>
         </div>
         <div class="table-wrap">
@@ -831,18 +784,18 @@
     if (hist.length < 2) {
       return `
         <div class="surface-card">
-          <div class="section-label" style="padding:0">
-            <span>${t("history.trackingTitle")}</span>
+          <div class="section-label">
+            <h2>${t("history.trackingTitle")}</h2>
             <span class="section-sub">${t("history.trackingSub")}</span>
           </div>
-          <p style="font-size:12.5px;color:var(--muted-foreground)">${t("history.trackingBody")}</p>
+          <p>${t("history.trackingBody")}</p>
         </div>
       `;
     }
 
     const data = STATE.data;
     const W = 860, H = 240;
-    const pad = { l: 50, r: 24, t: 18, b: 34 };
+    const pad = { l: 50, r: 50, t: 18, b: 34 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
@@ -883,18 +836,20 @@
           ${pts
             .map(
               (pt) =>
-                `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"><title>${t("history.pointTitle", { plan: p.name, date: pt[3], value: num(pt[2], valueDigits) })}</title></circle>`
+                `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="4" fill="${c}" stroke="var(--card)" stroke-width="1.5"><title>${t("history.pointTitle", { plan: planName(p), date: I18N.date(pt[3]), value: num(pt[2], valueDigits) })}</title></circle>`
             )
             .join("")}
         `;
       })
       .join("");
 
+    const labelStep = Math.ceil((hist.length - 1) / 7);
     const xLabels = hist
-      .map(
-        (h, i) =>
-          `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5" font-family="var(--font-mono)">${esc(h.date)}</text>`
-      )
+      .map((h, i) => {
+        const remaining = hist.length - 1 - i;
+        if (remaining && (i % labelStep || remaining < labelStep)) return "";
+        return `<text x="${xAt(i).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="10.5" font-family="var(--font-mono)">${esc(I18N.date(h.date))}</text>`;
+      })
       .join("");
 
     const yGrid = [0, 0.25, 0.5, 0.75, 1]
@@ -911,18 +866,21 @@
     return `
       <div class="surface-card">
         <div class="row-top">
-          <div class="section-label" style="padding:0"><span>${t("history.trendTitle", { n: int(hist.length) })}</span></div>
+          <div class="section-label"><h2>${t("history.trendTitle", { n: int(hist.length) })}</h2></div>
           <div class="seg-control" data-trend-control>
             ${Object.entries(metricLabels)
               .map(
                 ([k, lbl]) =>
-                  `<button type="button" class="seg-opt ${metricKey === k ? "active" : ""}" data-trend="${k}">${lbl}</button>`
+                  `<button type="button" class="seg-opt ${metricKey === k ? "active" : ""}" aria-pressed="${metricKey === k}" data-trend="${k}">${lbl}</button>`
               )
               .join("")}
           </div>
         </div>
         <div class="chart-box">
-          <svg viewBox="0 0 ${W} ${H}">${yGrid}${linesSvg}${xLabels}</svg>
+          <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${metricLabels[metricKey]}">${yGrid}${linesSvg}${xLabels}</svg>
+        </div>
+        <div class="legend trend-key">
+          ${data.plans.map((p) => `<span class="legend-item"><span class="dot" style="background:${colorVar(p.colorVar)}"></span>${esc(planName(p))}</span>`).join("")}
         </div>
       </div>
     `;
@@ -936,7 +894,7 @@
     const planCell = (id) => {
       const p = planById.get(id);
       if (!p) return esc(id);
-      return `<span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(p.name)}</strong>`;
+      return `<span class="dot" style="background:${colorVar(p.colorVar)};margin-right:6px"></span><strong>${esc(planName(p))}</strong>`;
     };
     const evidence = (e) => e.evidence === "manual" ? t("resets.evidence.manual") : t("resets.evidence.credits");
 
@@ -972,8 +930,8 @@
 
     return `
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("resets.title")}</span>
+        <div class="section-label">
+          <h2>${t("resets.title")}</h2>
           ${sub}
         </div>
         <div class="legend-bar"><div class="legend">${summary}</div></div>
@@ -1011,7 +969,7 @@
         }).join("");
         return `
           <tr>
-            <td style="font-family:var(--font-mono)">${esc(snap.date)}</td>
+            <td style="font-family:var(--font-mono)">${esc(I18N.date(snap.date))}</td>
             <td>${esc(snap.benchmark)}</td>
             ${cols}
           </tr>
@@ -1034,8 +992,8 @@
       ${renderTrend(hist)}
 
       <div class="surface-card">
-        <div class="section-label" style="padding:0">
-          <span>${t("history.section.ledger")}</span>
+        <div class="section-label">
+          <h2>${t("history.section.ledger")}</h2>
           <span class="section-sub">${t("history.section.ledgerSub")}</span>
         </div>
         <div class="table-wrap">
@@ -1078,6 +1036,7 @@
       btn.addEventListener("click", () => {
         STATE.trendMetric = btn.getAttribute("data-trend");
         renderHistoryTab(container);
+        container.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
       });
     });
   }
@@ -1088,22 +1047,33 @@
   function renderActiveTab() {
     const controlsBar = document.getElementById("global-controls");
     const showControls = STATE.tab === "tasks" || STATE.tab === "api";
-    controlsBar.classList.toggle("is-hidden", !showControls);
+    controlsBar.hidden = !showControls;
+    if (showControls) {
+      document.getElementById("comparison-title").innerHTML =
+        STATE.tab === "tasks" ? t("tasks.section.capacity") : t("api.section.value");
+      document.getElementById("comparison-note").innerHTML = t("legend.block");
+    }
 
     VALID_TABS.forEach((tab) => {
       const btn = document.getElementById(`tab-${tab}`);
       const panel = document.getElementById(`panel-${tab}`);
       const active = tab === STATE.tab;
       btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.tabIndex = active ? 0 : -1;
       panel.hidden = !active;
     });
 
     if (!STATE.data) return;
-    if (STATE.tab === "tasks") renderTasksTab(document.getElementById("panel-tasks"));
-    else if (STATE.tab === "api") renderApiTab(document.getElementById("panel-api"));
-    else if (STATE.tab === "quota") renderQuotaTab(document.getElementById("panel-quota"));
-    else if (STATE.tab === "benchmarks") renderBenchmarksTab(document.getElementById("panel-benchmarks"));
-    else if (STATE.tab === "history") renderHistoryTab(document.getElementById("panel-history"));
+    const currentPanel = document.getElementById(`panel-${STATE.tab}`);
+    const expanded = new Set([...currentPanel.querySelectorAll("details[open]")].map((row) => row.dataset.plan));
+    if (STATE.tab === "tasks") renderTasksTab(currentPanel);
+    else if (STATE.tab === "api") renderApiTab(currentPanel);
+    else if (STATE.tab === "quota") renderQuotaTab(currentPanel);
+    else if (STATE.tab === "benchmarks") renderBenchmarksTab(currentPanel);
+    else if (STATE.tab === "history") renderHistoryTab(currentPanel);
+    currentPanel.querySelectorAll("details[data-plan]").forEach((row) => {
+      row.open = expanded.has(row.dataset.plan);
+    });
   }
 
   function setTab(tab, pushHash) {
@@ -1119,7 +1089,7 @@
     renderActiveTab();
   }
 
-  /** Header pill and footer source line: loading, missing, or the snapshot date. */
+  /** Header date and footer source line: loading, missing, or the snapshot date. */
   function renderChrome() {
     const meta = document.getElementById("meta-updated");
     const footer = document.getElementById("footer-source");
@@ -1140,7 +1110,8 @@
   function syncThemeButton() {
     const btn = document.getElementById("theme-toggle");
     const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-    btn.textContent = isDark ? t("theme.light") : t("theme.dark");
+    btn.setAttribute("aria-pressed", isDark);
+    btn.title = isDark ? t("theme.light") : t("theme.dark");
   }
 
   function syncLangButtons() {
@@ -1206,13 +1177,27 @@
       btn.addEventListener("click", () => setTab(btn.getAttribute("data-tab"), true));
     });
 
+    document.querySelector(".tabs").addEventListener("keydown", (event) => {
+      const i = VALID_TABS.indexOf(STATE.tab);
+      const n = VALID_TABS.length;
+      const next = { ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1 }[event.key];
+      if (next == null) return;
+      event.preventDefault();
+      setTab(VALID_TABS[next], true);
+      document.getElementById(`tab-${STATE.tab}`).focus();
+    });
+
     // Segmented controls
     document.querySelectorAll(".seg-control[data-control]").forEach((grp) => {
       const key = grp.getAttribute("data-control");
       grp.querySelectorAll(".seg-opt").forEach((opt) => {
+        opt.setAttribute("aria-pressed", opt.dataset.value === STATE[key]);
         opt.addEventListener("click", () => {
           STATE[key] = opt.getAttribute("data-value");
-          grp.querySelectorAll(".seg-opt").forEach((o) => o.classList.toggle("active", o === opt));
+          grp.querySelectorAll(".seg-opt").forEach((o) => {
+            o.classList.toggle("active", o === opt);
+            o.setAttribute("aria-pressed", o === opt);
+          });
           renderActiveTab();
         });
       });

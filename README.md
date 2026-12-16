@@ -4,7 +4,13 @@ How many five-hour windows fit in my weekly coding quota? I compare four subscri
 
 [Open the English entry point](index.html) after downloading the repository. Open `index.html` directly in a browser to use the dashboard offline. To host it, serve the repository root as static files. No build, account or API key is required. The header switches between English, German and Chinese. You can also use `?lang=de` or `?lang=zh`.
 
+## Design and maintenance
+
+Read the [design report](REPORT.md) before changing the interface. It documents the Aarick logo, typography, theme tokens, chart conventions, responsive layouts and review checklist for contributors and agents.
+
 ## Reading the index
+
+Select a plan in the task or API view to expand its pricing and workload details. The selection stays open while you compare billing and cache settings.
 
 - The quota view estimates weekly capacity in units of a full five-hour window. The estimate uses changes within windows and accounts for rounding.
 - The API view prices observed token types at the corresponding standard API rates. It estimates the equivalent cost of the same workload. It cannot predict a subscription bill.

@@ -20,59 +20,142 @@
 <body>
   <div class="page-shell">
     <header class="site-header">
-      <div class="header-main">
-        <div class="eyebrow"><span class="eyebrow-dot"></span><span data-i18n="header.eyebrow">Personal usage log · Subjective estimates</span></div>
-        <h1 class="site-title">Aarick's Coding Plan Value Index</h1>
-        <p class="site-subtitle" data-i18n="header.subtitle">
-          How much 5-hour and weekly quota Aarick's own AI coding subscriptions seem to include, converted into official API dollar value and
-          <a href="https://artificialanalysis.ai/evaluations/frontiercode-2-0" target="_blank" rel="noopener">Artificial Analysis FrontierCode 2.0</a>
-          task capacity.
-        </p>
-        <p class="site-notice" role="note">
-          <strong data-i18n="header.noticeTitle">Personal and highly subjective.</strong>
-          <span data-i18n="header.noticeBody">Every number on this page is inferred from Aarick's own day-to-day usage on a single machine and is shaped by Aarick's workflows, model choices, prompts and caching habits. It is not an objective measurement and not an official vendor limit; other usage patterns will give different results.</span>
-          <strong data-i18n="header.noticeCadence">Updated weekly.</strong>
-        </p>
-      </div>
+      <a class="brand" href="https://aarick.lol/">
+        <svg viewBox="0 6.25 105 93.75" width="34" height="31" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" d="
+            M45.9375 6.25H59.0625L81.8991995 52.8555092A32.7388831 32.7388831 0 0 0 23.1008005 52.8555092Z
+            M0 100 23.1008005 52.8555092A32.7388831 32.7388831 0 0 0 52.5 100Z
+            M81.8991995 52.8555092 105 100H85.2388831V67.2611169A32.7388831 32.7388831 0 0 0 81.8991995 52.8555092Z
+            M54.6702391 100 60.0181356 80.1929757H52.5A12.9318588 12.9318588 0 1 1 65.4318588 67.2611169V100Z"/>
+        </svg>
+        Aarick
+      </a>
       <div class="header-actions">
-        <span class="meta-pill" id="meta-updated">Loading snapshot…</span>
         <div class="seg-control lang-switch" role="group" aria-label="Language" data-i18n-attr="aria-label:header.langLabel">
           <button type="button" class="seg-opt active" data-lang="en" lang="en" title="English" aria-pressed="true">EN</button>
           <button type="button" class="seg-opt" data-lang="de" lang="de" title="Deutsch" aria-pressed="false">DE</button>
           <button type="button" class="seg-opt" data-lang="zh" lang="zh-CN" title="中文" aria-pressed="false">中文</button>
         </div>
-        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-i18n-attr="aria-label:theme.toggleLabel">Theme</button>
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" data-i18n-attr="aria-label:theme.toggleLabel">
+          <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+        </button>
       </div>
     </header>
 
-    <nav class="nav-bar" aria-label="Comparison views" data-i18n-attr="aria-label:nav.label">
-      <div class="tabs" role="tablist">
-        <button class="tab-btn" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" data-tab="tasks" data-i18n="tab.tasks">Task Value (FC 2.0)</button>
-        <button class="tab-btn" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="false" data-tab="api" data-i18n="tab.api">API Value ($)</button>
-        <button class="tab-btn" role="tab" id="tab-quota" aria-controls="panel-quota" aria-selected="false" data-tab="quota" data-i18n="tab.quota">Quota (5h vs Wk)</button>
-        <button class="tab-btn" role="tab" id="tab-benchmarks" aria-controls="panel-benchmarks" aria-selected="false" data-tab="benchmarks" data-i18n="tab.benchmarks">Model Benchmarks</button>
-        <button class="tab-btn" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" data-tab="history" data-i18n="tab.history">History &amp; Method</button>
+    <div class="intro">
+      <div>
+        <div id="meta-updated" role="status">Loading snapshot…</div>
+        <h1 class="site-title">Aarick's Coding Plan Value Index</h1>
+        <p class="site-subtitle" data-i18n="header.subtitle"></p>
+        <p class="site-notice" role="note">
+          <strong data-i18n="header.noticeTitle">Highly subjective estimates.</strong>
+          <span data-i18n="header.noticeBody">Based on Aarick’s usage on one computer, these are neither objective measurements nor official limits.</span>
+        </p>
       </div>
+      <svg class="illustration" viewBox="0 -16 350 216" aria-hidden="true">
+        <defs>
+          <pattern id="grid" width="44" height="22" patternUnits="userSpaceOnUse">
+            <path d="M0 0 44 22M0 22 44 0" fill="none" stroke="currentColor" opacity=".27" stroke-width=".7"/>
+          </pattern>
+          <pattern id="dots" width="3" height="3" patternUnits="userSpaceOnUse">
+            <circle cx="1" cy="1" r=".65" fill="currentColor"/>
+          </pattern>
+          <radialGradient id="fade"><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+          <mask id="edge"><ellipse cx="175" cy="123" rx="175" ry="78" fill="url(#fade)"/></mask>
+        </defs>
+        <path fill="url(#grid)" mask="url(#edge)" d="M0 0H350V200H0z"/>
+        <path fill="url(#dots)" d="m66 154 168-84 64 32-168 84z"/>
+        <g stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" fill="var(--background)">
+          <path d="m55 137 168-84 64 32v10l-168 84-64-32z"/>
+          <path fill="url(#dots)" d="m55 137 64 32v10l-64-32z"/>
+          <path d="m55 137 168-84 64 32-168 84z"/>
+          <path d="M119 169v10"/>
+          <g fill="var(--accent)">
+            <g transform="translate(198 78.5)">
+              <path d="M0 0v-72l28-14 28 14v72l-28 14z"/>
+              <path fill="url(#dots)" d="M0 0v-72l28 14v72z"/>
+              <path fill="var(--tint)" d="M0 -72l28-14 28 14-28 14z"/>
+              <path d="M28 14v-72"/>
+            </g>
+            <g transform="translate(159 98.0)">
+              <path d="M0 0v-38l28-14 28 14v38l-28 14z"/>
+              <path fill="url(#dots)" d="M0 0v-38l28 14v38z"/>
+              <path fill="var(--tint)" d="M0 -38l28-14 28 14-28 14z"/>
+              <path d="M28 14v-38"/>
+            </g>
+            <g transform="translate(120 117.5)">
+              <path d="M0 0v-46l28-14 28 14v46l-28 14z"/>
+              <path fill="url(#dots)" d="M0 0v-46l28 14v46z"/>
+              <path fill="var(--tint)" d="M0 -46l28-14 28 14-28 14z"/>
+              <path d="M28 14v-46"/>
+            </g>
+            <g transform="translate(81 137.0)">
+              <path d="M0 0v-24l28-14 28 14v24l-28 14z"/>
+              <path fill="url(#dots)" d="M0 0v-24l28 14v24z"/>
+              <path fill="var(--tint)" d="M0 -24l28-14 28 14-28 14z"/>
+              <path d="M28 14v-24"/>
+            </g>
+          </g>
+          <path d="m66 89 52-52 29 7 39-41m-18 2 18-2-2 18" stroke-width="3" fill="none"/>
+          <path d="M50 106h12m-6-6v12m208-74h12m-6-6v12m-4 93h10m-5-5v10" stroke="var(--accent)"/>
+        </g>
+      </svg>
+    </div>
 
-      <div class="controls-bar" id="global-controls">
-        <div class="control-group">
-          <span class="control-label" data-i18n="controls.billing">Billing</span>
-          <div class="seg-control" data-control="billing">
-            <button type="button" class="seg-opt active" data-value="monthly" data-i18n="controls.monthly">Monthly</button>
-            <button type="button" class="seg-opt" data-value="annual" data-i18n="controls.annual">Annual</button>
-          </div>
-        </div>
-        <div class="control-group">
-          <span class="control-label" data-i18n="controls.claudeCache">Claude Cache</span>
-          <div class="seg-control" data-control="cacheMode">
-            <button type="button" class="seg-opt active" data-value="observed" data-i18n="controls.observed1h">Observed 1h ($8/M)</button>
-            <button type="button" class="seg-opt" data-value="matched5m" data-i18n="controls.matched5m">Matched 5m ($5/M)</button>
-          </div>
-        </div>
+    <nav class="nav-bar" aria-label="Comparison views" data-i18n-attr="aria-label:nav.label">
+      <div class="tabs" role="tablist" data-i18n-attr="aria-label:nav.label">
+        <button class="tab-btn" role="tab" id="tab-tasks" aria-controls="panel-tasks" aria-selected="false" data-tab="tasks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM8 3v4m8-4v4M8 13l3 3 5-6"/></svg>
+          <span class="full-label" data-i18n="tab.tasks"></span>
+          <span class="short-label" data-i18n="short.tasks"></span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-api" aria-controls="panel-api" aria-selected="false" data-tab="api">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20m5-15c-1-3-10-3-10 1 0 5 10 3 10 8 0 4-9 4-10 1"/></svg>
+          <span class="full-label" data-i18n="tab.api"></span>
+          <span class="short-label" data-i18n="short.api"></span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-quota" aria-controls="panel-quota" aria-selected="false" data-tab="quota">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18a10 10 0 1 1 18 0H3ZM12 14l5-6"/></svg>
+          <span class="full-label" data-i18n="tab.quota"></span>
+          <span class="short-label" data-i18n="short.quota"></span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-benchmarks" aria-controls="panel-benchmarks" aria-selected="false" data-tab="benchmarks">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9h3v10zm7 0V4h3v15zm7 0v-7h3v7z"/></svg>
+          <span class="full-label" data-i18n="tab.benchmarks"></span>
+          <span class="short-label" data-i18n="short.benchmarks"></span>
+        </button>
+        <button class="tab-btn" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" data-tab="history">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5v5h5M3 10a9 9 0 1 1 2 8M12 7v5l3 2"/></svg>
+          <span class="full-label" data-i18n="tab.history"></span>
+          <span class="short-label" data-i18n="short.history"></span>
+        </button>
       </div>
     </nav>
 
     <main>
+      <div class="comparison-head" id="global-controls" hidden>
+        <div>
+          <h2 id="comparison-title"></h2>
+          <p id="comparison-note"></p>
+        </div>
+        <div class="controls-bar">
+          <div class="control-group">
+            <span id="billing-label" class="control-label" data-i18n="controls.billing">Billing</span>
+            <div class="seg-control" role="group" aria-labelledby="billing-label" data-control="billing">
+              <button type="button" class="seg-opt active" data-value="monthly" data-i18n="controls.monthly">Monthly</button>
+              <button type="button" class="seg-opt" data-value="annual" data-i18n="controls.annual">Annual</button>
+            </div>
+          </div>
+          <div class="control-group">
+            <span id="cacheMode-label" class="control-label" data-i18n="controls.claudeCache">Claude cache</span>
+            <div class="seg-control" role="group" aria-labelledby="cacheMode-label" data-control="cacheMode">
+              <button type="button" class="seg-opt active" data-value="observed" data-i18n="controls.observed1h">1h · $8/M</button>
+              <button type="button" class="seg-opt" data-value="matched5m" data-i18n="controls.matched5m">5m · $5/M</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <section class="tab-panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks"></section>
       <section class="tab-panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden></section>
       <section class="tab-panel" id="panel-quota" role="tabpanel" aria-labelledby="tab-quota" hidden></section>
