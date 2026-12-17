@@ -103,22 +103,13 @@
       </svg>
     </div>
 
-    <!-- Plan key: rows come from data/latest.json (renderPlanKey in app.js). -->
+    <!-- Plan key: compact chips with model tags come from data/latest.json (renderPlanKey in app.js). -->
     <section class="plan-key" id="plan-key" aria-labelledby="plan-key-title" hidden>
       <div class="plan-key-head">
         <h2 id="plan-key-title" data-i18n="key.title">Plans compared</h2>
         <p data-i18n="key.note">Each figure applies only to the subscription tier and reference model listed here. Other tiers come with different quotas, so their results differ.</p>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th scope="col" data-i18n="key.th.plan">Plan (subscription tier)</th>
-            <th scope="col" data-i18n="key.th.price">List price</th>
-            <th scope="col" data-i18n="key.th.model">Reference model (thinking level)</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      </table>
+      <ul class="plan-key-list"></ul>
     </section>
 
     <nav class="nav-bar" aria-label="Comparison views" data-i18n-attr="aria-label:nav.label">

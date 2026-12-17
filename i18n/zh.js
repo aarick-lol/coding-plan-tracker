@@ -18,9 +18,6 @@ window.CPT_I18N.zh = {
 
   "key.title": "参与对比的方案",
   "key.note": "所有数值仅适用于这里列出的订阅档位和参考模型。其他档位的额度不同，结果也会不同。",
-  "key.th.plan": "方案（订阅档位）",
-  "key.th.model": "参考模型（思考强度）",
-  "key.th.price": "标价",
   "plan.text": "{name}（{tier}）",
   "plan.model": "{model} ({effort})",
   "plan.referenceFor": "适用方案",

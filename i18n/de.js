@@ -18,9 +18,6 @@ window.CPT_I18N.de = {
 
   "key.title": "Verglichene Pläne",
   "key.note": "Jeder Wert gilt nur für die hier genannte Abo-Stufe und das Referenzmodell. Andere Stufen haben andere Kontingente und damit andere Ergebnisse.",
-  "key.th.plan": "Plan (Abo-Stufe)",
-  "key.th.model": "Referenzmodell (Denkstufe)",
-  "key.th.price": "Listenpreis",
   "plan.text": "{name} ({tier})",
   "plan.model": "{model} ({effort})",
   "plan.referenceFor": "Referenzmodell für",

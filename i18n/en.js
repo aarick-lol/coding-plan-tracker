@@ -18,9 +18,6 @@ window.CPT_I18N.en = {
 
   "key.title": "Plans compared",
   "key.note": "Each figure applies only to the subscription tier and reference model listed here. Other tiers come with different quotas, so their results differ.",
-  "key.th.plan": "Plan (subscription tier)",
-  "key.th.model": "Reference model (thinking level)",
-  "key.th.price": "List price",
   "plan.text": "{name} ({tier})",
   "plan.model": "{model} ({effort})",
   "plan.referenceFor": "Reference model for",

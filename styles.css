@@ -115,18 +115,41 @@ button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke
 .site-notice { margin-top: 9px; color: var(--muted-foreground); font-size: 13px; text-wrap: pretty }
 .site-notice strong { font-weight: 600 }
 
-/* Plan key: plan with paid tier, list price, reference model with thinking level (rendered from the data). */
-.plan-key { margin-bottom: 34px }
-.plan-key-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; padding-bottom: 12px }
-.plan-key h2 { font-size: 18px; letter-spacing: -.02em }
-.plan-key-head p { max-width: 620px; color: var(--muted-foreground); font-size: 13px }
-.plan-key table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px }
-.plan-key :is(th, td) { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--border); font-weight: 400 }
-.plan-key thead th { padding-block: 8px; border-color: var(--border-strong); color: var(--muted-foreground); font: 500 11px/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase }
-.plan-key .plan-inline { gap: 9px }
-.plan-key .plan-inline .plan-tier { margin-left: 0 }
-.plan-key :is(th, td) { white-space: nowrap }
-.plan-key .key-price { font-family: var(--font-mono); font-size: 13px }
+/* Compact plan key: subtle 2-column strip with badge-style reference models (rendered from the data). */
+.plan-key { padding-top: 14px; margin-bottom: 16px; border-top: 1px solid var(--border) }
+.plan-key-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; margin-bottom: 10px }
+.plan-key h2 { font-size: 12px; font-weight: 600; letter-spacing: .01em; color: var(--muted-foreground) }
+.plan-key-head p { color: var(--muted-foreground); font-size: 12px; line-height: 1.45 }
+.plan-key-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px }
+.plan-chip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.plan-chip .plan-inline { gap: 6px; white-space: nowrap }
+.plan-chip .plan-inline .dot { width: 7px; height: 7px }
+.plan-chip .plan-inline strong { font-weight: 600 }
+.plan-chip .plan-inline .plan-tier { margin-left: 0; color: var(--muted-foreground); font-size: 12.5px }
+.plan-chip-meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px }
+.plan-chip .key-price { font-family: var(--font-mono); font-size: 11px; color: var(--muted-foreground); white-space: nowrap }
+.model-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--secondary);
+  color: var(--foreground);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+}
 
 /* Navigation and parameters */
 .nav-bar { position: sticky; top: 0; z-index: 2; background: var(--background); border-bottom: 1px solid var(--border-strong) }
@@ -177,7 +200,7 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   align-items: center;
   gap: var(--gap);
 }
-.capacity-row summary { list-style: none; cursor: pointer; min-height: 77px; position: relative }
+.capacity-row summary { list-style: none; cursor: pointer; min-height: 84px; padding-block: 10px; position: relative }
 .capacity-row summary::-webkit-details-marker { display: none }
 .capacity-row summary::after {
   content: "";
@@ -197,7 +220,7 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .plan-label > :not(.dot) { grid-column: 2 }
 .plan-name { font-size: 16px; letter-spacing: -.018em; font-weight: 600; white-space: nowrap }
 .plan-label .plan-tier { font-size: 14px; font-weight: 500; white-space: nowrap }
-.plan-model { color: var(--muted-foreground); font-size: 13px }
+.plan-label .model-tag { justify-self: start; margin-top: 3px }
 .plan-inline { display: inline-flex; align-items: center; gap: 6px }
 .plan-inline .plan-tier { margin-left: 3px }
 .roi-name .plan-name { font-size: 14px }
@@ -313,6 +336,9 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .swatch-range::after { right: 0 }
 .site-footer { padding: 22px 0 36px; border-top: 1px solid var(--border-strong); font-size: 12px }
 
+@media (max-width: 1180px) {
+  .plan-key-list { grid-template-columns: minmax(0, 1fr) }
+}
 @media (max-width: 1050px) {
   :root { --chart-name: 168px; --chart-value: 162px; --chart-gap: 14px }
   .control-group { display: grid; gap: 3px }
@@ -330,14 +356,6 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
     --val-primary: 18px;
     --val-secondary: 14px;
   }
-  .plan-key thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
-  .plan-key table { border-top: 1px solid var(--border-strong) }
-  .plan-key tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(40%); column-gap: 12px; row-gap: 1px; padding: 11px 0; border-bottom: 1px solid var(--border) }
-  .plan-key tbody :is(th, td) { display: block; padding: 0; border: none; white-space: normal }
-  .plan-key .key-price { grid-area: 1 / 2; color: var(--muted-foreground); font-size: 12px; text-align: right; text-wrap: balance }
-  .plan-key .plan-inline { display: grid; grid-template-columns: 9px minmax(0, 1fr); row-gap: 1px }
-  .plan-key .plan-inline > :not(.dot) { grid-column: 2 }
-  .plan-key .key-model { grid-area: 2 / 1 / 3 / -1; padding-left: 18px; color: var(--muted-foreground); font-size: 13px }
   .page-shell { width: calc(100% - 40px) }
   .site-header { min-height: 64px }
   .brand { font-size: 23px; gap: 7px }
@@ -379,6 +397,9 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   .row-top { gap: 4px }
   .site-footer { gap: 6px }
 }
+@media (max-width: 560px) {
+  .plan-chip-meta { width: 100%; justify-content: space-between }
+}
 @media (max-width: 400px) {
   .page-shell { width: calc(100% - 28px) }
   .controls-bar { width: 100% }
@@ -390,4 +411,5 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   .capacity-row .metric-unit { display: block }
   .capacity-row summary::after { top: 37px }
   .plan-name { font-size: 15px }
+  .plan-label .model-tag { padding: 2px 6px; font-size: 11px }
 }

@@ -140,7 +140,7 @@
         ${planDot(plan)}
         <strong class="plan-name">${esc(planName(plan))}</strong>
         <span class="plan-tier">${esc(plan.tierLabel)}</span>
-        ${withModel ? `<span class="plan-model">${modelText(plan)}</span>` : ""}
+        ${withModel ? `<span class="model-tag">${modelText(plan)}</span>` : ""}
       </span>`;
   }
 
@@ -160,23 +160,25 @@
       .join("");
   }
 
-  /** Description key: each plan with its paid tier, list price and reference model with thinking level. */
+  /** Compact scope strip: each plan with its paid tier, list price and reference model tag. */
   function renderPlanKey() {
     const section = document.getElementById("plan-key");
     section.hidden = !STATE.data;
     if (!STATE.data) return;
-    section.querySelector("tbody").innerHTML = STATE.data.plans
+    section.querySelector(".plan-key-list").innerHTML = STATE.data.plans
       .map((plan) => {
         const monthly = priceText(plan.pricing.monthlyUsd);
         const price = plan.pricing.annualUsd
           ? t("price.monthlyWithAnnual", { monthly, annual: priceText(plan.pricing.annualUsd) })
           : t("price.monthly", { monthly });
         return `
-          <tr>
-            <th scope="row">${planCell(plan)}</th>
-            <td class="key-price">${price}</td>
-            <td class="key-model">${modelText(plan)}</td>
-          </tr>`;
+          <li class="plan-chip">
+            ${planCell(plan)}
+            <span class="plan-chip-meta">
+              <span class="key-price">${price}</span>
+              <span class="model-tag">${modelText(plan)}</span>
+            </span>
+          </li>`;
       })
       .join("");
   }
@@ -261,8 +263,7 @@
             return `
               <div class="rate-pill">
                 <div class="rate-head">
-                  ${esc(fm.displayName)}
-                  <span style="font-weight:400;color:var(--muted-foreground)">(${esc(fm.effort)})</span>
+                  <span class="model-tag">${t("plan.model", { model: fm.displayName, effort: fm.effort })}</span>
                 </div>
                 <div class="reference-plans"><span>${t("plan.referenceFor")}</span>${referencePlans(fm.id)}</div>
                 <div class="rate-nums">
@@ -492,7 +493,7 @@
         ({ p, m, eff, multiplier }) => `
         <tr>
           <td>${planCell(p)}</td>
-          <td>${modelText(p)}</td>
+          <td><span class="model-tag">${modelText(p)}</span></td>
           <td class="num">${usd(m.usdPer1PctWeekly, 2)}</td>
           <td class="num">~${usd(m.full5hApiUsd, 0)}</td>
           <td class="num"><strong>~${usd(m.weeklyApiUsd, 0)}</strong></td>
