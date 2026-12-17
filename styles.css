@@ -111,7 +111,7 @@ button svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke
 }
 #meta-updated::before { content: ""; width: 8px; height: 8px; background: currentColor }
 .site-title { font-size: clamp(36px, 4.38vw, 54px); line-height: 1.07; letter-spacing: -.05em; margin: 12px 0; text-wrap: balance }
-.site-subtitle { font-size: 17px; letter-spacing: -.012em; text-wrap: balance }
+.site-subtitle { font-size: 17px; letter-spacing: -.012em; text-wrap: pretty }
 .site-notice { margin-top: 9px; color: var(--muted-foreground); font-size: 13px; text-wrap: pretty }
 .site-notice strong { font-weight: 600 }
 
@@ -344,7 +344,7 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
   .brand svg { width: 27px }
   .intro { display: block; padding: 24px 0 14px }
   .illustration { display: none }
-  .site-subtitle { font-size: 16px; text-wrap: pretty }
+  .site-subtitle { font-size: 16px }
   .table-wrap { box-shadow: inset -12px 0 10px -14px var(--border-strong) }
   .tabs { gap: 22px }
   .tab-btn { font-size: 14px; height: 48px; gap: 5px }

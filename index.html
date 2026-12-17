@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Aarick's Coding Plan Value Index — personal, subjective estimates</title>
-  <meta name="description" content="Aarick's personal, subjective estimates of how much quota four AI coding subscriptions include, converted into official API dollar value and FrontierCode 2.0 tasks. Updated weekly." />
+  <title>Aarick's Coding Plan Value Tracker — personal, subjective estimates</title>
+  <meta name="description" content="Updated every week: Aarick's personal, subjective look at how generous $20-tier AI coding plans really are—turning each provider's main model usage, weekly and 5-hour limits, and official resets into FrontierCode 2.0 tasks and official API token prices to see which plan is a better deal." />
   <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./styles.css" />
   <script>
@@ -46,7 +46,7 @@
     <div class="intro">
       <div>
         <div id="meta-updated" role="status">Loading snapshot…</div>
-        <h1 class="site-title">Aarick's Coding Plan Value Index</h1>
+        <h1 class="site-title" data-i18n="header.title">Aarick's Coding Plan Value Tracker</h1>
         <p class="site-subtitle" data-i18n="header.subtitle"></p>
         <p class="site-notice" role="note">
           <strong data-i18n="header.noticeTitle">Highly subjective estimates.</strong>
@@ -106,7 +106,7 @@
     <!-- Plan key: rows come from data/latest.json (renderPlanKey in app.js). -->
     <section class="plan-key" id="plan-key" aria-labelledby="plan-key-title" hidden>
       <div class="plan-key-head">
-        <h2 id="plan-key-title" data-i18n="key.title">Plans in this index</h2>
+        <h2 id="plan-key-title" data-i18n="key.title">Plans compared</h2>
         <p data-i18n="key.note">Each figure applies only to the subscription tier and reference model listed here. Other tiers come with different quotas, so their results differ.</p>
       </div>
       <table>

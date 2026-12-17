@@ -1,12 +1,13 @@
-/* Aarick's Coding Plan Value Index — deutsche UI-Texte.
+/* Aaricks Coding-Plan-Wert-Tracker — deutsche UI-Texte.
    Keep the object body strict JSON (double-quoted keys, no comments or trailing commas): tests parse it.
    Keys must match i18n/en.js; placeholders may use the English names or their "<name>Num" variants. */
 window.CPT_I18N = window.CPT_I18N || {};
 window.CPT_I18N.de = {
-  "meta.title": "Aarick's Coding Plan Value Index – persönliche, subjektive Schätzungen",
-  "meta.description": "Aaricks persönliche, subjektive Schätzung, wie viel Kontingent vier KI-Coding-Abos enthalten – umgerechnet in offiziellen API-Dollarwert und FrontierCode-2.0-Aufgaben. Wöchentlich aktualisiert.",
+  "meta.title": "Aaricks Coding-Plan-Wert-Tracker – persönliche, subjektive Schätzungen",
+  "meta.description": "Jede Woche aktualisiert: Aaricks persönlicher, subjektiver Test, wie großzügig 20-Dollar-Coding-Pläne mit dem jeweiligen Hauptmodell wirklich sind – Wochenlimits, 5-Stunden-Limits und offizielle Resets umgerechnet in FrontierCode-2.0-Aufgaben und offizielle API-Token-Preise, um zu sehen, welcher Plan sich mehr lohnt.",
 
-  "header.subtitle": "Wie weit reicht ein Coding-Abo? Wochenkontingente, API-Kosten und <a href='https://artificialanalysis.ai/evaluations/frontiercode-2-0' target='_blank' rel='noopener'>FrontierCode 2.0</a>-Aufgaben der unten aufgeführten Pläne im Vergleich.",
+  "header.title": "Aaricks Coding-Plan-Wert-Tracker",
+  "header.subtitle": "Wie großzügig sind die 20-Dollar-Coding-Pläne wirklich? Wie viele 5-Stunden-Limits passen in jedes Wochenlimit? Und wie viele Aufgaben schafft ein einzelnes 5-Stunden-Limit? Dieser Test nutzt jeweils das Hauptmodell jedes Anbieters und rechnet reale Nutzung – inklusive offizieller Kontingent-Resets – in einer Grafik in nutzbare <a href='https://artificialanalysis.ai/evaluations/frontiercode-2-0' target='_blank' rel='noopener'>FrontierCode 2.0</a>-Aufgaben und offizielle API-Token-Preise um. Jede Woche aktualisiert und langfristig dokumentiert, um zu sehen, welcher Coding-Plan sich mehr lohnt.",
   "header.noticeTitle": "Sehr subjektive Schätzungen.",
   "header.noticeBody": "Sie beruhen auf Aaricks Nutzung an einem Rechner und sind weder objektive Messwerte noch offizielle Limits.",
   "header.noticeCadence": "Wöchentlich aktualisiert.",
@@ -15,7 +16,7 @@ window.CPT_I18N.de = {
   "header.dataNotFound": "Keine Daten gefunden",
   "header.langLabel": "Sprache",
 
-  "key.title": "Pläne in diesem Index",
+  "key.title": "Verglichene Pläne",
   "key.note": "Jeder Wert gilt nur für die hier genannte Abo-Stufe und das Referenzmodell. Andere Stufen haben andere Kontingente und damit andere Ergebnisse.",
   "key.th.plan": "Plan (Abo-Stufe)",
   "key.th.model": "Referenzmodell (Denkstufe)",

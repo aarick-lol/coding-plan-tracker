@@ -1,12 +1,13 @@
-/* Aarick's Coding Plan Value Index — English UI strings (default language).
+/* Aarick's Coding Plan Value Tracker — English UI strings (default language).
    Keep the object body strict JSON (double-quoted keys, no comments or trailing commas): tests parse it.
    Values are trusted HTML; {placeholders} are filled with escaped values by i18n/runtime.js. */
 window.CPT_I18N = window.CPT_I18N || {};
 window.CPT_I18N.en = {
-  "meta.title": "Aarick's Coding Plan Value Index — personal, subjective estimates",
-  "meta.description": "Aarick's personal, subjective estimates of how much quota four AI coding subscriptions include, converted into official API dollar value and FrontierCode 2.0 tasks. Updated weekly.",
+  "meta.title": "Aarick's Coding Plan Value Tracker — personal, subjective estimates",
+  "meta.description": "Updated every week: Aarick's personal, subjective look at how generous $20-tier AI coding plans really are—turning each provider's main model usage, weekly and 5-hour limits, and official resets into FrontierCode 2.0 tasks and official API token prices to see which plan is a better deal.",
 
-  "header.subtitle": "How far does a coding subscription go? Compare weekly quotas, equivalent API costs and <a href='https://artificialanalysis.ai/evaluations/frontiercode-2-0' target='_blank' rel='noopener'>FrontierCode 2.0</a> tasks for each plan below.",
+  "header.title": "Aarick's Coding Plan Value Tracker",
+  "header.subtitle": "How generous are the $20-tier coding plans? How many 5-hour limits fit inside each plan's weekly limit? And how many tasks can one 5-hour limit actually run? Using each provider's main model, this tracker turns real usage—including official quota resets—into usable <a href='https://artificialanalysis.ai/evaluations/frontiercode-2-0' target='_blank' rel='noopener'>FrontierCode 2.0</a> tasks and official API token prices in one chart. Updated every week for long-term tracking to see which coding plan is a better deal.",
   "header.noticeTitle": "Highly subjective estimates.",
   "header.noticeBody": "Based on Aarick’s usage on one computer, these are neither objective measurements nor official limits.",
   "header.noticeCadence": "Updated weekly.",
@@ -15,7 +16,7 @@ window.CPT_I18N.en = {
   "header.dataNotFound": "Data not found",
   "header.langLabel": "Language",
 
-  "key.title": "Plans in this index",
+  "key.title": "Plans compared",
   "key.note": "Each figure applies only to the subscription tier and reference model listed here. Other tiers come with different quotas, so their results differ.",
   "key.th.plan": "Plan (subscription tier)",
   "key.th.model": "Reference model (thinking level)",

@@ -1,6 +1,6 @@
-# Aarick's Coding Plan Value Index
+# Aarick's Coding Plan Value Tracker
 
-How many five-hour windows fit in my weekly coding quota? I compare four subscriptions using estimates from my own work on one computer. Model choice, cache behavior and the kind of code I write all affect the result. The numbers are personal estimates. Only the providers can state their official limits.
+How generous are the $20-tier coding plans? How many 5-hour limits fit inside each plan's weekly limit? And how many tasks can one 5-hour limit actually run? Using each provider's main model from my own real-world usage on one computer, one chart turns it all—including official quota resets—into usable FrontierCode 2.0 tasks and official API token prices. Updated every week and tracked over time to see which coding plan is a better deal. Model choice, cache behavior and the kind of code I write all affect the result. The numbers are personal, subjective estimates; only the providers can state their official limits.
 
 [Open the English entry point](index.html) after downloading the repository. Open `index.html` directly in a browser to use the dashboard offline. To host it, serve the repository root as static files. No build, account or API key is required. The header switches between English, German and Chinese. You can also use `?lang=de` or `?lang=zh`.
 
@@ -8,7 +8,7 @@ How many five-hour windows fit in my weekly coding quota? I compare four subscri
 
 Read the [design report](REPORT.md) before changing the interface. It documents the Aarick logo, typography, theme tokens, chart conventions, responsive layouts and review checklist for contributors and agents.
 
-## Reading the index
+## Reading the comparison
 
 The plan key below the introduction lists each plan with its subscription tier, list price and reference model. Quotas differ by tier, so every figure applies only to the tier and reference model shown. Each chart labels its rows the same way. Each block is one full five-hour window: the quota view numbers the windows, the API view shows what one window is worth in dollars, and the task view shows how many FrontierCode tasks it covers. The Codex resets switch adds the quota that official OpenAI resets gave back, and lists each reset with its date.
 
@@ -24,4 +24,4 @@ The [latest snapshot](data/latest.json) and [history](data/history.json) contain
 
 ## Publishing
 
-The index is live at https://aarick.lol/coding-plan-tracker/. A push to `main` runs the [publish workflow](.github/workflows/publish.yml), which deploys this repository together with the [homepage](https://github.com/aarick-lol/aarick-lol.github.io) to Cloudflare Pages. The build and privacy checks live in the homepage repository.
+The tracker is live at https://aarick.lol/coding-plan-tracker/. A push to `main` runs the [publish workflow](.github/workflows/publish.yml), which deploys this repository together with the [homepage](https://github.com/aarick-lol/aarick-lol.github.io) to Cloudflare Pages. The build and privacy checks live in the homepage repository.

@@ -1,4 +1,4 @@
-# Coding Plan Value Index
+# Aarick's Coding Plan Value Tracker
 
 Read [REPORT.md](REPORT.md) before editing the interface, copy, charts or styles. It defines the Aarick visual language and the responsive review checklist. Reuse the shared CSS variables and existing renderers. Update the report alongside intentional design changes.
 

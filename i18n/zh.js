@@ -1,12 +1,13 @@
-/* Aarick's Coding Plan Value Index — 简体中文界面文案。
+/* Aarick 的 Coding Plan 性价比跟踪 — 简体中文界面文案。
    Keep the object body strict JSON (double-quoted keys, no comments or trailing commas): tests parse it.
    Keys must match i18n/en.js; placeholders may use the English names or their "<name>Num" variants. */
 window.CPT_I18N = window.CPT_I18N || {};
 window.CPT_I18N.zh = {
-  "meta.title": "Aarick's Coding Plan Value Index — 个人主观估算",
-  "meta.description": "Aarick 根据自己的使用情况，对四个 AI 编程订阅包含多少额度做的主观估算，并换算成官方 API 美元价值和 FrontierCode 2.0 任务量。每周更新。",
+  "meta.title": "Aarick 的 Coding Plan 性价比跟踪 — 个人主观估算",
+  "meta.description": "每周更新：Aarick 个人主观实测各家 20 刀档位 Coding Plan 主力模型——将每周限制、5 小时限制以及官方重置额度折算为 FrontierCode 2.0 任务数和官网 API token 价格，长期跟踪，看看哪家更划算。",
 
-  "header.subtitle": "一周能做多少编程任务？对比下列方案的每周额度、等值 API 费用和 <a href='https://artificialanalysis.ai/evaluations/frontiercode-2-0' target='_blank' rel='noopener'>FrontierCode 2.0</a> 任务量。",
+  "header.title": "Aarick 的 Coding Plan 性价比跟踪",
+  "header.subtitle": "各家 20 刀档位的 Coding Plan 究竟有多慷慨？每家的周限制包括了几次 5 小时限制的量？5 小时限制究竟能跑几个任务？这个测试选取每家的主力模型，根据实际使用情况，把额度折算成可完成的 <a href='https://artificialanalysis.ai/evaluations/frontiercode-2-0' target='_blank' rel='noopener'>FrontierCode 2.0</a> 任务数和官网 API token 价格，一张图看清实测结果，官方重置额度也计算在内。每周持续更新、长期跟踪记录，看看哪家 Coding Plan 更划算。",
   "header.noticeTitle": "个人估算，主观性很强。",
   "header.noticeBody": "数据仅来自 Aarick 在一台电脑上的使用记录，不代表客观测量结果或官方额度。",
   "header.noticeCadence": "每周更新。",
@@ -15,7 +16,7 @@ window.CPT_I18N.zh = {
   "header.dataNotFound": "未找到数据",
   "header.langLabel": "语言",
 
-  "key.title": "本指数包含的方案",
+  "key.title": "参与对比的方案",
   "key.note": "所有数值仅适用于这里列出的订阅档位和参考模型。其他档位的额度不同，结果也会不同。",
   "key.th.plan": "方案（订阅档位）",
   "key.th.model": "参考模型（思考强度）",
