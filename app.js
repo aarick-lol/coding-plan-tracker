@@ -195,7 +195,7 @@
       const share = Math.max(0, Math.min(size, standard - i)) / size;
       const kind = share >= 1 ? "seg" : share <= 0 ? "seg extra" : share >= 0.5 ? "seg split" : "seg split extra";
       const split = share > 0 && share < 1 ? `;--std:${(share * 100).toFixed(1)}%` : "";
-      const label = format(perWindow * size);
+      const label = format(perWindow * size, i, size);
       // data-n is the label length: CSS hides a figure that is wider than its block.
       return `<span class="${kind}" style="flex:${size.toFixed(4)}${split}"><span class="seg-num" data-n="${label.length}">${label}</span></span>`;
     }).join("");
@@ -213,28 +213,51 @@
     })}</span>`;
   }
 
-  function capacityRow({ p, scale, marks = [], value, metric, secondary, details, blockValue, blockFormat }) {
+  function capacityRow({
+    p, scale, marks = [], value, metric, secondary, details,
+    blockValue, blockFormat, withResets = true, range = null, metaTitle = null,
+  }) {
     const standard = p.quota.weeklyTo5hRatio;
-    const windows = standard * resetFactor(p);
+    const windows = withResets ? standard * resetFactor(p) : standard;
     const blocks = windowBlocks(standard, windows, blockValue, blockFormat);
     const width = Math.min(100, (value / scale) * 100);
+    const track = `
+      <span class="bar-track"${range ? "" : ' aria-hidden="true"'}>
+        <span class="gridlines">${gridLines(marks, scale)}</span>
+        <span class="seg-bar" style="width:${width.toFixed(2)}%;--c:${colorVar(p.colorVar)}">${blocks}</span>
+      </span>`;
+    let bar = track;
+    if (range) {
+      const clampPct = (v) => (Math.max(0, Math.min(scale, v)) / scale) * 100;
+      const loPct = clampPct(range[0]);
+      const hiPct = clampPct(range[1]);
+      const midPct = clampPct(value);
+      bar = `
+        <span class="bar-cell" aria-hidden="true">
+          ${track}
+          <span class="whisker-track">
+            <span class="range-line" style="left:${loPct.toFixed(2)}%;width:${Math.max(0, hiPct - loPct).toFixed(2)}%"></span>
+            <span class="range-cap" style="left:${loPct.toFixed(2)}%"></span>
+            <span class="range-cap" style="left:${hiPct.toFixed(2)}%"></span>
+            <span class="range-mid" style="left:${midPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></span>
+          </span>
+        </span>`;
+    }
+    const heading = metaTitle || `${esc(p.vendor)} · ${t("common.windows", { n: num(windows, 2) })}`;
     return `
       <details class="capacity-row" data-plan="${esc(p.id)}">
         <summary>
           ${planLabel(p)}
-          <span class="bar-track" aria-hidden="true">
-            <span class="gridlines">${gridLines(marks, scale)}</span>
-            <span class="seg-bar" style="width:${width.toFixed(2)}%;--c:${colorVar(p.colorVar)}">${blocks}</span>
-          </span>
+          ${bar}
           <span class="metric-wrap">
             <strong class="metric-main">${metric}</strong>
             <span class="api-pill">${secondary}</span>
           </span>
         </summary>
         <div class="row-meta">
-          <strong>${esc(p.vendor)} · ${t("common.windows", { n: num(windows, 2) })}</strong>
+          <strong>${heading}</strong>
           ${details}
-          ${resetDetail(p)}
+          ${withResets ? resetDetail(p) : ""}
         </div>
       </details>
     `;
@@ -559,32 +582,14 @@
     const data = STATE.data;
     const ordered = [...data.plans].sort((a, b) => b.quota.weeklyTo5hRatio - a.quota.weeklyTo5hRatio);
     const maxBlocks = Math.max(7, ...ordered.map((p) => Math.ceil(p.quota.ratioRange?.[1] || p.quota.weeklyTo5hRatio)));
-    const gapPx = 5;
-
-    function posExpr(val) {
-      const clamped = Math.max(0, Math.min(maxBlocks, val));
-      const fullGaps = Math.min(maxBlocks - 1, Math.floor(clamped));
-      const frac = clamped / maxBlocks;
-      return `calc((100% - ${(maxBlocks - 1) * gapPx}px) * ${frac.toFixed(6)} + ${fullGaps * gapPx}px)`;
-    }
+    const scaleTicks = Array.from({ length: maxBlocks + 1 }, (_, i) => i);
+    const interiorMarks = scaleTicks.filter((v) => v > 0 && v < maxBlocks);
 
     const cardsHtml = ordered
       .map((p) => {
         const val = p.quota.weeklyTo5hRatio;
-        const [lo, hi] = p.quota.ratioRange || [val - 0.15, val + 0.15];
-        let cells = "";
-        for (let i = 0; i < maxBlocks; i++) {
-          const frac = Math.max(0, Math.min(1, val - i));
-          cells += `
-            <div class="q-cell ${frac >= 0.55 ? "filled" : ""}">
-              ${frac > 0 ? `<div class="q-fill" style="width:${(frac * 100).toFixed(1)}%;background:${colorVar(p.colorVar)}"></div>` : ""}
-              <span class="q-num">${int(i + 1)}</span>
-            </div>
-          `;
-        }
-        const loX = posExpr(lo);
-        const hiX = posExpr(hi);
-        const midX = posExpr(val);
+        const range = p.quota.ratioRange || [val - 0.15, val + 0.15];
+        const [lo, hi] = range;
         const samp = p.sample || {};
         const sampleParams = {
           confidence: confidenceLabel(samp.confidence),
@@ -593,29 +598,25 @@
           span: samp.dateSpan || "",
         };
         const sampleDesc = samp.dateSpan ? t("quota.sampleSpan", sampleParams) : t("quota.sample", sampleParams);
+        const pacing = val >= 6.0 ? t("quota.pacingDaily") : t("quota.pacingWeekly", { n: int(val) });
 
-        return `
-          <div class="row-card">
-            <div class="row-top">
-              ${planLabel(p)}
-              <div class="metric-wrap">
-                <span class="metric-main">${t("quota.metric", { ratio: mult(val, 2), ratioNum: num(val, 2) })}</span>
-                <span class="api-pill">${t("quota.pill", { pct: pct(p.quota.pctWeeklyPerFull5h, 1) })}</span>
-              </div>
-            </div>
-            <div class="quota-blocks" style="--blocks:${maxBlocks}">${cells}</div>
-            <div class="whisker-track">
-              <div class="range-line" style="left:${loX};width:calc(${hiX} - ${loX})"></div>
-              <div class="range-cap" style="left:${loX}"></div>
-              <div class="range-cap" style="left:${hiX}"></div>
-              <div class="range-mid" style="left:${midX};background:${colorVar(p.colorVar)}"></div>
-            </div>
-            <div class="row-meta">
-              <span>${sampleDesc}</span>
-              <span>${t("quota.range", { lo: mult(lo, 2), hi: mult(hi, 2) })}</span>
-            </div>
-          </div>
-        `;
+        return capacityRow({
+          p,
+          scale: maxBlocks,
+          marks: interiorMarks,
+          value: val,
+          range,
+          withResets: false,
+          blockValue: 1,
+          blockFormat: (_v, i, size) => (size >= 0.995 ? int(i + 1) : `+${num(size, size >= 0.95 ? 2 : 1)}`),
+          metric: t("quota.metric", { ratio: mult(val, 2), ratioNum: num(val, 2) }),
+          secondary: t("quota.pill", { pct: pct(p.quota.pctWeeklyPerFull5h, 1) }),
+          metaTitle: `${esc(p.vendor)} · ${pacing}`,
+          details: `
+            <span>${sampleDesc}</span>
+            <span>${t("quota.range", { lo: mult(lo, 2), hi: mult(hi, 2) })}</span>
+          `,
+        });
       })
       .join("");
 
@@ -627,6 +628,7 @@
         return `
           <tr>
             <td>${planCell(p)}</td>
+            <td><span class="model-tag">${modelText(p)}</span></td>
             <td class="num"><strong>${mult(val, 2)}</strong></td>
             <td class="num">${mult(lo, 2)}–${mult(hi, 2)}</td>
             <td class="num">${pct(p.quota.pctWeeklyPerFull5h, 1)}</td>
@@ -649,12 +651,15 @@
 
     container.innerHTML = `
       <section class="chart-section">
-        <div class="section-label">
-          <h2>${t("quota.section.blocks")}</h2>
-          <span class="section-sub">${t("quota.section.blocksSub")}</span>
+        <div class="comparison-head">
+          <div>
+            <h2>${t("quota.section.blocks")}</h2>
+            <p class="comparison-note">${t("quota.section.blocksSub")}</p>
+          </div>
         </div>
-        <div class="surface-card quota-card">
+        <div class="plan-list">
           ${cardsHtml}
+          <div class="scale-axis">${axisTicks(scaleTicks, maxBlocks, (v) => int(v))}</div>
           <div class="chart-legend">
             <div class="legend">
               <span class="legend-item"><span class="swatch" style="background:var(--chart-1)"></span>${t("quota.legend.capacity")}</span>
@@ -675,6 +680,7 @@
               <thead>
                 <tr>
                   <th>${t("quota.th.plan")}</th>
+                  <th>${t("api.th.model")}</th>
                   <th class="num">${t("quota.th.ratio")}</th>
                   <th class="num">${t("quota.th.interval")}</th>
                   <th class="num">${t("quota.th.pct")}</th>
