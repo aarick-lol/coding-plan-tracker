@@ -434,6 +434,8 @@
         </div>
       </section>
 
+      ${renderTaskModelsSection()}
+
       ${renderFlagshipStrip(data)}
 
       <div class="legend-bar">
@@ -572,6 +574,8 @@
           </div>
         </div>
       </section>
+
+      ${renderApiModelsSection()}
     `;
   }
 
@@ -691,6 +695,255 @@
               </thead>
               <tbody>${cadenceRows}</tbody>
             </table>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+
+  // -------------------------------------------------------------------------
+  // Per-model breakdown sections (integrated into Task value & API value tabs)
+  // Models without measured task/API values and unmeasured models are hidden.
+  // -------------------------------------------------------------------------
+  const modelValueOf = (plan) => (plan.modelValue && typeof plan.modelValue === "object" ? plan.modelValue : null);
+  const measuredModelValue = (plan) => {
+    const mv = modelValueOf(plan);
+    return mv && mv.status === "measured" ? mv : null;
+  };
+
+  /** API dollars of one full weekly quota on a model; follows the Claude cache switch where one exists. */
+  const creditUsd = (m) =>
+    STATE.cacheMode === "matched5m" && m.weeklyApiUsdMatched5m != null ? m.weeklyApiUsdMatched5m : m.weeklyApiUsd;
+
+  /** Expected FrontierCode tasks and solved yield for one full standard week of a model's quota. */
+  function creditYield(plan, m) {
+    const usdWeek = creditUsd(m);
+    if (usdWeek == null || !isFinite(usdWeek) || !m.benchmark) return null;
+    const tasks = usdWeek / m.benchmark.costPerTaskUsd;
+    const solved = tasks * (m.benchmark.scorePct / 100);
+    return {
+      usdWeek, tasks, solved,
+      tasksPerUsd: 1 / m.benchmark.costPerTaskUsd,
+      perDollar: (solved * STATE.data.weeksPerMonth) / getEffectivePrice(plan).price,
+    };
+  }
+
+  /** Every ranked model of every plan with its yield, best value per subscription dollar first. */
+  function rankedModels() {
+    return STATE.data.plans
+      .flatMap((p) => {
+        const mv = measuredModelValue(p);
+        return mv ? mv.models.filter((m) => m.rankable).map((m) => ({ p, m, y: creditYield(p, m) })) : [];
+      })
+      .filter((row) => row.y)
+      .sort((a, b) => b.y.perDollar - a.y.perDollar);
+  }
+
+  /** Plan with the widest verified within-plan spread for the requested metric ("tasks" | "usd"). */
+  function widestSpread(kind) {
+    return (
+      STATE.data.plans
+        .map((p) => ({ p, mv: measuredModelValue(p) }))
+        .filter(({ mv }) => mv && mv.spread && mv.spread[kind])
+        .sort((a, b) => b.mv.spread[kind].ratio - a.mv.spread[kind].ratio)[0] || null
+    );
+  }
+
+  const modelNameIn = (mv, id) => esc((mv.models.find((m) => m.id === id) || {}).displayName || id);
+
+  /** Right-aligned figure with a thin bar under it; the bar's length is relative to the largest value in the table. */
+  function barCell(text, value, max, color, sub = "") {
+    if (value == null || !isFinite(value)) return `<td class="num">—</td>`;
+    const width = max > 0 ? Math.max(2, (value / max) * 100) : 0;
+    const note = sub ? `<span class="cell-range">${sub}</span>` : "";
+    return `<td class="num bar-col"><span class="cell-num">${text}</span><span class="cell-bar" aria-hidden="true" style="--w:${width.toFixed(1)}%;--c:${color}"></span>${note}</td>`;
+  }
+
+  /** The p10–p90 range of a model's weekly API value, following the Claude cache switch like the value itself. */
+  function creditRange(m) {
+    const range = m.weeklyApiUsdRange;
+    if (!Array.isArray(range) || range[0] == null || !m.weeklyApiUsd) return "";
+    const scale = (creditUsd(m) || m.weeklyApiUsd) / m.weeklyApiUsd;
+    const lo = usd(range[0] * scale, 0);
+    return range[1] == null ? t("models.rangeOpen", { lo }) : t("models.range", { lo, hi: usd(range[1] * scale, 0) });
+  }
+
+  /** Why a priced and benchmarked model is still left out of the task-value ranking. */
+  function unrankedReason(mv, m) {
+    if (m.rankable) return "";
+    if (m.windows < (mv.minRankWindows || 2)) return ` · ${t("models.notRanked")}`;
+    return ` · ${t("models.notRankedWide")}`;
+  }
+
+  /** Integrated into Task value: per-model FrontierCode tasks (only models with measured task data). */
+  function renderTaskModelsSection() {
+    const entries = STATE.data.plans
+      .flatMap((p) => {
+        const mv = measuredModelValue(p);
+        if (!mv) return [];
+        return mv.models
+          .map((m) => ({ p, mv, m, y: creditYield(p, m) }))
+          .filter((e) => e.y);
+      })
+      .sort((a, b) => b.y.tasks - a.y.tasks || b.y.perDollar - a.y.perDollar);
+    if (!entries.length) return "";
+
+    const maxTasks = Math.max(...entries.map((e) => e.y.tasks));
+    const rowsHtml = entries
+      .map(({ p, mv, m, y }) => {
+        const best = mv.bestValueModelId === m.id;
+        const reference = m.id === p.flagshipModel ? `<span class="model-tag">${t("models.reference")}</span>` : "";
+        const badge = best ? `<span class="badge-soft">${t("models.bestValue")}</span>` : "";
+        const evidence = `${t("common.windows", { n: int(m.windows) })} · ${esc(confidenceLabel(m.confidence))}${unrankedReason(mv, m)}`;
+        return `
+          <tr${best ? ' class="is-flagship"' : ""}>
+            <td>${planCell(p)}</td>
+            <td><span class="model-cell"><strong>${esc(m.displayName)}</strong>${reference}${badge}</span><span class="cell-sub">${evidence}</span></td>
+            ${barCell(`<strong>${num(y.tasks, 1)}</strong>`, y.tasks, maxTasks, colorVar(p.colorVar))}
+            <td class="num">${num(y.tasksPerUsd, 2)}</td>
+            <td class="num">${num(y.solved, 1)}</td>
+            <td class="num"><strong>${num(y.perDollar, 2)}</strong></td>
+            <td class="num">${usd(y.usdWeek, 0)}</td>
+          </tr>`;
+      })
+      .join("");
+
+    const top = rankedModels()[0];
+    let bestNote = "";
+    if (top) {
+      const mv = measuredModelValue(top.p);
+      const ref = mv.models.find((m) => m.id === top.p.flagshipModel);
+      const refYield = ref && ref.id !== top.m.id ? creditYield(top.p, ref) : null;
+      const factor = refYield ? top.y.perDollar / refYield.perDollar : 0;
+      const params = {
+        model: esc(top.m.displayName),
+        plan: planText(top.p),
+        perDollar: num(top.y.perDollar, 2),
+        factor: mult(factor, 1),
+      };
+      bestNote = `<span class="legend-item">${planDot(top.p)}<span>${t(factor >= 1.05 ? "tasks.models.bestRef" : "tasks.models.best", params)}</span></span>`;
+    }
+    const spread = widestSpread("tasks");
+    const spreadNote = spread
+      ? `<span>${t("tasks.models.spread", {
+          plan: planText(spread.p),
+          ratio: mult(spread.mv.spread.tasks.ratio, 1),
+          min: num(spread.mv.spread.tasks.min, 1),
+          minModel: modelNameIn(spread.mv, spread.mv.spread.tasks.minModelId),
+          max: num(spread.mv.spread.tasks.max, 1),
+          maxModel: modelNameIn(spread.mv, spread.mv.spread.tasks.maxModelId),
+        })}</span>`
+      : "";
+    const legendHtml = bestNote || spreadNote ? `<div class="chart-legend">${bestNote}${spreadNote}</div>` : "";
+
+    return `
+      <section class="chart-section" data-section="task-models">
+        <div class="section-label">
+          <h2>${t("tasks.section.models")}</h2>
+          <span class="section-sub">${t("tasks.section.modelsSub")}</span>
+        </div>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("api.th.plan")}</th>
+                  <th>${t("models.th.model")}</th>
+                  <th class="num">${t("models.th.tasks")}</th>
+                  <th class="num">${t("models.th.tasksPerUsd")}</th>
+                  <th class="num">${t("models.th.solved")}</th>
+                  <th class="num">${t("models.th.perDollar")}</th>
+                  <th class="num">${t("models.th.apiWeek")}</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          ${legendHtml}
+        </div>
+      </section>
+    `;
+  }
+
+  /** Integrated into API value: per-model weekly API dollars & token efficiency (only models with verified API rates). */
+  function renderApiModelsSection() {
+    const weeks = STATE.data.weeksPerMonth;
+    const entries = STATE.data.plans
+      .flatMap((p) => {
+        const mv = measuredModelValue(p);
+        if (!mv) return [];
+        const eff = getEffectivePrice(p);
+        return mv.models
+          .map((m) => {
+            const usdWeek = creditUsd(m);
+            if (usdWeek == null || !isFinite(usdWeek)) return null;
+            const monthlyUsd = usdWeek * weeks;
+            const usdPerMTok = m.weeklyTokens ? usdWeek / (m.weeklyTokens / 1e6) : m.usdPerMTok;
+            return { p, mv, m, usdWeek, monthlyUsd, multiplier: monthlyUsd / eff.price, usdPerMTok };
+          })
+          .filter(Boolean);
+      })
+      .sort((a, b) => b.usdWeek - a.usdWeek);
+    if (!entries.length) return "";
+
+    const maxUsd = Math.max(...entries.map((e) => e.usdWeek));
+    const rowsHtml = entries
+      .map(({ p, m, usdWeek, monthlyUsd, multiplier, usdPerMTok }) => {
+        const reference = m.id === p.flagshipModel ? `<span class="model-tag">${t("models.reference")}</span>` : "";
+        const evidence = `${t("common.windows", { n: int(m.windows) })} · ${esc(confidenceLabel(m.confidence))}`;
+        return `
+          <tr>
+            <td>${planCell(p)}</td>
+            <td><span class="model-cell"><strong>${esc(m.displayName)}</strong>${reference}</span><span class="cell-sub">${evidence}</span></td>
+            ${barCell(`<strong>${usd(usdWeek, 0)}</strong>`, usdWeek, maxUsd, colorVar(p.colorVar), creditRange(m))}
+            <td class="num">${usd(monthlyUsd, 0)}</td>
+            <td class="num"><strong>~${mult(multiplier, 0)}</strong></td>
+            <td class="num">${usdPerMTok != null ? usd(usdPerMTok, 2) : "—"}</td>
+            <td class="num">${fmtTokens(m.weeklyTokens)}</td>
+          </tr>`;
+      })
+      .join("");
+
+    const cacheMode = STATE.cacheMode === "matched5m" ? t("controls.matched5m") : t("controls.observed1h");
+    const spread = widestSpread("usd");
+    const spreadNote = spread
+      ? `<span>${t("api.models.spread", {
+          plan: planText(spread.p),
+          ratio: mult(spread.mv.spread.usd.ratio, 1),
+          min: usd(spread.mv.spread.usd.min, 0),
+          minModel: modelNameIn(spread.mv, spread.mv.spread.usd.minModelId),
+          max: usd(spread.mv.spread.usd.max, 0),
+          maxModel: modelNameIn(spread.mv, spread.mv.spread.usd.maxModelId),
+        })}</span>`
+      : "";
+
+    return `
+      <section class="chart-section" data-section="api-models">
+        <div class="section-label">
+          <h2>${t("api.section.models")}</h2>
+          <span class="section-sub">${t("api.section.modelsSub", { mode: cacheMode })}</span>
+        </div>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("api.th.plan")}</th>
+                  <th>${t("models.th.model")}</th>
+                  <th class="num">${t("models.th.apiWeek")}</th>
+                  <th class="num">${t("api.th.monthly", { weeks: num(weeks, 2) })}</th>
+                  <th class="num">${t("api.th.mult")}</th>
+                  <th class="num">${t("models.th.usdPerMTok")}</th>
+                  <th class="num">${t("models.th.tokens")}</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="chart-legend">
+            <span>${t("api.models.rangeNote")}</span>
+            ${spreadNote}
           </div>
         </div>
       </section>
@@ -1137,6 +1390,7 @@
     const caveats = [
       "method.caveat.subjective",
       "method.caveat.local",
+      "method.caveat.models",
       "method.caveat.cache",
       "method.caveat.harness",
       "method.caveat.prices",
@@ -1178,6 +1432,7 @@
             <li><strong>${t("method.quotaRatioLabel")}</strong> ${t("method.quotaRatio")}</li>
             <li><strong>${t("method.apiValueLabel")}</strong> ${t("method.apiValue")}</li>
             <li><strong>${t("method.taskValueLabel")}</strong> ${t("method.taskValue")}</li>
+            <li><strong>${t("method.modelValueLabel")}</strong> ${t("method.modelValue")}</li>
             <li><strong>${t("method.resetsLabel")}</strong> ${t("method.resets")}</li>
           </ul>
         </div>
@@ -1208,7 +1463,8 @@
     if (showControls) {
       document.getElementById("comparison-title").innerHTML =
         STATE.tab === "tasks" ? t("tasks.section.capacity") : t("api.section.value");
-      document.getElementById("comparison-note").innerHTML = STATE.tab === "tasks" ? t("legend.blockTasks") : t("legend.blockApi");
+      document.getElementById("comparison-note").innerHTML =
+        STATE.tab === "tasks" ? t("legend.blockTasks") : t("legend.blockApi");
       renderResetNote();
     }
 

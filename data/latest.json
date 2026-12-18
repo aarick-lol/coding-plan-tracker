@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T22:09:30Z",
+  "generatedAt": "2026-12-18T11:49:00Z",
   "weeksPerMonth": 4.35,
   "benchmark": {
     "id": "frontiercode-2-0",
@@ -11,7 +11,7 @@
     "attemptsPerTask": 3,
     "harness": "Stirrup",
     "fetchedAt": "2026-12-17T22:09:25Z",
-    "fetchSource": "live"
+    "fetchSource": "cache"
   },
   "flagshipModels": [
     {
@@ -479,66 +479,142 @@
         "timePerTaskSec": 1747.1
       },
       "quota": {
-        "weeklyTo5hRatio": 6.1,
+        "weeklyTo5hRatio": 6.09,
         "ratioRange": [
-          5.95,
-          6.25
+          5.82,
+          6.2
         ],
         "pctWeeklyPerFull5h": 16.4
       },
       "tokens": {
-        "weeklyInputTokens": 414879558,
-        "weeklyOutputTokens": 4422092
+        "weeklyInputTokens": 429725978,
+        "weeklyOutputTokens": 4399012
       },
       "metrics": {
         "observed": {
-          "usdPer1PctWeekly": 2.54,
-          "full5hApiUsd": 41.6,
-          "weeklyApiUsd": 253.8,
-          "monthlyApiUsd": 1104.0,
-          "apiMultiplierMonthly": 44.2,
-          "apiMultiplierAnnual": 55.2,
-          "full5hTasks": 3.09,
-          "weeklyTasks": 18.9,
-          "monthlyTasks": 82.1,
-          "expectedSolvedWeekly": 8.85,
-          "expectedSolvedMonthly": 38.5,
-          "tasksPerDollarMonthly": 3.28,
-          "tasksPerDollarAnnual": 4.1,
-          "solvedPerDollarMonthly": 1.54,
+          "usdPer1PctWeekly": 2.6,
+          "full5hApiUsd": 42.6,
+          "weeklyApiUsd": 259.5,
+          "monthlyApiUsd": 1129.0,
+          "apiMultiplierMonthly": 45.2,
+          "apiMultiplierAnnual": 56.4,
+          "full5hTasks": 3.17,
+          "weeklyTasks": 19.3,
+          "monthlyTasks": 83.9,
+          "expectedSolvedWeekly": 9.05,
+          "expectedSolvedMonthly": 39.3,
+          "tasksPerDollarMonthly": 3.36,
+          "tasksPerDollarAnnual": 4.19,
+          "solvedPerDollarMonthly": 1.57,
           "effectiveUsdPerTaskMonthly": 0.3,
           "effectiveUsdPerTaskAnnual": 0.24,
-          "weeklyTo5hRatio": 6.1
+          "weeklyTo5hRatio": 6.09
         },
         "matched5m": {
-          "usdPer1PctWeekly": 2.25,
-          "full5hApiUsd": 36.8,
-          "weeklyApiUsd": 224.6,
-          "monthlyApiUsd": 977.0,
-          "apiMultiplierMonthly": 39.1,
-          "apiMultiplierAnnual": 48.9,
-          "full5hTasks": 2.74,
-          "weeklyTasks": 16.7,
-          "monthlyTasks": 72.6,
-          "expectedSolvedWeekly": 7.83,
-          "expectedSolvedMonthly": 34.1,
-          "tasksPerDollarMonthly": 2.9,
-          "tasksPerDollarAnnual": 3.63,
-          "solvedPerDollarMonthly": 1.36,
+          "usdPer1PctWeekly": 2.29,
+          "full5hApiUsd": 37.5,
+          "weeklyApiUsd": 228.8,
+          "monthlyApiUsd": 995.0,
+          "apiMultiplierMonthly": 39.8,
+          "apiMultiplierAnnual": 49.8,
+          "full5hTasks": 2.79,
+          "weeklyTasks": 17.0,
+          "monthlyTasks": 74.0,
+          "expectedSolvedWeekly": 7.97,
+          "expectedSolvedMonthly": 34.7,
+          "tasksPerDollarMonthly": 2.96,
+          "tasksPerDollarAnnual": 3.7,
+          "solvedPerDollarMonthly": 1.39,
           "effectiveUsdPerTaskMonthly": 0.34,
-          "effectiveUsdPerTaskAnnual": 0.28,
-          "weeklyTo5hRatio": 6.1
+          "effectiveUsdPerTaskAnnual": 0.27,
+          "weeklyTo5hRatio": 6.09
         }
       },
       "sample": {
-        "ratioWindows": 10,
-        "ratioPoints": 584,
-        "value5hWindows": 10,
-        "value5hPctObserved": 501.0,
-        "valueWeeklyPctObserved": 83.0,
-        "assistantMessages": 2198,
+        "ratioWindows": 11,
+        "ratioPoints": 684,
+        "value5hWindows": 11,
+        "value5hPctObserved": 553.0,
+        "valueWeeklyPctObserved": 92.0,
+        "assistantMessages": 2538,
         "dateSpan": "2026-12",
         "confidence": "High"
+      },
+      "modelValue": {
+        "status": "measured",
+        "method": "window_regression",
+        "minRankWindows": 2,
+        "interval": [
+          0.1,
+          0.9
+        ],
+        "windowsUsed": 11,
+        "fitR2": 0.984,
+        "weeksPerMonth": 4.35,
+        "models": [
+          {
+            "id": "claude-opus-5-5",
+            "displayName": "Claude Opus 5.5",
+            "vendor": "Anthropic",
+            "windows": 11,
+            "pct5hObserved": 488.6,
+            "confidence": "High",
+            "weeklyTokens": 429219849,
+            "weeklyOutputTokens": 4466097,
+            "cacheHitPct": 97.5,
+            "weeklyApiUsd": 255.4,
+            "weeklyApiUsdRange": [
+              246.5,
+              270.8
+            ],
+            "weeklyApiUsdMatched5m": 226.2,
+            "usdPer1PctWeekly": 2.554,
+            "usdPerMTok": 0.595,
+            "benchmark": {
+              "slug": "claude-opus-5-5",
+              "scorePct": 46.9,
+              "costPerTaskUsd": 13.4552
+            },
+            "weeklyTasks": 18.98,
+            "expectedSolvedWeekly": 8.9,
+            "rankable": true
+          },
+          {
+            "id": "claude-sonnet-5-5",
+            "displayName": "Claude Sonnet 5.5",
+            "vendor": "Anthropic",
+            "windows": 3,
+            "pct5hObserved": 46.2,
+            "confidence": "Medium",
+            "weeklyTokens": 645381794,
+            "weeklyOutputTokens": 4992820,
+            "cacheHitPct": 97.0,
+            "weeklyApiUsd": null,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": null,
+            "usdPerMTok": null,
+            "benchmark": null,
+            "weeklyTasks": null,
+            "expectedSolvedWeekly": null,
+            "rankable": false
+          }
+        ],
+        "unmeasured": [
+          {
+            "id": "claude-haiku-5-5",
+            "displayName": "Claude Haiku 5.5",
+            "calls": 38,
+            "tokens": 1610178,
+            "reason": "share"
+          }
+        ],
+        "spread": {
+          "tokens": null,
+          "usd": null,
+          "tasks": null
+        },
+        "bestValueModelId": null
       }
     },
     {
@@ -640,6 +716,78 @@
         "calibratedWeeklyPct": 58.0,
         "windowWeeklyApiUsd": 103.6,
         "calibrationDeltaPct": 9.9
+      },
+      "modelValue": {
+        "status": "measured",
+        "method": "window_regression",
+        "minRankWindows": 2,
+        "interval": [
+          0.1,
+          0.9
+        ],
+        "windowsUsed": 7,
+        "fitR2": 0.966,
+        "weeksPerMonth": 4.35,
+        "models": [
+          {
+            "id": "gpt-6.3-astra",
+            "displayName": "GPT-6.3 Astra",
+            "vendor": "OpenAI",
+            "windows": 7,
+            "pct5hObserved": 303.3,
+            "confidence": "High",
+            "weeklyTokens": 132550934,
+            "weeklyOutputTokens": 696046,
+            "cacheHitPct": 97.6,
+            "weeklyApiUsd": 104.6,
+            "weeklyApiUsdRange": [
+              94.4,
+              108.8
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 1.046,
+            "usdPerMTok": 0.789,
+            "benchmark": {
+              "slug": "gpt-6-3-astra",
+              "scorePct": 48.36,
+              "costPerTaskUsd": 7.7813
+            },
+            "weeklyTasks": 13.45,
+            "expectedSolvedWeekly": 6.5,
+            "rankable": true
+          },
+          {
+            "id": "gpt-6.2-sol",
+            "displayName": "GPT-6.2 Sol",
+            "vendor": "OpenAI",
+            "windows": 1,
+            "pct5hObserved": 25.5,
+            "confidence": "Low",
+            "weeklyTokens": 302785538,
+            "weeklyOutputTokens": 971454,
+            "cacheHitPct": 98.1,
+            "weeklyApiUsd": 51.0,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 0.51,
+            "usdPerMTok": 0.168,
+            "benchmark": {
+              "slug": "gpt-6-2-sol",
+              "scorePct": 44.38,
+              "costPerTaskUsd": 1.2978
+            },
+            "weeklyTasks": 39.27,
+            "expectedSolvedWeekly": 17.43,
+            "rankable": false
+          }
+        ],
+        "unmeasured": [],
+        "spread": {
+          "tokens": null,
+          "usd": null,
+          "tasks": null
+        },
+        "bestValueModelId": null
       }
     },
     {
@@ -696,7 +844,7 @@
         "weeklyTo5hRatio": 6.4,
         "ratioRange": [
           6.38,
-          6.45
+          6.44
         ],
         "pctWeeklyPerFull5h": 15.6
       },
@@ -727,11 +875,11 @@
         "matched5m": null
       },
       "sample": {
-        "ratioWindows": 71,
-        "ratioPoints": 9292,
-        "value5hWindows": 10,
-        "value5hPctObserved": 740.0,
-        "valueWeeklyPctObserved": 115.0,
+        "ratioWindows": 74,
+        "ratioPoints": 10556,
+        "value5hWindows": 11,
+        "value5hPctObserved": 811.0,
+        "valueWeeklyPctObserved": 126.0,
         "full5hWindows": 5,
         "dateSpan": "2026-07–2026-12",
         "confidence": "High",
@@ -739,8 +887,216 @@
         "localCoveragePct": 83.1,
         "calibratedDays": 5,
         "calibratedWeeklyPct": 138.0,
-        "windowWeeklyApiUsd": 119.3,
-        "calibrationDeltaPct": -10.2
+        "windowWeeklyApiUsd": 117.2,
+        "calibrationDeltaPct": -8.6
+      },
+      "modelValue": {
+        "status": "measured",
+        "method": "window_regression",
+        "minRankWindows": 2,
+        "interval": [
+          0.1,
+          0.9
+        ],
+        "windowsUsed": 37,
+        "fitR2": 0.745,
+        "weeksPerMonth": 4.35,
+        "models": [
+          {
+            "id": "gpt-6.2-sol",
+            "displayName": "GPT-6.2 Sol",
+            "vendor": "OpenAI",
+            "windows": 11,
+            "pct5hObserved": 515.7,
+            "confidence": "High",
+            "weeklyTokens": 325606670,
+            "weeklyOutputTokens": 935167,
+            "cacheHitPct": 97.5,
+            "weeklyApiUsd": 57.5,
+            "weeklyApiUsdRange": [
+              54.3,
+              70.5
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 0.575,
+            "usdPerMTok": 0.176,
+            "benchmark": {
+              "slug": "gpt-6-2-sol",
+              "scorePct": 44.38,
+              "costPerTaskUsd": 1.2978
+            },
+            "weeklyTasks": 44.27,
+            "expectedSolvedWeekly": 19.65,
+            "rankable": true
+          },
+          {
+            "id": "gpt-6.3-astra",
+            "displayName": "GPT-6.3 Astra",
+            "vendor": "OpenAI",
+            "windows": 8,
+            "pct5hObserved": 492.0,
+            "confidence": "High",
+            "weeklyTokens": 158915090,
+            "weeklyOutputTokens": 619030,
+            "cacheHitPct": 97.4,
+            "weeklyApiUsd": 119.2,
+            "weeklyApiUsdRange": [
+              103.0,
+              132.8
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 1.192,
+            "usdPerMTok": 0.75,
+            "benchmark": {
+              "slug": "gpt-6-3-astra",
+              "scorePct": 48.36,
+              "costPerTaskUsd": 7.7813
+            },
+            "weeklyTasks": 15.32,
+            "expectedSolvedWeekly": 7.41,
+            "rankable": true
+          },
+          {
+            "id": "gpt-6-astra",
+            "displayName": "GPT-6 Astra",
+            "vendor": "OpenAI",
+            "windows": 9,
+            "pct5hObserved": 454.0,
+            "confidence": "Medium",
+            "weeklyTokens": 30296255,
+            "weeklyOutputTokens": 171388,
+            "cacheHitPct": 93.8,
+            "weeklyApiUsd": null,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": null,
+            "usdPerMTok": null,
+            "benchmark": null,
+            "weeklyTasks": null,
+            "expectedSolvedWeekly": null,
+            "rankable": false
+          },
+          {
+            "id": "gpt-6.2-astra",
+            "displayName": "GPT-6.2 Astra",
+            "vendor": "OpenAI",
+            "windows": 7,
+            "pct5hObserved": 452.5,
+            "confidence": "High",
+            "weeklyTokens": 61782583,
+            "weeklyOutputTokens": 339703,
+            "cacheHitPct": 97.0,
+            "weeklyApiUsd": 52.4,
+            "weeklyApiUsdRange": [
+              47.5,
+              57.7
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 0.524,
+            "usdPerMTok": 0.848,
+            "benchmark": {
+              "slug": "gpt-6-2-astra-xhigh",
+              "scorePct": 48.95,
+              "costPerTaskUsd": 3.7483
+            },
+            "weeklyTasks": 13.97,
+            "expectedSolvedWeekly": 6.84,
+            "rankable": true
+          },
+          {
+            "id": "gpt-6.1-sol",
+            "displayName": "GPT-6.1 Sol",
+            "vendor": "OpenAI",
+            "windows": 7,
+            "pct5hObserved": 311.7,
+            "confidence": "Medium",
+            "weeklyTokens": 183525509,
+            "weeklyOutputTokens": 1032244,
+            "cacheHitPct": 97.0,
+            "weeklyApiUsd": null,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": null,
+            "usdPerMTok": null,
+            "benchmark": null,
+            "weeklyTasks": null,
+            "expectedSolvedWeekly": null,
+            "rankable": false
+          },
+          {
+            "id": "gpt-5.5",
+            "displayName": "GPT-5.5",
+            "vendor": "OpenAI",
+            "windows": 1,
+            "pct5hObserved": 34.0,
+            "confidence": "Low",
+            "weeklyTokens": 124357741,
+            "weeklyOutputTokens": 760019,
+            "cacheHitPct": 90.4,
+            "weeklyApiUsd": null,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": null,
+            "usdPerMTok": null,
+            "benchmark": null,
+            "weeklyTasks": null,
+            "expectedSolvedWeekly": null,
+            "rankable": false
+          },
+          {
+            "id": "gpt-5.6-sol",
+            "displayName": "GPT-5.6 Sol",
+            "vendor": "OpenAI",
+            "windows": 1,
+            "pct5hObserved": 23.0,
+            "confidence": "Low",
+            "weeklyTokens": 157072111,
+            "weeklyOutputTokens": 307812,
+            "cacheHitPct": 96.6,
+            "weeklyApiUsd": null,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": null,
+            "usdPerMTok": null,
+            "benchmark": null,
+            "weeklyTasks": null,
+            "expectedSolvedWeekly": null,
+            "rankable": false
+          }
+        ],
+        "unmeasured": [
+          {
+            "id": "gpt-6-sol",
+            "displayName": "GPT-6 Sol",
+            "calls": 92,
+            "tokens": 11417876,
+            "reason": "share"
+          }
+        ],
+        "spread": {
+          "tokens": {
+            "min": 61782583.0,
+            "minModelId": "gpt-6.2-astra",
+            "max": 325606670.0,
+            "maxModelId": "gpt-6.2-sol",
+            "ratio": 5.27
+          },
+          "usd": {
+            "min": 52.4,
+            "minModelId": "gpt-6.2-astra",
+            "max": 119.2,
+            "maxModelId": "gpt-6.3-astra",
+            "ratio": 2.27
+          },
+          "tasks": {
+            "min": 13.97,
+            "minModelId": "gpt-6.2-astra",
+            "max": 44.27,
+            "maxModelId": "gpt-6.2-sol",
+            "ratio": 3.17
+          }
+        },
+        "bestValueModelId": "gpt-6.2-sol"
       }
     },
     {
@@ -794,46 +1150,141 @@
         "timePerTaskSec": 1126.8
       },
       "quota": {
-        "weeklyTo5hRatio": 4.17,
+        "weeklyTo5hRatio": 3.99,
         "ratioRange": [
-          3.98,
-          4.36
+          3.97,
+          4.1
         ],
-        "pctWeeklyPerFull5h": 24.0
+        "pctWeeklyPerFull5h": 25.1
       },
       "tokens": {
-        "weeklyInputTokens": 307337126,
-        "weeklyOutputTokens": 2283050
+        "weeklyInputTokens": 308384367,
+        "weeklyOutputTokens": 2239124
       },
       "metrics": {
         "observed": {
           "usdPer1PctWeekly": 1.15,
-          "full5hApiUsd": 27.5,
-          "weeklyApiUsd": 114.9,
-          "monthlyApiUsd": 500.0,
-          "apiMultiplierMonthly": 25.0,
+          "full5hApiUsd": 29.0,
+          "weeklyApiUsd": 115.4,
+          "monthlyApiUsd": 502.0,
+          "apiMultiplierMonthly": 25.1,
           "apiMultiplierAnnual": null,
-          "full5hTasks": 3.18,
+          "full5hTasks": 3.35,
           "weeklyTasks": 13.3,
-          "monthlyTasks": 57.8,
-          "expectedSolvedWeekly": 5.9,
-          "expectedSolvedMonthly": 25.7,
-          "tasksPerDollarMonthly": 2.89,
+          "monthlyTasks": 58.0,
+          "expectedSolvedWeekly": 5.93,
+          "expectedSolvedMonthly": 25.8,
+          "tasksPerDollarMonthly": 2.9,
           "tasksPerDollarAnnual": null,
-          "solvedPerDollarMonthly": 1.28,
-          "effectiveUsdPerTaskMonthly": 0.35,
+          "solvedPerDollarMonthly": 1.29,
+          "effectiveUsdPerTaskMonthly": 0.34,
           "effectiveUsdPerTaskAnnual": null,
-          "weeklyTo5hRatio": 4.17
+          "weeklyTo5hRatio": 3.99
         },
         "matched5m": null
       },
       "sample": {
         "ratioWindows": 4,
-        "ratioPoints": 29,
+        "ratioPoints": 39,
         "valueWeeklyWindows": 2,
-        "valueWeeklyPctObserved": 164.3,
+        "valueWeeklyPctObserved": 181.4,
         "dateSpan": "2026-12",
         "confidence": "Medium"
+      },
+      "modelValue": {
+        "status": "measured",
+        "method": "window_regression",
+        "minRankWindows": 2,
+        "interval": [
+          0.1,
+          0.9
+        ],
+        "windowsUsed": 4,
+        "fitR2": 0.851,
+        "weeksPerMonth": 4.35,
+        "models": [
+          {
+            "id": "gemini-4-neon",
+            "displayName": "Gemini 4 Neon",
+            "vendor": "Google",
+            "windows": 4,
+            "pct5hObserved": 158.9,
+            "confidence": "Low",
+            "weeklyTokens": 403839025,
+            "weeklyOutputTokens": 2582804,
+            "cacheHitPct": 95.8,
+            "weeklyApiUsd": 146.8,
+            "weeklyApiUsdRange": [
+              119.3,
+              257.2
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 1.468,
+            "usdPerMTok": 0.364,
+            "benchmark": {
+              "slug": "gemini-4-neon",
+              "scorePct": 44.41,
+              "costPerTaskUsd": 8.6481
+            },
+            "weeklyTasks": 16.98,
+            "expectedSolvedWeekly": 7.54,
+            "rankable": false
+          },
+          {
+            "id": "gemini-4-neon-c",
+            "displayName": "Gemini 4 Neon C",
+            "vendor": "Google",
+            "windows": 2,
+            "pct5hObserved": 23.3,
+            "confidence": "Low",
+            "weeklyTokens": 849545348,
+            "weeklyOutputTokens": 4709810,
+            "cacheHitPct": 93.5,
+            "weeklyApiUsd": null,
+            "weeklyApiUsdRange": null,
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": null,
+            "usdPerMTok": null,
+            "benchmark": null,
+            "weeklyTasks": null,
+            "expectedSolvedWeekly": null,
+            "rankable": false
+          }
+        ],
+        "unmeasured": [
+          {
+            "id": "gemini-4-carbon",
+            "displayName": "Gemini 4 Carbon",
+            "calls": 108,
+            "tokens": 9491397,
+            "reason": "share"
+          },
+          {
+            "id": "claude-opus-5-5",
+            "displayName": "Claude Opus 5.5",
+            "calls": 24,
+            "tokens": 4294378,
+            "reason": "pool"
+          },
+          {
+            "id": "gemini-4-hydrogen-tiered",
+            "displayName": "Gemini 4 Hydrogen (tiered)",
+            "calls": 65,
+            "tokens": 436918,
+            "reason": "share"
+          }
+        ],
+        "spread": {
+          "tokens": null,
+          "usd": null,
+          "tasks": null
+        },
+        "bestValueModelId": null,
+        "labels": {
+          "calls": 3740,
+          "labelledPct": 99.8,
+          "inferredPct": 0.2
+        }
       }
     }
   ],
@@ -867,11 +1318,13 @@
     "officialResets": "Codex weekly windows restarting at least one hour early are counted when confirmed by the account holder or inferred from unchanged T3 Code reset credits and expiry across a single restart. The history omits personal and unresolved resets. Estimates use consumption within each window on both sides of any reset, without adding reset credits to standard capacity. Dates are UTC days. Usage figures are local lower bounds.",
     "apiDollarValue": "Codex values are calibrated to OpenAI's account-level daily token totals: local per-turn token spend on settled UTC days is scaled to the account-wide daily totals, then divided by the weekly quota climb across those days and scaled to 100% weekly capacity. Other plans use observed token usage priced at each flagship model's official standard-tier API rate divided by observed weekly quota climb (monthly = ×4.35 weeks).",
     "taskValue": "Weekly API dollar capacity divided by Artificial Analysis FrontierCode-AA 2.0 average API cost per task (evalCost.total / 132 tasks, averaged across 3 Stirrup attempts). Expected solved tasks multiply task capacity by FrontierCode-AA 2.0 mergeability score.",
+    "modelValue": "Per-model value treats every five-hour window that climbed at least 10% as one equation: the climb equals the sum, over the models used in it, of each model's credit burn rate times its API dollars in that window. A non-negative least-squares fit over all windows recovers each model's rate, so mixed windows count too; a bootstrap over windows gives its p10-p90 range. One full weekly quota is the plan's 5h-to-weekly ratio times 100% divided by that rate. Dollars price the model's own calls at its official standard-tier rate; tasks divide those dollars by the model's FrontierCode-AA 2.0 cost per task, and solved tasks multiply by its score. Codex windows must lie on UTC days on which this Mac's logs cover 80-110% of the account's tokens. Antigravity calls without a model label take the model their conversation names. Models with no material share of any window are listed as not measurable, and models without a verified price are fitted at the plan reference model's rates but show tokens only.",
     "caveats": [
       "Personal and highly subjective: inferred from Aarick's own usage on a single machine; not an objective measurement or an official vendor limit. Updated weekly.",
       "Local telemetry is calibrated for Codex with the account's own daily token totals, so web and other-device usage is reflected. Claude and Antigravity remain local single-machine telemetry only: web or multi-device usage consumes quota outside local logs, making measured capacity a conservative lower bound.",
       "Codex account daily totals come from OpenAI's server-side daily buckets, which lag the in-progress UTC day. The current day is excluded and days where the account total is below 95% of the local total are skipped; calibration needs at least 2 settled days, 20% weekly quota and 30% local token coverage, with at least half the local cost on the flagship model.",
       "Claude Code logs record 1-hour cache writes ($8/M) whereas Artificial Analysis prices cache writes at the 5-minute rate ($5/M); toggle 'Matched AA (5m)' in the UI for rate-aligned comparison.",
+      "Per-model values rest on a few dozen windows at most; each row shows its window count, confidence and p10-p90 range, and a model with fewer than two windows or a range wider than 2x is listed but never ranked. Vendors can change credit rates over time, and each model's windows come from the period in which it was in use. Antigravity meters Gemini models and Claude-and-GPT models in separate pools; only the Gemini pool is tracked, so models of the other pool are listed but not measured.",
       "FrontierCode-AA 2.0 runs all models in AA's standardized Stirrup harness; native coding harnesses (Claude Code, Codex, Antigravity) can differ in cache-hit and tool-loop overhead.",
       "Subscription prices are the list prices of the plans actually subscribed (Claude Team Standard, ChatGPT Plus, ChatGPT Business, Google AI Pro), periodically verified and editable in config/plans.json."
     ]

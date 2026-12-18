@@ -298,6 +298,14 @@ h2, .section-label, .meth-card h3 { font-size: 22px; line-height: 1.2; letter-sp
 .range-cap { width: 2px; height: 8px; margin-left: -1px }
 .range-mid { width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%; border: 1px solid var(--card) }
 
+/* Per-model breakdown tables (integrated in Task value and API value) */
+.model-cell { display: inline-flex; align-items: center; gap: 8px }
+.bar-col { min-width: 112px }
+.cell-num { display: block }
+.cell-bar { display: block; height: 4px; width: var(--w); min-width: 2px; margin: 5px 0 0 auto; border-radius: 2px; background: var(--c) }
+.cell-sub { display: block; margin-top: 3px; color: var(--muted-foreground); font: 400 11.5px/1.3 var(--font-sans) }
+.cell-range { display: block; margin-top: 3px; color: var(--muted-foreground); font: 400 11px/1.3 var(--font-mono); white-space: nowrap }
+
 /* Benchmarks, history, methodology */
 .table-wrap, .chart-box { overflow-x: auto; overscroll-behavior-inline: contain }
 .chart-legend { padding-top: 14px; border-top: 1px solid var(--border); gap: 8px 18px; font-size: 12.5px }

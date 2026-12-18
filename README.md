@@ -15,8 +15,8 @@ The plan key below the introduction lists each plan with its subscription tier, 
 Select a plan in the task or API view to expand its pricing and workload details. The selection stays open while you compare billing and cache settings.
 
 - The quota view estimates weekly capacity in units of a full five-hour window. The estimate uses changes within windows and accounts for rounding.
-- The API view prices observed token types at the corresponding standard API rates. It estimates the equivalent cost of the same workload. It cannot predict a subscription bill.
-- The task view divides that value by the mean cost per task from [Artificial Analysis FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0). Task mix and the coding environment affect the comparison.
+- The API view prices observed token types at the corresponding standard API rates. It estimates the equivalent cost of the same workload (not a subscription bill) and includes a per-model table with p10–p90 ranges and token rates for models with verified pricing.
+- The task view divides that value by the mean cost per task from [Artificial Analysis FrontierCode-AA 2.0](https://artificialanalysis.ai/evaluations/frontiercode-2-0), and includes a per-model breakdown comparing weekly tasks, expected solved tasks and yield per subscription dollar for models with measured data. Task mix and the coding environment affect the comparison.
 - History & Method explains the observations, assumptions and sources of uncertainty.
 - The Codex reset history distinguishes server-side resets I confirmed from those inferred from an unchanged reset credit balance and expiry. The history omits personal and unresolved resets. Estimates use valid samples within each window before and after a reset, without adding reset credits to the standard quota.
 
