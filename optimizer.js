@@ -17,6 +17,11 @@
 
   const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const isFiniteNumber = (v) => typeof v === "number" && Number.isFinite(v);
+  const isReservedId = (id) => id === "__proto__" || id === "prototype" || id === "constructor";
+  const safeApiId = (v) => {
+    const id = safeId(v);
+    return id && !id.includes(",") ? id : "";
+  };
   const byId = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const clampInt = (v, lo, hi, fallback) => {
@@ -29,7 +34,6 @@
     if (!errors.includes(code)) errors.push(code);
   };
   const sortedKeys = (obj) => Object.keys(obj).sort(byId);
-
   // -------------------------------------------------------------------------
   // Candidates: reset-free observed metrics (or matched5m when requested)
   // -------------------------------------------------------------------------
@@ -123,7 +127,6 @@
       .filter(Boolean);
     return { subscriptions, apiOffers, weeksPerMonth: W, scenario };
   }
-
   // -------------------------------------------------------------------------
   // Reference valuation (display unit only; solver always uses solved/week)
   // -------------------------------------------------------------------------
@@ -152,19 +155,9 @@
     const solved = Number(solvedPerWeek);
     const cost = referenceOffer && Number(referenceOffer.costPerTaskUsd);
     const score = referenceOffer && Number(referenceOffer.scorePct);
-    if (!isFiniteNumber(solved) || !isFiniteNumber(cost) || !isFiniteNumber(score)) return 0;
-    if (cost < 0 || score <= 0) return 0;
+    if (!isFiniteNumber(solved) || !isFiniteNumber(cost) || !isFiniteNumber(score) || cost < 0 || score <= 0) return 0;
     return (solved * cost) / (score / 100);
   }
-
-  function needToSolvedPerWeek(value, unit, referenceOffer) {
-    const amount = Number(value);
-    if (!isFiniteNumber(amount)) return 0;
-    if (unit !== "api") return amount;
-    const perSolved = replacementValue(1, referenceOffer);
-    return perSolved > 0 ? amount / perSolved : 0;
-  }
-
   // -------------------------------------------------------------------------
   // Input normalization / validation
   // -------------------------------------------------------------------------
@@ -253,7 +246,7 @@
     }
     const out = {};
     for (const id of Object.keys(value)) {
-      if (["__proto__", "prototype", "constructor"].includes(id)) continue;
+      if (isReservedId(id)) continue;
       if (!known.has(id)) {
         pushError(errors, "tier.unknown");
         continue;
@@ -294,27 +287,6 @@
     return value;
   }
 
-  function readCap(value, errors) {
-    if (value == null) return null;
-    if (!isFiniteNumber(value) || value < 0) {
-      pushError(errors, "cap.invalid");
-      return null;
-    }
-    return value;
-  }
-
-  function readNeed(value, goal, errors) {
-    if (value == null) {
-      if (goal === "cover") pushError(errors, "need.required");
-      return null;
-    }
-    if (!isFiniteNumber(value) || value < 0) {
-      pushError(errors, "need.invalid");
-      return null;
-    }
-    return value;
-  }
-
   function readSolveOptions(input, subById, offerById) {
     const errors = [];
     const budget = readBudget(input.budgetCents, errors);
@@ -322,13 +294,8 @@
     const locks = readQtyMap(input.locks, subById, "locks.invalid", errors);
     const apiAllowed = readApiAllowed(input.apiAllowed, offerById, errors);
     const floor = readFloor(input.qualityFloorPct, errors);
-    const goal = input.goal == null ? "max" : input.goal;
-    if (goal !== "max" && goal !== "cover") pushError(errors, "goal.invalid");
-    const cap = readCap(input.capSolvedPerWeek, errors);
-    const need = readNeed(input.needSolvedPerWeek, goal, errors);
-    return { errors, budget, allowed, locks, apiAllowed, floor, goal, cap, need };
+    return { errors, budget, allowed, locks, apiAllowed, floor };
   }
-
   // -------------------------------------------------------------------------
   // Locks, eligible tiers, bounded exact-spend DP
   // -------------------------------------------------------------------------
@@ -448,50 +415,15 @@
     }
     return quantities;
   }
-
   // -------------------------------------------------------------------------
   // Spend evaluation and deterministic tie-breaks
   // -------------------------------------------------------------------------
-  function centsToReach(gap, rate) {
-    if (!(gap > 0) || !(rate > 0)) return 0;
-    const estimate = gap / rate;
-    if (!Number.isFinite(estimate)) return MAX_BUDGET_CENTS * 2 + 1;
-    let cents = Math.max(1, Math.ceil(estimate));
-    for (let i = 0; i < 4 && cents > 1 && (cents - 1) * rate >= gap; i++) cents--;
-    for (let i = 0; i < 4 && cents * rate < gap; i++) cents++;
-    return cents;
-  }
-
   function evaluateSpend(spend, dpValue, ctx) {
     const remaining = ctx.remainingBudget - spend;
     const rate = ctx.api ? ctx.api.solvedPerMonthlyCent : 0;
-    let apiCents = 0;
-    let feasible = true;
-    if (ctx.goal === "cover") {
-      const gap = ctx.need - dpValue;
-      if (gap > 0) {
-        if (!(rate > 0)) {
-          feasible = false;
-        } else {
-          apiCents = centsToReach(gap, rate);
-          if (apiCents > remaining) {
-            apiCents = remaining;
-            feasible = false;
-          }
-        }
-      }
-    } else if (rate > 0) {
-      if (ctx.cap != null && dpValue >= ctx.cap) {
-        apiCents = 0;
-      } else if (ctx.cap != null && dpValue + remaining * rate >= ctx.cap) {
-        apiCents = Math.min(remaining, centsToReach(ctx.cap - dpValue, rate));
-      } else {
-        apiCents = remaining;
-      }
-    }
+    const apiCents = rate > 0 ? remaining : 0;
     const weeklySolved = dpValue + apiCents * rate;
-    const objective = ctx.goal === "max" && ctx.cap != null ? Math.min(ctx.cap, weeklySolved) : weeklySolved;
-    return { spend, dpValue, apiCents, total: spend + apiCents, weeklySolved, objective, feasible };
+    return { spend, dpValue, apiCents, total: spend + apiCents, weeklySolved, objective: weeklySolved };
   }
 
   function selectionSignature(chosen, ctx) {
@@ -523,32 +455,22 @@
     return byId(selectionSignature(a, ctx), selectionSignature(b, ctx)) < 0;
   }
 
-  function betterCover(a, b, ctx) {
-    if (!b) return true;
-    if (a.feasible !== b.feasible) return a.feasible;
-    if (a.feasible) {
-      if (a.total !== b.total) return a.total < b.total;
-      if (a.weeklySolved !== b.weeklySolved) return a.weeklySolved > b.weeklySolved;
-    } else {
-      const shortA = ctx.need - a.weeklySolved;
-      const shortB = ctx.need - b.weeklySolved;
-      if (shortA !== shortB) return shortA < shortB;
-      if (a.weeklySolved !== b.weeklySolved) return a.weeklySolved > b.weeklySolved;
-      if (a.total !== b.total) return a.total < b.total;
-    }
-    return byId(selectionSignature(a, ctx), selectionSignature(b, ctx)) < 0;
-  }
-
   function chooseBest(dpData, ctx) {
     let best = null;
     for (let spend = 0; spend < dpData.dp.length; spend++) {
       const dpValue = dpData.dp[spend];
       if (dpValue === -Infinity) continue;
       const candidate = evaluateSpend(spend, dpValue, ctx);
-      const better = ctx.goal === "cover" ? betterCover(candidate, best, ctx) : betterMax(candidate, best, ctx);
-      if (better) best = candidate;
+      if (betterMax(candidate, best, ctx)) best = candidate;
     }
-    return best || { spend: 0, dpValue: ctx.lockSolved, apiCents: 0, total: ctx.lockCost, weeklySolved: ctx.lockSolved, objective: ctx.lockSolved, feasible: false };
+    return best || {
+      spend: 0,
+      dpValue: ctx.lockSolved,
+      apiCents: 0,
+      total: ctx.lockCost,
+      weeklySolved: ctx.lockSolved,
+      objective: ctx.lockSolved,
+    };
   }
 
   function buildResult(chosen, ctx) {
@@ -579,28 +501,25 @@
     const apiSolved = api ? api.weeklySolved : 0;
     const apiAttempts = api ? api.weeklyAttempts : 0;
     const totalCostCents = ctx.lockCost + chosen.spend + (api ? api.costCents : 0);
-    const feasible = ctx.goal === "cover" ? chosen.feasible : true;
     return {
-      feasible,
+      feasible: true,
       items,
       api,
       totalCostCents,
       weeklySolved: ctx.lockSolved + selectedSolved + apiSolved,
       weeklyAttempts: ctx.lockAttempts + selectedAttempts + apiAttempts,
-      shortfall: ctx.goal === "cover" && !feasible ? Math.max(0, ctx.need - chosen.weeklySolved) : 0,
       errors: [],
     };
   }
 
   function errorResult(errors) {
     return {
-      feasible: false,
+      feasible: true,
       items: [],
       api: null,
       totalCostCents: 0,
       weeklySolved: 0,
       weeklyAttempts: 0,
-      shortfall: 0,
       errors: errors.slice(),
     };
   }
@@ -640,7 +559,6 @@
       return errorResult(["internal.error"]);
     }
   }
-
   // -------------------------------------------------------------------------
   // Compare: alternatives, scenario re-optimization, fixed mid purchase
   // -------------------------------------------------------------------------
@@ -652,9 +570,6 @@
       locks: input.locks,
       apiAllowed: input.apiAllowed,
       qualityFloorPct: input.qualityFloorPct,
-      goal: input.goal,
-      needSolvedPerWeek: input.needSolvedPerWeek,
-      capSolvedPerWeek: input.capSolvedPerWeek,
     };
   }
 
@@ -684,28 +599,13 @@
     if (!a || !b) return false;
     const apiA = a.api ? a.api.costCents : 0;
     const apiB = b.api ? b.api.costCents : 0;
-    return (
-      resultSignature(a) === resultSignature(b) &&
-      a.totalCostCents === b.totalCostCents &&
-      apiA === apiB
-    );
+    return resultSignature(a) === resultSignature(b) && a.totalCostCents === b.totalCostCents && apiA === apiB;
   }
 
-  function betterResult(a, b, goal, need) {
+  function betterResult(a, b) {
     if (!b) return true;
-    if (goal === "cover") {
-      if (a.feasible !== b.feasible) return a.feasible;
-      if (!a.feasible) {
-        const shortA = need - a.weeklySolved;
-        const shortB = need - b.weeklySolved;
-        if (shortA !== shortB) return shortA < shortB;
-      }
-      if (a.totalCostCents !== b.totalCostCents) return a.totalCostCents < b.totalCostCents;
-      if (a.weeklySolved !== b.weeklySolved) return a.weeklySolved > b.weeklySolved;
-    } else {
-      if (a.weeklySolved !== b.weeklySolved) return a.weeklySolved > b.weeklySolved;
-      if (a.totalCostCents !== b.totalCostCents) return a.totalCostCents < b.totalCostCents;
-    }
+    if (a.weeklySolved !== b.weeklySolved) return a.weeklySolved > b.weeklySolved;
+    if (a.totalCostCents !== b.totalCostCents) return a.totalCostCents < b.totalCostCents;
     return byId(resultSignature(a), resultSignature(b)) < 0;
   }
 
@@ -719,13 +619,7 @@
     const altInput = solveInputFor(input, candidates);
     altInput.allowed = {};
     const result = solve(altInput);
-    return {
-      id: "api-only",
-      label: "API-only",
-      available: true,
-      duplicate: sameSelection(result, best),
-      result,
-    };
+    return { id: "api-only", label: "API-only", available: true, duplicate: sameSelection(result, best), result };
   }
 
   function singleTierAlternative(input, candidates, best, floor) {
@@ -733,8 +627,6 @@
     const subById = new Map(subs.map((sub) => [sub.id, sub]));
     const allowed = input.allowed && typeof input.allowed === "object" ? input.allowed : {};
     const locks = input.locks && typeof input.locks === "object" ? input.locks : {};
-    const goal = input.goal === "cover" ? "cover" : "max";
-    const need = isFiniteNumber(input.needSolvedPerWeek) ? input.needSolvedPerWeek : 0;
     let winner = null;
     for (const id of sortedKeys(allowed)) {
       if (hasOwn(locks, id)) continue;
@@ -746,18 +638,12 @@
       altInput.allowed = { [id]: cap };
       const result = solve(altInput);
       if (!result.items.some((item) => item.id === id && item.qty > 0)) continue;
-      if (betterResult(result, winner, goal, need)) winner = result;
+      if (betterResult(result, winner)) winner = result;
     }
     if (!winner) {
       return { id: "single-tier", label: "Best single-tier", available: false, duplicate: false, result: null };
     }
-    return {
-      id: "single-tier",
-      label: "Best single-tier",
-      available: true,
-      duplicate: sameSelection(winner, best),
-      result: winner,
-    };
+    return { id: "single-tier", label: "Best single-tier", available: true, duplicate: sameSelection(winner, best), result: winner };
   }
 
   function evaluateFixed(mid, candidates, input) {
@@ -795,15 +681,13 @@
         attempts += api.weeklyAttempts;
       }
     }
-    const need = isFiniteNumber(input.needSolvedPerWeek) ? input.needSolvedPerWeek : null;
     return {
-      feasible: need == null ? true : solved >= need,
+      feasible: true,
       items,
       api,
       totalCostCents: cost,
       weeklySolved: solved,
       weeklyAttempts: attempts,
-      shortfall: need == null ? 0 : Math.max(0, need - solved),
       errors: [],
     };
   }
@@ -821,7 +705,6 @@
       fixedMidWeeklySolved: span(fixed.map((r) => r.weeklySolved)),
       optimizedCostCents: span(optimized.map((r) => r.totalCostCents)),
       fixedMidCostCents: span(fixed.map((r) => r.totalCostCents)),
-      fixedMidShortfall: span(fixed.map((r) => r.shortfall)),
     };
   }
 
@@ -873,7 +756,6 @@
       };
     }
   }
-
   // -------------------------------------------------------------------------
   // URL hash state: explicit allowlist only, never usage data
   // -------------------------------------------------------------------------
@@ -881,7 +763,7 @@
     const out = [];
     for (const id of sortedKeys(map || {})) {
       const safe = safeId(id);
-      if (!safe || ["__proto__", "prototype", "constructor"].includes(id)) continue;
+      if (!safe || isReservedId(id)) continue;
       const qty = clampInt(map[id], 0, limit, 0);
       out.push([safe, qty]);
     }
@@ -898,14 +780,23 @@
     params.set("unit", state.unit === "api" ? "api" : "tasks");
     const reference = safeId(state.reference);
     if (reference) params.set("ref", reference);
-    params.set("goal", state.goal === "cover" ? "cover" : "max");
-    const need = isFiniteNumber(state.need) && state.need >= 0 ? Math.min(state.need, 1e6) : 0;
-    params.set("need", String(need));
     const floor = isFiniteNumber(state.qualityFloorPct) ? clamp(state.qualityFloorPct, 0, 100) : 0;
     params.set("floor", String(floor));
     params.set("allow", encodePairs(state.allowed, MAX_QTY));
     params.set("lock", encodePairs(state.locks, MAX_QTY));
+    const api = encodeApiAllowed(state.apiAllowed);
+    if (api !== null) params.set("api", api);
     return params.toString();
+  }
+
+  function encodeApiAllowed(value) {
+    if (!Array.isArray(value)) return null;
+    const out = [];
+    for (const id of value) {
+      const safe = safeApiId(id);
+      if (safe && !isReservedId(safe) && !out.includes(safe)) out.push(safe);
+    }
+    return out.join(",");
   }
 
   function decodePairs(raw, limit) {
@@ -921,8 +812,18 @@
     for (const entry of parsed) {
       if (!Array.isArray(entry) || entry.length !== 2) continue;
       const id = safeId(entry[0]);
-      if (!id || ["__proto__", "prototype", "constructor"].includes(id)) continue;
+      if (!id || isReservedId(id)) continue;
       out[id] = clampInt(Number(entry[1]), 0, limit, 0);
+    }
+    return out;
+  }
+
+  function decodeApiAllowed(raw) {
+    if (raw == null) return null;
+    const out = [];
+    for (const id of raw.split(",")) {
+      const safe = safeApiId(id);
+      if (safe && !isReservedId(safe) && !out.includes(safe)) out.push(safe);
     }
     return out;
   }
@@ -940,8 +841,6 @@
     const cacheRaw = params.get("cache") || params.get("cacheMode");
     const cacheMode = cacheRaw === "5m" || cacheRaw === "matched5m" ? "5m" : "observed";
     const unit = params.get("unit") === "api" ? "api" : "tasks";
-    const goal = params.get("goal") === "cover" ? "cover" : "max";
-    const needRaw = Number(params.get("need"));
     const floorRaw = Number(params.get("floor"));
     return {
       budgetCents,
@@ -949,11 +848,12 @@
       cacheMode,
       unit,
       reference: safeId(params.get("ref") || params.get("reference")),
-      goal,
-      need: params.get("need") == null || !Number.isFinite(needRaw) ? 0 : clamp(needRaw, 0, 1e6),
       qualityFloorPct: params.get("floor") == null || !Number.isFinite(floorRaw) ? 0 : clamp(floorRaw, 0, 100),
       allowed: decodePairs(params.get("allow"), MAX_QTY),
       locks: decodePairs(params.get("lock"), MAX_QTY),
+      apiAllowed: decodeApiAllowed(params.get("api")),
+      hasAllowed: params.has("allow"),
+      hasApi: params.has("api"),
     };
   }
 
@@ -962,7 +862,6 @@
     replacementValue,
     listReferences,
     defaultReference,
-    needToSolvedPerWeek,
     solve,
     compare,
     encodeState,

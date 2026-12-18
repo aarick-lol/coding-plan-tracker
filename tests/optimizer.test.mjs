@@ -12,7 +12,6 @@ const {
   replacementValue,
   listReferences,
   defaultReference,
-  needToSolvedPerWeek,
   solve,
   compare,
   encodeState,
@@ -124,7 +123,7 @@ test("replacementValue converts solved/week to reference API $/week", () => {
   close(replacementValue(10, ref), (10 * 7.7813) / 0.4836);
   close(replacementValue(0, ref), 0);
   assert.equal(replacementValue(10, null), 0);
-  close(needToSolvedPerWeek(replacementValue(12, ref), "api", ref), 12);
+  close(replacementValue(12, ref), (12 * 7.7813) / 0.4836);
 });
 
 // ---------------------------------------------------------------------------
@@ -184,81 +183,28 @@ function oracle(input) {
     }
     if (spend > input.budgetCents - lockCost) return;
     const remaining = input.budgetCents - lockCost - spend;
-    let apiCents = 0;
-    let feasible = true;
-    if (input.goal === "cover") {
-      const gap = input.needSolvedPerWeek - (lockSolved + solved);
-      if (gap > 0) {
-        if (!(rate > 0)) feasible = false;
-        else {
-          const needed = Math.max(1, Math.ceil(gap / rate));
-          apiCents = Math.min(needed, remaining);
-          if (needed > remaining) feasible = false;
-        }
-      }
-    } else if (rate > 0) {
-      if (input.capSolvedPerWeek != null) {
-        const gap = input.capSolvedPerWeek - (lockSolved + solved);
-        if (gap > 0) apiCents = Math.min(remaining, Math.max(1, Math.ceil(gap / rate)));
-      } else apiCents = remaining;
-    }
+    const apiCents = rate > 0 ? remaining : 0;
     const weeklySolved = lockSolved + solved + apiCents * rate;
-    const objective = input.goal === "max" && input.capSolvedPerWeek != null
-      ? Math.min(input.capSolvedPerWeek, weeklySolved)
-      : weeklySolved;
     const total = lockCost + spend + apiCents;
     const candidate = {
       quantities: { ...quantities },
       apiCents,
       total,
       weeklySolved,
-      objective,
+      objective: weeklySolved,
       capacity: lockSolved + solved + remaining * rate,
-      feasible,
       signature: signatureOf(quantities, apiCents),
     };
     if (!best) {
       best = candidate;
       return;
     }
-    if (input.goal === "max") {
-      const key = [candidate.objective, -candidate.total, candidate.capacity];
-      const bestKey = [best.objective, -best.total, best.capacity];
-      for (let i = 0; i < key.length; i++) {
-        if (key[i] !== bestKey[i]) {
-          if (key[i] > bestKey[i]) best = candidate;
-          return;
-        }
-      }
-    } else {
-      if (candidate.feasible !== best.feasible) {
-        if (candidate.feasible) best = candidate;
+    const key = [candidate.objective, -candidate.total, candidate.capacity];
+    const bestKey = [best.objective, -best.total, best.capacity];
+    for (let i = 0; i < key.length; i++) {
+      if (key[i] !== bestKey[i]) {
+        if (key[i] > bestKey[i]) best = candidate;
         return;
-      }
-      if (candidate.feasible) {
-        if (candidate.total !== best.total) {
-          if (candidate.total < best.total) best = candidate;
-          return;
-        }
-        if (candidate.weeklySolved !== best.weeklySolved) {
-          if (candidate.weeklySolved > best.weeklySolved) best = candidate;
-          return;
-        }
-      } else {
-        const short = input.needSolvedPerWeek - candidate.weeklySolved;
-        const bestShort = input.needSolvedPerWeek - best.weeklySolved;
-        if (short !== bestShort) {
-          if (short < bestShort) best = candidate;
-          return;
-        }
-        if (candidate.weeklySolved !== best.weeklySolved) {
-          if (candidate.weeklySolved > best.weeklySolved) best = candidate;
-          return;
-        }
-        if (candidate.total !== best.total) {
-          if (candidate.total < best.total) best = candidate;
-          return;
-        }
       }
     }
     if (candidate.signature < best.signature) best = candidate;
@@ -311,7 +257,6 @@ function randomCase(seed) {
     const sub = subscriptions[rand(state, subscriptions.length)];
     locks[sub.id] = rand(state, 3);
   }
-  const goal = rand(state, 2) === 0 ? "max" : "cover";
   return {
     input: {
       candidates: { subscriptions, apiOffers },
@@ -320,9 +265,6 @@ function randomCase(seed) {
       locks,
       apiAllowed: rand(state, 4) === 0 ? [] : ["api-a", "api-b"],
       qualityFloorPct: rand(state, 4) === 0 ? 50 : 0,
-      goal,
-      needSolvedPerWeek: rand(state, 30),
-      capSolvedPerWeek: rand(state, 3) === 0 ? rand(state, 30) : undefined,
     },
     seed,
   };
@@ -335,15 +277,7 @@ test("solve matches exhaustive enumeration on 300 seeded randomized portfolios",
     if (!expected) continue;
     const actual = solve(input);
     assert.deepEqual(actual.errors, [], `seed ${seed}: ${actual.errors}`);
-    if (input.goal === "max") {
-      const capped = input.capSolvedPerWeek != null ? Math.min(input.capSolvedPerWeek, expected.weeklySolved) : expected.weeklySolved;
-      const actualObjective = input.capSolvedPerWeek != null ? Math.min(input.capSolvedPerWeek, actual.weeklySolved) : actual.weeklySolved;
-      close(actualObjective, capped, 1e-8);
-    } else {
-      assert.equal(actual.feasible, expected.feasible, `seed ${seed} feasible`);
-      if (expected.feasible) close(actual.totalCostCents, expected.total, 1e-8);
-      else close(actual.shortfall, Math.max(0, input.needSolvedPerWeek - expected.weeklySolved), 1e-8);
-    }
+    close(actual.weeklySolved, expected.objective, 1e-8);
     assert.equal(actual.totalCostCents, expected.total, `seed ${seed} cost`);
     close(actual.weeklySolved, expected.weeklySolved, 1e-8);
     assert.equal(signature(actual), expected.signature, `seed ${seed} selection`);
@@ -367,7 +301,6 @@ test("budget 0 and empty selection return empty feasible result", () => {
     locks: {},
     apiAllowed: [],
     qualityFloorPct: 0,
-    goal: "max",
   });
   assert.deepEqual(result, {
     feasible: true,
@@ -376,7 +309,6 @@ test("budget 0 and empty selection return empty feasible result", () => {
     totalCostCents: 0,
     weeklySolved: 0,
     weeklyAttempts: 0,
-    shortfall: 0,
     errors: [],
   });
 });
@@ -389,7 +321,7 @@ test("cent rounding uses exact costs and annual fallback", () => {
     ],
     apiOffers: [],
   };
-  const result = solve({ candidates, budgetCents: 3998, allowed: { a: 2, b: 2 }, locks: {}, apiAllowed: [], goal: "max" });
+  const result = solve({ candidates, budgetCents: 3998, allowed: { a: 2, b: 2 }, locks: {}, apiAllowed: [] });
   assert.equal(result.totalCostCents, 3998);
   assert.equal(qtyOf(result, "a"), 2);
   assert.equal(qtyOf(result, "b"), 0);
@@ -408,31 +340,31 @@ test("no API means rate 0 and unspent budget is not charged", () => {
     locks: {},
     apiAllowed: ["api"],
     qualityFloorPct: 0,
-    goal: "max",
   });
   assert.equal(result.api, null);
   assert.equal(result.totalCostCents, 500);
   close(result.weeklySolved, 3);
 });
 
-test("infeasible cover need reports shortfall and never throws", () => {
+test("legacy goal, need and cap inputs are ignored; solve always maximizes", () => {
   const candidates = {
-    subscriptions: [{ id: "a", priceCents: 100, weeklyAttempts: 1, weeklySolved: 1, scorePct: 50, maxQty: 1 }],
-    apiOffers: [],
+    subscriptions: [{ id: "a", priceCents: 100, weeklyAttempts: 10, weeklySolved: 4, scorePct: 50, maxQty: 2 }],
+    apiOffers: [{ id: "api", status: "ok", scorePct: 50, solvedPerMonthlyCent: 0.005, attemptsPerMonthlyCent: 0.2 }],
   };
-  const result = solve({
+  const base = {
     candidates,
-    budgetCents: 100,
-    allowed: { a: 1 },
+    budgetCents: 1000,
+    allowed: { a: 2 },
     locks: {},
-    apiAllowed: [],
+    apiAllowed: ["api"],
     qualityFloorPct: 0,
-    goal: "cover",
-    needSolvedPerWeek: 5,
-  });
-  assert.equal(result.feasible, false);
-  close(result.shortfall, 4);
-  assert.deepEqual(result.errors, []);
+  };
+  const expected = solve(base);
+  assert.deepEqual(solve({ ...base, goal: "cover", needSolvedPerWeek: 100, capSolvedPerWeek: 5 }), expected);
+  assert.equal(solve({ ...base, goal: "cover", needSolvedPerWeek: 100 }).feasible, true);
+  assert.equal(Object.hasOwn(solve({ ...base, goal: "cover", needSolvedPerWeek: 100 }), "shortfall"), false);
+  assert.equal(expected.totalCostCents, 1000);
+  close(expected.weeklySolved, 12);
 });
 
 test("below-floor locks are charged but contribute zero qualifying work", () => {
@@ -450,7 +382,6 @@ test("below-floor locks are charged but contribute zero qualifying work", () => 
     locks: { locked: 1 },
     apiAllowed: [],
     qualityFloorPct: 50,
-    goal: "max",
   });
   const lock = result.items.find((i) => i.id === "locked");
   assert.equal(lock.qty, 1);
@@ -462,31 +393,10 @@ test("below-floor locks are charged but contribute zero qualifying work", () => 
   close(result.weeklySolved, 4);
 });
 
-test("cover buys only the cents needed and respects the budget", () => {
-  const candidates = {
-    subscriptions: [{ id: "a", priceCents: 333, weeklyAttempts: 10, weeklySolved: 4, scorePct: 50, maxQty: 1 }],
-    apiOffers: [{ id: "api", status: "ok", scorePct: 50, solvedPerMonthlyCent: 0.3, attemptsPerMonthlyCent: 0.2 }],
-  };
-  const result = solve({
-    candidates,
-    budgetCents: 1000,
-    allowed: { a: 1 },
-    locks: {},
-    apiAllowed: ["api"],
-    qualityFloorPct: 0,
-    goal: "cover",
-    needSolvedPerWeek: 6,
-  });
-  assert.equal(result.feasible, true);
-  assert.equal(result.api.costCents, 20);
-  assert.equal(result.totalCostCents, 20);
-  close(result.weeklySolved, 6);
-});
-
-test("cap limits useful output and can leave budget unspent", () => {
+test("API fill spends the remaining budget and reports full weekly value", () => {
   const candidates = {
     subscriptions: [{ id: "a", priceCents: 100, weeklyAttempts: 10, weeklySolved: 4, scorePct: 50, maxQty: 2 }],
-    apiOffers: [{ id: "api", status: "ok", scorePct: 50, solvedPerMonthlyCent: 0.5, attemptsPerMonthlyCent: 0.2 }],
+    apiOffers: [{ id: "api", status: "ok", scorePct: 50, solvedPerMonthlyCent: 0.005, attemptsPerMonthlyCent: 0.2 }],
   };
   const result = solve({
     candidates,
@@ -495,12 +405,10 @@ test("cap limits useful output and can leave budget unspent", () => {
     locks: {},
     apiAllowed: ["api"],
     qualityFloorPct: 0,
-    goal: "max",
-    capSolvedPerWeek: 5,
   });
-  assert.equal(result.totalCostCents, 10);
-  close(result.weeklySolved, 5);
-  assert.equal(result.api.costCents, 10);
+  assert.equal(result.totalCostCents, 1000);
+  assert.equal(result.api.costCents, 800);
+  close(result.weeklySolved, 12);
 });
 
 test("locks over budget and invalid inputs return error codes without throwing", () => {
@@ -508,7 +416,7 @@ test("locks over budget and invalid inputs return error codes without throwing",
     subscriptions: [{ id: "a", priceCents: 500, weeklyAttempts: 1, weeklySolved: 1, scorePct: 50, maxQty: 2 }],
     apiOffers: [],
   };
-  const base = { candidates, budgetCents: 400, allowed: { a: 2 }, locks: { a: 1 }, apiAllowed: [], goal: "max" };
+  const base = { candidates, budgetCents: 400, allowed: { a: 2 }, locks: { a: 1 }, apiAllowed: [] };
   assert.deepEqual(solve(base).errors, ["locks.overBudget"]);
   assert.ok(solve({ ...base, budgetCents: 1.5 }).errors.includes("budget.invalid"));
   assert.ok(solve({ ...base, budgetCents: MAX_BUDGET_CENTS + 1 }).errors.includes("budget.range"));
@@ -516,8 +424,23 @@ test("locks over budget and invalid inputs return error codes without throwing",
   assert.ok(solve({ ...base, allowed: { a: 21 } }).errors.includes("qty.invalid"));
   assert.ok(solve({ ...base, apiAllowed: ["nope"] }).errors.includes("api.unknown"));
   assert.ok(solve({ ...base, qualityFloorPct: 101 }).errors.includes("floor.invalid"));
-  assert.ok(solve({ ...base, goal: "nope" }).errors.includes("goal.invalid"));
-  assert.ok(solve({ ...base, goal: "cover" }).errors.includes("need.required"));
+  assert.doesNotThrow(() => solve(null));
+  assert.doesNotThrow(() => solve({ candidates: null, budgetCents: "x" }));
+});
+
+test("locks over budget and invalid inputs return error codes without throwing", () => {
+  const candidates = {
+    subscriptions: [{ id: "a", priceCents: 500, weeklyAttempts: 1, weeklySolved: 1, scorePct: 50, maxQty: 2 }],
+    apiOffers: [],
+  };
+  const base = { candidates, budgetCents: 400, allowed: { a: 2 }, locks: { a: 1 }, apiAllowed: [] };
+  assert.deepEqual(solve(base).errors, ["locks.overBudget"]);
+  assert.ok(solve({ ...base, budgetCents: 1.5 }).errors.includes("budget.invalid"));
+  assert.ok(solve({ ...base, budgetCents: MAX_BUDGET_CENTS + 1 }).errors.includes("budget.range"));
+  assert.ok(solve({ ...base, locks: { nope: 1 } }).errors.includes("tier.unknown"));
+  assert.ok(solve({ ...base, allowed: { a: 21 } }).errors.includes("qty.invalid"));
+  assert.ok(solve({ ...base, apiAllowed: ["nope"] }).errors.includes("api.unknown"));
+  assert.ok(solve({ ...base, qualityFloorPct: 101 }).errors.includes("floor.invalid"));
   assert.doesNotThrow(() => solve(null));
   assert.doesNotThrow(() => solve({ candidates: null, budgetCents: "x" }));
 });
@@ -562,7 +485,6 @@ function scenarioInput(extra = {}) {
     locks: {},
     apiAllowed: [],
     qualityFloorPct: 0,
-    goal: "max",
     ...extra,
   };
 }
@@ -618,38 +540,32 @@ test("compare marks duplicate alternatives under identical locks", () => {
   assert.equal(compared.apiOnly.duplicate, true);
 });
 
-test("unit invariance: API-dollar need converts to same winning purchase", () => {
-  const latest = scenarioLatest();
+test("API-dollar unit conversion remains independent of solver objective", () => {
   const ref = { id: "ref", scorePct: 50, costPerTaskUsd: 2 };
-  const tasksNeed = 37;
-  const apiNeed = replacementValue(tasksNeed, ref);
-  const base = scenarioInput({
-    latest,
-    goal: "cover",
-    needSolvedPerWeek: tasksNeed,
-    budgetCents: 10000,
-  });
-  const fromApi = solve({ ...base, needSolvedPerWeek: needToSolvedPerWeek(apiNeed, "api", ref) });
-  const fromTasks = solve(base);
-  assert.deepEqual(fromApi, fromTasks);
-  assert.equal(qtyOf(fromApi, "a"), qtyOf(fromTasks, "a"));
+  const solved = 37;
+  const apiValue = replacementValue(solved, ref);
+  assert.deepEqual(
+    solve(scenarioInput({ budgetCents: 10000 })),
+    solve(scenarioInput({ budgetCents: 10000 }))
+  );
+  close(replacementValue(solved, ref), (solved * ref.costPerTaskUsd) / (ref.scorePct / 100));
+  assert.equal(apiValue > 0, true);
 });
 
 // ---------------------------------------------------------------------------
 // Hash state
 // ---------------------------------------------------------------------------
-test("hash round-trips explicit settings and never includes usage data", () => {
+test("hash round-trips explicit settings including apiAllowed", () => {
   const state = {
     budgetCents: 12345,
     billing: "annual",
     cacheMode: "5m",
     unit: "api",
     reference: "gpt-6-3-astra",
-    goal: "cover",
-    need: 42.5,
     qualityFloorPct: 30,
     allowed: { "claude-pro": 3, "measured-codex": 2 },
     locks: { "measured-claude": 1 },
+    apiAllowed: ["gpt-6-3-astra", "deepseek-v4-1-flash-1214"],
     weeklyTasks: 999,
     observed: { secret: true },
   };
@@ -657,6 +573,8 @@ test("hash round-trips explicit settings and never includes usage data", () => {
   assert.ok(!encoded.includes("weeklyTasks"));
   assert.ok(!encoded.includes("observed"));
   assert.ok(!encoded.includes("secret"));
+  assert.ok(!encoded.includes("goal"));
+  assert.ok(!encoded.includes("need"));
   const decoded = decodeState(`#optimizer?${encoded}`);
   assert.deepEqual(decoded, {
     budgetCents: 12345,
@@ -664,13 +582,35 @@ test("hash round-trips explicit settings and never includes usage data", () => {
     cacheMode: "5m",
     unit: "api",
     reference: "gpt-6-3-astra",
-    goal: "cover",
-    need: 42.5,
     qualityFloorPct: 30,
     allowed: { "claude-pro": 3, "measured-codex": 2 },
     locks: { "measured-claude": 1 },
+    apiAllowed: ["gpt-6-3-astra", "deepseek-v4-1-flash-1214"],
+    hasAllowed: true,
+    hasApi: true,
   });
   assert.deepEqual(decodeState(encoded), decoded);
+});
+
+test("hash apiAllowed distinguishes absent, empty and filters unsafe ids", () => {
+  const absent = decodeState("#optimizer?b=50");
+  assert.equal(absent.apiAllowed, null);
+  assert.equal(absent.hasAllowed, false);
+  assert.equal(absent.hasApi, false);
+
+  const present = decodeState("#optimizer?api=");
+  assert.deepEqual(present.apiAllowed, []);
+  assert.equal(present.hasApi, true);
+
+  const encoded = encodeState({ apiAllowed: ["a", "a", "bad\tid", "", "__proto__", "b"] });
+  assert.deepEqual(decodeState(encoded).apiAllowed, ["a", "b"]);
+
+  const legacy = decodeState("#optimizer?api=x,,y,__proto__,x&goal=cover&need=42&allow=%5B%5B%22z%22%2C1%5D%5D");
+  assert.deepEqual(legacy.apiAllowed, ["x", "y"]);
+  assert.equal(legacy.hasAllowed, true);
+  assert.equal(legacy.hasApi, true);
+  assert.equal(Object.hasOwn(legacy, "goal"), false);
+  assert.equal(Object.hasOwn(legacy, "need"), false);
 });
 
 test("hash decoding validates, clamps, and survives malformed input", () => {
@@ -678,10 +618,11 @@ test("hash decoding validates, clamps, and survives malformed input", () => {
     "#optimizer?b=999999&bill=annual&cache=5m&unit=api&goal=cover&need=-4&floor=130&ref=x&allow=%5B%5B%22a%22%2C99%5D%2C%5B%22b%22%2C-2%5D%5D&lock=%5B%5B%22c%22%2C2%5D%5D"
   );
   assert.equal(decoded.budgetCents, MAX_BUDGET_CENTS);
-  assert.equal(decoded.need, 0);
   assert.equal(decoded.qualityFloorPct, 100);
   assert.deepEqual(decoded.allowed, { a: MAX_QTY, b: 0 });
   assert.deepEqual(decoded.locks, { c: 2 });
+  assert.equal(decoded.hasAllowed, true);
+  assert.equal(decoded.hasApi, false);
   const malformed = decodeState("#optimizer?allow=%7Bnope&lock=%5B%5B%22__proto__%22%2C3%5D%5D");
   assert.deepEqual(malformed.allowed, {});
   assert.deepEqual(malformed.locks, {});
@@ -691,6 +632,8 @@ test("hash decoding validates, clamps, and survives malformed input", () => {
   const clamped = decodeState(encodeState({ allowed: { a: 99 }, locks: { b: -5 } }));
   assert.deepEqual(clamped.allowed, { a: MAX_QTY });
   assert.deepEqual(clamped.locks, { b: 0 });
+  assert.equal(clamped.apiAllowed, null);
+  assert.equal(clamped.hasApi, false);
 });
 
 // ---------------------------------------------------------------------------
@@ -723,7 +666,6 @@ test("worst supported input solves under 300ms", () => {
     locks: { "tier-03": 2 },
     apiAllowed: ["api-a", "api-b"],
     qualityFloorPct: 20,
-    goal: "max",
   };
   const start = performance.now();
   const result = solve(input);

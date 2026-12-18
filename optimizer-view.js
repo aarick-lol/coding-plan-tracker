@@ -1,7 +1,10 @@
 /* Aarick's Coding Plan Value Index — Optimizer view (zero dependencies, file:// ready).
    Renders the budget optimizer from window.CPTOptimizer results. All copy comes from i18n/<lang>.js.
-   The solver always maximizes expected solved FrontierCode tasks per week; the unit switch only
-   changes how values are displayed (solved tasks or reference-model API dollars). */
+   The solver always maximizes expected solved FrontierCode tasks per week within the monthly budget;
+   the unit switch only changes how values are displayed (solved tasks or reference-model API dollars).
+
+   The panel is split into regions. Dragging the budget slider re-renders only the result region, so
+   the slider keeps its pointer capture; every other change re-renders all regions and restores focus. */
 
 (function () {
   "use strict";
@@ -10,12 +13,15 @@
   const { t, esc, num, int, usd, pct } = I18N;
   const O = window.CPTOptimizer;
 
-  const BUDGET_CHIPS = [20, 50, 100, 200];
+  const SLIDER_MAX = 500; // dollars; the number field accepts up to O.MAX_BUDGET_CENTS
+  const SLIDER_STEP = 5;
+  const DEFAULT_BUDGET_CENTS = 5000;
   const FLOORS = [0, 30, 40, 45];
   const API_COLOR = "chart-5";
-  const API_SAMPLE_CENTS = 1000; // API rows show the value of $10 per month.
+  const VENDOR_ORDER = ["Anthropic", "OpenAI", "Google"];
 
-  let view = null; // { container, data, helpers, state }
+  let view = null; // { container, data, helpers, state, picker: { open, query } }
+  let frame = 0;
 
   // ---------------------------------------------------------------------------
   // State: URL hash (#optimizer?b=50&…) plus defaults from the snapshot
@@ -27,23 +33,21 @@
     return i >= 0 ? hash.slice(i + 1) : "";
   }
 
+  const tierCap = (tier) => Math.min(tier.maxQty || 5, O.MAX_QTY);
+  const okOfferIds = (data) => data.optimizer.apiOffers.filter((o) => o.status === "ok").map((o) => o.id);
+
   function defaultState(data) {
-    const opt = data.optimizer;
-    const allowed = Object.fromEntries(opt.tiers.map((tier) => [tier.id, Math.min(tier.maxQty || 5, 5)]));
-    const okOffers = opt.apiOffers.filter((offer) => offer.status === "ok").map((offer) => offer.id);
     const reference = O.defaultReference(data);
     return {
-      budgetCents: 5000,
+      budgetCents: DEFAULT_BUDGET_CENTS,
       billing: "monthly",
       cacheMode: "observed",
       unit: "tasks",
       reference: reference ? reference.id : "",
-      goal: "max",
-      need: 0,
       qualityFloorPct: 0,
-      allowed,
+      allowed: Object.fromEntries(data.optimizer.tiers.map((tier) => [tier.id, tierCap(tier)])),
       locks: {},
-      api: okOffers,
+      api: okOfferIds(data),
     };
   }
 
@@ -54,25 +58,28 @@
     const decoded = O.decodeState(query);
     const params = new URLSearchParams(query);
     const known = new Set(data.optimizer.tiers.map((tier) => tier.id));
-    const onlyKnown = (map) => Object.fromEntries(Object.entries(map).filter(([id]) => known.has(id)));
+    const onlyKnown = (map) => Object.fromEntries(Object.entries(map || {}).filter(([id]) => known.has(id)));
     const okIds = new Set(base.api);
-    const api = params.has("api")
-      ? (params.get("api") || "").split(",").filter((id) => okIds.has(id))
-      : base.api;
+    const rawApi = Array.isArray(decoded.apiAllowed) ? decoded.apiAllowed : (params.get("api") || "").split(",");
     const refs = new Set(O.listReferences(data).map((ref) => ref.id));
     return {
-      ...decoded,
+      budgetCents: decoded.budgetCents,
+      billing: decoded.billing,
+      cacheMode: decoded.cacheMode,
+      unit: decoded.unit,
+      qualityFloorPct: decoded.qualityFloorPct,
       reference: refs.has(decoded.reference) ? decoded.reference : base.reference,
       allowed: params.has("allow") ? onlyKnown(decoded.allowed) : base.allowed,
       locks: onlyKnown(decoded.locks),
-      api,
+      api: params.has("api") ? rawApi.filter((id) => okIds.has(id)) : base.api,
     };
   }
 
   function writeState(state) {
-    const query = `${O.encodeState(state)}&api=${state.api.map(encodeURIComponent).join(",")}`;
+    const query = O.encodeState({ ...state, apiAllowed: state.api });
+    const withApi = query.includes("api=") ? query : `${query}&api=${state.api.map(encodeURIComponent).join(",")}`;
     try {
-      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#optimizer?${query}`);
+      history.replaceState(null, "", `${window.location.pathname}${window.location.search}#optimizer?${withApi}`);
     } catch (e) {
       // file:// pages may refuse history updates; the view still works without a shareable hash.
     }
@@ -88,105 +95,56 @@
   const dollars = (cents, digits) => usd(cents / 100, digits ?? (cents % 100 === 0 ? 0 : 2));
   const currencyAfter = () => usd(0, 0).trim().endsWith("$");
   const fmtMult = (v) => (Number.isInteger(v) ? int(v) : num(v, 1));
+  const has = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
 
   function referenceOffer() {
     return O.listReferences(view.data).find((ref) => ref.id === view.state.reference) || null;
   }
 
-  /** Value in the selected display unit; the solver result itself is always solved tasks per week. */
-  function unitValue(solved) {
-    if (view.state.unit === "api") return O.replacementValue(solved, referenceOffer());
-    return solved;
-  }
-
   function fmtUnit(solved, digits) {
-    const value = unitValue(solved);
-    if (view.state.unit === "api") return usd(value, digits ?? 0);
-    return num(value, digits ?? (value >= 100 ? 0 : 1));
+    if (view.state.unit === "api") return usd(O.replacementValue(solved, referenceOffer()), digits ?? 0);
+    return num(solved, digits ?? (solved >= 100 ? 0 : 1));
   }
 
   const unitSuffix = () => (view.state.unit === "api" ? t("opt.unit.apiWeek") : t("opt.unit.solvedWeek"));
+  const tierById = (id) => view.data.optimizer.tiers.find((tier) => tier.id === id);
+  const offerById = (id) => view.data.optimizer.apiOffers.find((offer) => offer.id === id);
+  const tierName = (tier) => t("plan.text", { name: tier.product, tier: tier.tierLabel });
+  const audienceOf = (tier) => (tier.seatBased ? "business" : "personal");
 
-  function tierById(id) {
-    return view.data.optimizer.tiers.find((tier) => tier.id === id);
+  function vendorLabel(vendor) {
+    const key = `opt.vendor.${vendor}`;
+    return I18N.has(key) ? t(key) : esc(vendor);
   }
 
-  function offerById(id) {
-    return view.data.optimizer.apiOffers.find((offer) => offer.id === id);
+  function sortedTiers() {
+    const rank = (v) => (VENDOR_ORDER.indexOf(v) + 1 || VENDOR_ORDER.length + 1);
+    return [...view.data.optimizer.tiers].sort(
+      (a, b) => rank(a.vendor) - rank(b.vendor) || a.monthlyUsd - b.monthlyUsd || a.id.localeCompare(b.id)
+    );
   }
 
-  function tierName(tier) {
-    return t("plan.text", { name: tier.product, tier: tier.tierLabel });
-  }
-
-  // ---------------------------------------------------------------------------
-  // Solving
-  // ---------------------------------------------------------------------------
-
-  function solverInput(state) {
-    const ref = referenceOffer();
-    const need = O.needToSolvedPerWeek(state.need, state.unit, ref);
-    return {
-      latest: view.data,
-      billing: state.billing,
-      cacheMode: state.cacheMode,
-      budgetCents: state.budgetCents,
-      allowed: state.allowed,
-      locks: state.locks,
-      apiAllowed: state.api,
-      qualityFloorPct: state.qualityFloorPct,
-      goal: state.goal,
-      needSolvedPerWeek: state.goal === "cover" ? need : undefined,
-    };
+  function priceCents(tier) {
+    const annual = view.state.billing === "annual" && tier.annualUsd != null;
+    return Math.round((annual ? tier.annualUsd : tier.monthlyUsd) * 100);
   }
 
   // ---------------------------------------------------------------------------
-  // Controls
+  // Controls: budget slider + number field, display unit, billing, cache, floor
   // ---------------------------------------------------------------------------
 
   function seg(key, options, label) {
     const id = `opt-${key}-label`;
     const buttons = options
-      .map(
-        ([value, text]) =>
-          `<button type="button" class="seg-opt${view.state[key] === value ? " active" : ""}" data-opt-seg="${key}" data-value="${value}" aria-pressed="${view.state[key] === value}">${text}</button>`
-      )
+      .map(([value, text]) => {
+        const on = view.state[key] === value;
+        return `<button type="button" class="seg-opt${on ? " active" : ""}" data-opt-seg="${key}" data-value="${value}" aria-pressed="${on}">${text}</button>`;
+      })
       .join("");
     return `
       <div class="control-group">
         <span id="${id}" class="control-label">${label}</span>
         <div class="seg-control" role="group" aria-labelledby="${id}">${buttons}</div>
-      </div>`;
-  }
-
-  function budgetControl() {
-    const suffix = currencyAfter();
-    const sym = `<span class="opt-currency" aria-hidden="true">$</span>`;
-    const input = `<input id="opt-budget" class="opt-input opt-budget-input" type="number" inputmode="decimal" min="0" max="${O.MAX_BUDGET_CENTS / 100}" step="1" value="${view.state.budgetCents / 100}" data-opt-field="budget" />`;
-    const chips = BUDGET_CHIPS.map((v) => {
-      const active = view.state.budgetCents === v * 100;
-      return `<button type="button" class="seg-opt${active ? " active" : ""}" data-opt-budget="${v}" aria-pressed="${active}">${usd(v, 0)}</button>`;
-    }).join("");
-    return `
-      <div class="control-group opt-budget-group">
-        <label class="control-label" for="opt-budget">${t("opt.controls.budget")}</label>
-        <div class="seg-control opt-budget-combo">
-          <span class="opt-money${suffix ? " is-suffix" : ""}">${suffix ? input + sym : sym + input}</span>
-          <span class="opt-budget-sep" aria-hidden="true"></span>
-          <div class="opt-presets" role="group" aria-label="${esc(t("opt.controls.budgetPresets"))}">${chips}</div>
-        </div>
-      </div>`;
-  }
-
-  function needControl() {
-    if (view.state.goal !== "cover") return "";
-    return `
-      <div class="control-group opt-need-group">
-        <label class="control-label" for="opt-need">${t("opt.controls.need")}</label>
-        <span class="opt-need-wrap">
-          <input id="opt-need" class="opt-input" type="number" inputmode="decimal" min="0" step="1" value="${view.state.need}" data-opt-field="need" />
-          <span class="opt-unit-tag">${unitSuffix()}</span>
-        </span>
       </div>`;
   }
 
@@ -201,23 +159,100 @@
       </div>`;
   }
 
+  function sliderFill(dollarsValue) {
+    return `${Math.min(100, (dollarsValue / SLIDER_MAX) * 100).toFixed(2)}%`;
+  }
+
+  function budgetControl() {
+    const value = view.state.budgetCents / 100;
+    const sym = `<span class="opt-currency" aria-hidden="true">$</span>`;
+    const input = `<input id="opt-budget" class="opt-budget-input" type="number" inputmode="decimal" min="0" max="${O.MAX_BUDGET_CENTS / 100}" step="1" value="${value}" data-opt-field="budget" aria-label="${esc(t("opt.controls.budget"))}" />`;
+    return `
+      <div class="opt-budget">
+        <div class="opt-budget-head">
+          <label class="control-label" for="opt-budget-range">${t("opt.controls.budget")}</label>
+          <span class="opt-money${currencyAfter() ? " is-suffix" : ""}">${currencyAfter() ? input + sym : sym + input}</span>
+        </div>
+        <input id="opt-budget-range" class="opt-range" type="range" min="0" max="${SLIDER_MAX}" step="${SLIDER_STEP}" value="${Math.min(value, SLIDER_MAX)}" style="--fill:${sliderFill(value)}" data-opt-field="budgetRange" aria-valuetext="${esc(t("opt.costOf", { cost: dollars(view.state.budgetCents) }))}" />
+        <div class="opt-range-scale" aria-hidden="true"><span>${usd(0, 0)}</span><span>${usd(SLIDER_MAX / 2, 0)}</span><span>${usd(SLIDER_MAX, 0)}+</span></div>
+      </div>`;
+  }
+
   function controlsHtml() {
     const floors = FLOORS.map((f) => [f, f === 0 ? t("opt.controls.floorAny") : t("opt.controls.floorMin", { pct: pct(f, 0) })]);
     const refs = O.listReferences(view.data).map((ref) => [ref.id, esc(`${ref.displayName} (${ref.effort})`)]);
     return `
-      <div class="opt-controls">
-        <div class="controls-bar opt-controls-row">
-          ${budgetControl()}
-          ${seg("goal", [["max", t("opt.controls.goalMax")], ["cover", t("opt.controls.goalCover")]], t("opt.controls.goal"))}
-          ${needControl()}
+      ${budgetControl()}
+      <div class="controls-bar opt-controls-row">
+        ${seg("unit", [["tasks", t("opt.controls.unitTasks")], ["api", t("opt.controls.unitApi")]], t("opt.controls.unit"))}
+        ${view.state.unit === "api" ? selectControl("opt-ref", "reference", t("opt.controls.reference"), refs, view.state.reference) : ""}
+        ${seg("billing", [["monthly", t("controls.monthly")], ["annual", t("controls.annual")]], t("controls.billing"))}
+        ${seg("cacheMode", [["observed", t("controls.observed1h")], ["5m", t("controls.matched5m")]], t("controls.claudeCache"))}
+        ${selectControl("opt-floor", "floor", t("opt.controls.floor"), floors, view.state.qualityFloorPct)}
+      </div>`;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Owned subscriptions: tags with quantity steppers and a grouped, searchable picker
+  // ---------------------------------------------------------------------------
+
+  function ownedTag(tier, qty) {
+    const name = tierName(tier);
+    return `
+      <span class="opt-tag" data-opt-tag="${esc(tier.id)}">
+        ${dot(tier.colorVar)}<span class="opt-tag-name">${esc(tier.tierLabel)}</span>
+        <span class="opt-stepper" role="group" aria-label="${esc(t("opt.owned.qty", { name }))}">
+          <button type="button" class="opt-step" data-opt-own-step="${esc(tier.id)}" data-delta="-1" aria-label="${esc(t("opt.owned.less", { name }))}">−</button>
+          <span class="opt-step-n" aria-live="polite">${int(qty)}</span>
+          <button type="button" class="opt-step" data-opt-own-step="${esc(tier.id)}" data-delta="1" aria-label="${esc(t("opt.owned.more", { name }))}" ${qty >= tierCap(tier) ? "disabled" : ""}>+</button>
+        </span>
+        <button type="button" class="opt-tag-x" data-opt-own-remove="${esc(tier.id)}" aria-label="${esc(t("opt.owned.remove", { name }))}">×</button>
+      </span>`;
+  }
+
+  function pickerHtml() {
+    const groups = VENDOR_ORDER.map((vendor) => {
+      const tiers = sortedTiers().filter((tier) => tier.vendor === vendor);
+      if (!tiers.length) return "";
+      const items = tiers
+        .map((tier) => {
+          const owned = view.state.locks[tier.id] || 0;
+          const search = `${tier.product} ${tier.tierLabel} ${vendor}`.toLowerCase();
+          return `
+            <li><button type="button" class="opt-pick${owned ? " is-owned" : ""}" data-opt-own-toggle="${esc(tier.id)}" data-search="${esc(search)}" aria-pressed="${owned > 0}">
+              <span class="opt-pick-check" aria-hidden="true">${owned ? "✓" : ""}</span>
+              ${dot(tier.colorVar)}<span class="opt-pick-name">${esc(tier.tierLabel)}</span>
+              <span class="opt-pick-price">${dollars(priceCents(tier))}</span>
+            </button></li>`;
+        })
+        .join("");
+      return `<li class="opt-pick-group"><span class="opt-pick-head">${vendorLabel(vendor)}</span><ul>${items}</ul></li>`;
+    }).join("");
+    return `
+      <div class="opt-picker" id="opt-picker" role="dialog" aria-label="${esc(t("opt.owned.add"))}">
+        <input id="opt-pick-search" class="opt-input opt-pick-search" type="search" placeholder="${esc(t("opt.owned.search"))}" value="${esc(view.picker.query)}" autocomplete="off" />
+        <ul class="opt-pick-list">${groups}</ul>
+      </div>`;
+  }
+
+  function ownedHtml() {
+    const owned = sortedTiers().filter((tier) => (view.state.locks[tier.id] || 0) > 0);
+    const cost = owned.reduce((sum, tier) => sum + priceCents(tier) * view.state.locks[tier.id], 0);
+    const tags = owned.map((tier) => ownedTag(tier, view.state.locks[tier.id])).join("");
+    const summary = owned.length
+      ? t("opt.owned.cost", { cost: dollars(cost) })
+      : t("opt.owned.empty");
+    return `
+      <div class="opt-owned">
+        <span class="control-label">${t("opt.owned.label")}</span>
+        <div class="opt-tags">
+          ${tags}
+          <span class="opt-add">
+            <button type="button" class="opt-add-btn" data-opt-picker aria-expanded="${view.picker.open}" aria-controls="opt-picker">+ ${t("opt.owned.add")}</button>
+            ${view.picker.open ? pickerHtml() : ""}
+          </span>
         </div>
-        <div class="controls-bar opt-controls-row">
-          ${seg("unit", [["tasks", t("opt.controls.unitTasks")], ["api", t("opt.controls.unitApi")]], t("opt.controls.unit"))}
-          ${view.state.unit === "api" ? selectControl("opt-ref", "reference", t("opt.controls.reference"), refs, view.state.reference) : ""}
-          ${seg("billing", [["monthly", t("controls.monthly")], ["annual", t("controls.annual")]], t("controls.billing"))}
-          ${seg("cacheMode", [["observed", t("controls.observed1h")], ["5m", t("controls.matched5m")]], t("controls.claudeCache"))}
-          ${selectControl("opt-floor", "floor", t("opt.controls.floor"), floors, view.state.qualityFloorPct)}
-        </div>
+        <span class="opt-owned-sum">${summary}</span>
       </div>`;
   }
 
@@ -225,30 +260,28 @@
   // Result card: best mix and alternatives on one shared scale
   // ---------------------------------------------------------------------------
 
-  function mixText(result) {
-    const parts = (result.items || [])
-      .filter((item) => item.qty > 0)
-      .map((item) => t("opt.mix.tier", { qty: int(item.qty), name: tierName(tierById(item.id)) }));
-    if (result.api && result.api.costCents > 0) {
-      const offer = offerById(result.api.id);
-      parts.push(t("opt.mix.api", { amount: dollars(result.api.costCents), name: offer ? offer.displayName : result.api.id }));
-    }
-    return parts.length ? parts.join(" + ") : t("opt.mix.none");
-  }
-
-  function mixHtml(result) {
+  function mixParts(result) {
     const parts = (result.items || [])
       .filter((item) => item.qty > 0)
       .map((item) => {
         const tier = tierById(item.id);
+        const owned = view.state.locks[item.id] || 0;
         const text = t("opt.mix.tier", { qty: int(item.qty), name: tierName(tier) });
-        return `<span class="opt-mix-part">${dot(tier.colorVar)}${esc(text)}</span>`;
+        return { color: tier.colorVar, text: owned ? `${text} · ${t("opt.mix.owned")}` : text };
       });
     if (result.api && result.api.costCents > 0) {
       const offer = offerById(result.api.id);
-      const text = t("opt.mix.api", { amount: dollars(result.api.costCents), name: offer ? offer.displayName : result.api.id });
-      parts.push(`<span class="opt-mix-part">${apiDot()}${esc(text)}</span>`);
+      parts.push({ api: true, text: t("opt.mix.api", { amount: dollars(result.api.costCents), name: offer ? offer.displayName : result.api.id }) });
     }
+    return parts;
+  }
+
+  const mixText = (result) => mixParts(result).map((p) => p.text).join(" + ") || t("opt.mix.none");
+
+  function mixHtml(result) {
+    const parts = mixParts(result).map(
+      (p) => `<span class="opt-mix-part">${p.api ? apiDot() : dot(p.color)}${esc(p.text)}</span>`
+    );
     return parts.length ? parts.join(' <span class="sr-only">+</span> ') : esc(t("opt.mix.none"));
   }
 
@@ -263,26 +296,20 @@
       .filter((item) => item.qty > 0 && item.weeklySolved > 0)
       .map((item) => {
         const tier = tierById(item.id);
-        const label = t("opt.mix.tier", { qty: int(item.qty), name: tierName(tier) });
-        const title = `${label}: ${fmtUnit(item.weeklySolved)} ${unitSuffix()}`;
+        const title = `${t("opt.mix.tier", { qty: int(item.qty), name: tierName(tier) })}: ${fmtUnit(item.weeklySolved)} ${unitSuffix()}`;
         return `<div class="stack-seg" style="width:${width(item.weeklySolved)}%;background:${cssVar(tier.colorVar)}" title="${esc(title)}">${segLabelHtml(item.weeklySolved)}</div>`;
       });
     if (result.api && result.api.weeklySolved > 0) {
-      const offer = offerById(result.api.id);
-      const label = t("opt.mix.api", { amount: dollars(result.api.costCents), name: offer ? offer.displayName : "" });
-      const title = `${label}: ${fmtUnit(result.api.weeklySolved)} ${unitSuffix()}`;
-      subs.push(
-        `<div class="stack-seg opt-api-seg" style="width:${width(result.api.weeklySolved)}%" title="${esc(title)}">${segLabelHtml(result.api.weeklySolved)}</div>`
-      );
+      const title = `${mixParts({ api: result.api }).map((p) => p.text).join("")}: ${fmtUnit(result.api.weeklySolved)} ${unitSuffix()}`;
+      subs.push(`<div class="stack-seg opt-api-seg" style="width:${width(result.api.weeklySolved)}%" title="${esc(title)}">${segLabelHtml(result.api.weeklySolved)}</div>`);
     }
     return subs.join("");
   }
 
   function resultRow(label, result, scale, best, isBest) {
-    const delta =
-      !isBest && best.weeklySolved > 0
-        ? `<span class="opt-delta">${t("opt.delta", { pct: pct(((result.weeklySolved - best.weeklySolved) / best.weeklySolved) * 100, 0) })}</span>`
-        : "";
+    const diff = best.weeklySolved > 0 ? ((result.weeklySolved - best.weeklySolved) / best.weeklySolved) * 100 : 0;
+    const deltaText = Math.abs(diff) < 0.5 ? t("opt.tie") : t("opt.delta", { pct: pct(diff, 0) });
+    const delta = !isBest && best.weeklySolved > 0 ? `<span class="opt-delta">${deltaText}</span>` : "";
     return `
       <div class="breakdown-row opt-row${isBest ? " is-best" : ""}">
         <div class="roi-name">
@@ -301,8 +328,7 @@
   function stabilityNote(cmp) {
     const r = cmp.ranges && cmp.ranges.fixedMidWeeklySolved;
     if (!r) return "";
-    const range =
-      r.max - r.min > 1e-6 ? t("opt.range", { lo: fmtUnit(r.min), hi: fmtUnit(r.max), unit: unitSuffix() }) : "";
+    const range = r.max - r.min > 1e-6 ? t("opt.range", { lo: fmtUnit(r.min), hi: fmtUnit(r.max), unit: unitSuffix() }) : "";
     if (cmp.stable) return [t("opt.stable"), range].filter(Boolean).join(" · ");
     const mid = mixText(cmp.best);
     const others = ["low", "high"]
@@ -313,11 +339,27 @@
   }
 
   function errorNote(result) {
-    if (!result.errors || !result.errors.length) return "";
+    const errors = result.errors || [];
+    if (!errors.length) return "";
+    if (errors.includes("locks.overBudget")) return `<p class="opt-warn">${t("opt.error.ownedOverBudget")}</p>`;
     return `<p class="opt-warn">${t("opt.error.input")}</p>`;
   }
 
-  function resultHtml(cmp) {
+  function solverInput(state) {
+    return {
+      latest: view.data,
+      billing: state.billing,
+      cacheMode: state.cacheMode,
+      budgetCents: state.budgetCents,
+      allowed: state.allowed,
+      locks: state.locks,
+      apiAllowed: state.api,
+      qualityFloorPct: state.qualityFloorPct,
+    };
+  }
+
+  function resultHtml() {
+    const cmp = O.compare(solverInput(view.state));
     const best = cmp.best;
     const alts = [
       [t("opt.alt.apiOnly"), cmp.apiOnly],
@@ -325,27 +367,46 @@
     ].filter(([, alt]) => alt && alt.available && !alt.duplicate && alt.result);
     const scale = Math.max(best.weeklySolved, ...alts.map(([, alt]) => alt.result.weeklySolved), 1e-9);
     const budget = dollars(view.state.budgetCents);
-    const shortfall =
-      view.state.goal === "cover" && best.shortfall > 0
-        ? `<p class="opt-warn">${t("opt.shortfall", { gap: fmtUnit(best.shortfall), unit: unitSuffix(), budget })}</p>`
-        : "";
-    const lockedOver = (best.errors || []).some((code) => /lock/i.test(code) || /budget/i.test(code));
     return `
-      <div class="surface-card breakdown-card opt-result" aria-live="polite">
-        ${errorNote(best)}
-        ${lockedOver ? "" : shortfall}
-        ${resultRow(t("opt.best"), best, scale, best, true)}
-        ${alts.map(([label, alt]) => resultRow(label, alt.result, scale, best, false)).join("")}
-        <div class="chart-legend opt-legend">
-          <span class="opt-budget-use">${t("opt.budgetUse", { cost: dollars(best.totalCostCents), budget })}</span>
-          <span class="opt-stability">${stabilityNote(cmp)}</span>
-        </div>
+      ${errorNote(best)}
+      ${resultRow(t("opt.best"), best, scale, best, true)}
+      ${alts.map(([label, alt]) => resultRow(label, alt.result, scale, best, false)).join("")}
+      <div class="chart-legend opt-legend">
+        <span class="opt-budget-use">${t("opt.budgetUse", { cost: dollars(best.totalCostCents), budget })}</span>
+        <span class="opt-stability">${stabilityNote(cmp)}</span>
       </div>`;
   }
 
   // ---------------------------------------------------------------------------
-  // Option tables
+  // Subscription tiers: quick-select chips and a compact checklist
   // ---------------------------------------------------------------------------
+
+  function groupIds(kind, value) {
+    return view.data.optimizer.tiers
+      .filter((tier) => (kind === "audience" ? audienceOf(tier) === value : tier.vendor === value))
+      .map((tier) => tier.id);
+  }
+
+  function chip(kind, value, label) {
+    const ids = groupIds(kind, value);
+    const on = ids.length > 0 && ids.every((id) => has(view.state.allowed, id));
+    return `<button type="button" class="opt-chip${on ? " active" : ""}" data-opt-group="${kind}" data-value="${esc(value)}" aria-pressed="${on}">${label}</button>`;
+  }
+
+  function quickSelectHtml() {
+    const vendors = VENDOR_ORDER.filter((v) => view.data.optimizer.tiers.some((tier) => tier.vendor === v));
+    return `
+      <div class="opt-quick" role="group" aria-label="${esc(t("opt.quick.label"))}">
+        <span class="control-label">${t("opt.quick.label")}</span>
+        <button type="button" class="opt-chip" data-opt-all="1">${t("opt.quick.all")}</button>
+        <button type="button" class="opt-chip" data-opt-all="0">${t("opt.quick.none")}</button>
+        <span class="opt-chip-sep" aria-hidden="true"></span>
+        ${chip("audience", "personal", t("opt.quick.personal"))}
+        ${chip("audience", "business", t("opt.quick.business"))}
+        <span class="opt-chip-sep" aria-hidden="true"></span>
+        ${vendors.map((v) => chip("vendor", v, vendorLabel(v))).join("")}
+      </div>`;
+  }
 
   function basisBadge(tier) {
     if (tier.basis === "measured") return `<span class="badge-soft">${t("opt.basis.measured")}</span>`;
@@ -355,72 +416,58 @@
     return `<span class="badge-soft opt-derived" title="${esc(title)}">${t("opt.basis.derived", { range })}</span>`;
   }
 
-  function numberInput(field, id, value, max, label, extraClass) {
-    return `<input class="opt-input opt-qty${extraClass ? ` ${extraClass}` : ""}" type="number" inputmode="numeric" min="0" max="${max}" step="1" value="${value}" data-opt-${field}="${esc(id)}" aria-label="${esc(label)}" />`;
-  }
-
-  function tierRow(tier, candidate) {
-    const allowed = Object.prototype.hasOwnProperty.call(view.state.allowed, tier.id);
-    const cap = allowed ? view.state.allowed[tier.id] : Math.min(tier.maxQty || 5, 5);
-    const locked = view.state.locks[tier.id] || 0;
-    const name = tierName(tier);
-    const perCopy = candidate ? candidate.weeklySolved : 0;
-    const perDollar = candidate && candidate.priceCents > 0 ? (perCopy / candidate.priceCents) * 10000 : 0;
-    const price = candidate ? dollars(candidate.priceCents) : "—";
-    const fallback = candidate && candidate.billingFallback ? `<span class="opt-mo-only">${t("opt.monthlyOnly")}</span>` : "";
+  function tierRow(tier) {
+    const on = has(view.state.allowed, tier.id);
+    const owned = view.state.locks[tier.id] || 0;
+    const fallback = view.state.billing === "annual" && tier.annualUsd == null ? `<span class="opt-mo-only">${t("opt.monthlyOnly")}</span>` : "";
     const model = tier.model ? `${esc(tier.model.displayName)} (${esc(tier.model.effort)})` : "";
+    const audience = `<span class="opt-aud">${t(`opt.quick.${audienceOf(tier)}`)}</span>`;
+    const ownedBadge = owned ? `<span class="badge-soft opt-owned-badge">${t("opt.owned.badge", { n: int(owned) })}</span>` : "";
     return `
-      <tr class="${allowed ? "" : "is-off"}">
-        <td class="opt-check-col"><label class="opt-check-hit"><input type="checkbox" class="opt-check" data-opt-allow="${esc(tier.id)}" ${allowed ? "checked" : ""} aria-label="${esc(t("opt.th.use"))}: ${esc(name)}" /></label></td>
-        <td><span class="plan-inline">${dot(tier.colorVar)}<strong>${esc(tier.product)}</strong><span class="plan-tier">${esc(tier.tierLabel)}</span></span></td>
+      <tr class="${on ? "" : "is-off"}">
+        <td class="opt-check-col"><label class="opt-check-hit"><input type="checkbox" class="opt-check" data-opt-allow="${esc(tier.id)}" ${on ? "checked" : ""} aria-label="${esc(t("opt.th.use"))}: ${esc(tierName(tier))}" /></label></td>
+        <td><span class="plan-inline">${dot(tier.colorVar)}<strong>${esc(tier.product)}</strong><span class="plan-tier">${esc(tier.tierLabel)}</span></span> ${ownedBadge}</td>
+        <td>${audience}</td>
         <td><span class="model-tag">${model}</span></td>
         <td>${basisBadge(tier)}</td>
-        <td class="num">${price}${fallback}</td>
-        <td class="num">${fmtUnit(perCopy)}</td>
-        <td class="num">${fmtUnit(perDollar, view.state.unit === "api" ? 0 : 1)}</td>
-        <td class="num">${numberInput("cap", tier.id, cap, O.MAX_QTY, `${t("opt.th.max")}: ${name}`)}</td>
-        <td class="num">${numberInput("lock", tier.id, locked, O.MAX_QTY, `${t("opt.th.have")}: ${name}`, locked > 0 ? "is-locked" : "")}</td>
+        <td class="num">${dollars(priceCents(tier))}${fallback}</td>
       </tr>`;
   }
 
-  function tiersTable(candidates) {
-    const byId = new Map(candidates.subscriptions.map((c) => [c.id, c]));
-    const tiers = [...view.data.optimizer.tiers].sort(
-      (a, b) => a.vendor.localeCompare(b.vendor) || a.monthlyUsd - b.monthlyUsd || a.id.localeCompare(b.id)
-    );
+  function tiersHtml() {
+    const count = Object.keys(view.state.allowed).length;
     return `
-      <section class="chart-section">
-        <div class="section-label">
-          <h2>${t("opt.section.tiers")}</h2>
-          <span class="section-sub">${t("opt.section.tiersSub")}</span>
+      <div class="section-label">
+        <h2>${t("opt.section.tiers")}</h2>
+        <span class="section-sub">${t("opt.section.tiersSub", { n: int(count), total: int(view.data.optimizer.tiers.length) })}</span>
+      </div>
+      <div class="surface-card">
+        ${quickSelectHtml()}
+        <div class="table-wrap opt-table-wrap">
+          <table class="data-table opt-table">
+            <thead><tr>
+              <th class="opt-check-col"><span class="sr-only">${t("opt.th.use")}</span></th>
+              <th>${t("opt.th.tier")}</th>
+              <th>${t("opt.th.audience")}</th>
+              <th>${t("api.th.model")}</th>
+              <th>${t("opt.th.basis")}</th>
+              <th class="num">${t("opt.th.price")}</th>
+            </tr></thead>
+            <tbody>${sortedTiers().map(tierRow).join("")}</tbody>
+          </table>
         </div>
-        <div class="surface-card">
-          <div class="table-wrap opt-table-wrap">
-            <table class="data-table opt-table">
-              <thead><tr>
-                <th class="opt-check-col"><span class="sr-only">${t("opt.th.use")}</span></th>
-                <th>${t("opt.th.tier")}</th>
-                <th>${t("api.th.model")}</th>
-                <th>${t("opt.th.basis")}</th>
-                <th class="num">${t("opt.th.price")}</th>
-                <th class="num">${t("opt.th.perCopy", { unit: unitSuffix() })}</th>
-                <th class="num">${t("opt.th.per100")}</th>
-                <th class="num"><span class="opt-th-hint" title="${esc(t("opt.th.maxTitle"))}">${t("opt.th.max")}</span></th>
-                <th class="num"><span class="opt-th-hint" title="${esc(t("opt.th.haveTitle"))}">${t("opt.th.have")}</span></th>
-              </tr></thead>
-              <tbody>${tiers.map((tier) => tierRow(tier, byId.get(tier.id))).join("")}</tbody>
-            </table>
-          </div>
-        </div>
-      </section>`;
+      </div>`;
   }
 
-  function offerRow(offer, candidate) {
+  // ---------------------------------------------------------------------------
+  // API models and method
+  // ---------------------------------------------------------------------------
+
+  function offerRow(offer) {
     const ok = offer.status === "ok";
     const on = ok && view.state.api.includes(offer.id);
     const p = offer.pricePerM || {};
     const rate = (v) => (v == null ? "—" : usd(v, v < 0.1 ? 3 : 2));
-    const sample = candidate ? candidate.solvedPerMonthlyCent * API_SAMPLE_CENTS : 0;
     let note = "";
     if (!ok) note = I18N.has(`opt.offer.reason.${offer.reason}`) ? t(`opt.offer.reason.${offer.reason}`) : t("opt.offer.reason.other");
     else if (offer.deviationReview) note = t("opt.offer.reviewed", { dev: pct(offer.deviationPct, 0) });
@@ -431,83 +478,78 @@
         <td class="num">${pct(offer.scorePct, 1)}</td>
         <td class="num">${rate(p.input)} · ${rate(p.cacheRead)} · ${rate(p.output)}</td>
         <td class="num">${offer.costPerTaskUsd != null ? usd(offer.costPerTaskUsd, 2) : "—"}</td>
-        <td class="num">${ok ? fmtUnit(sample, view.state.unit === "api" ? 0 : 2) : "—"}</td>
         <td class="opt-note">${esc(note)}</td>
       </tr>`;
   }
 
-  function offersTable(candidates) {
-    const byId = new Map(candidates.apiOffers.map((c) => [c.id, c]));
+  function offersHtml() {
     const offers = [...view.data.optimizer.apiOffers].sort(
       (a, b) => (a.status === "ok" ? 0 : 1) - (b.status === "ok" ? 0 : 1) || (a.costPerTaskUsd || 0) - (b.costPerTaskUsd || 0)
     );
     if (!offers.length) return `<p class="opt-warn">${t("opt.noPrices")}</p>`;
     return `
-      <section class="chart-section">
-        <div class="section-label">
-          <h2>${t("opt.section.api")}</h2>
-          <span class="section-sub">${t("opt.section.apiSub")}</span>
+      <div class="section-label">
+        <h2>${t("opt.section.api")}</h2>
+        <span class="section-sub">${t("opt.section.apiSub")}</span>
+      </div>
+      <div class="surface-card">
+        <div class="table-wrap opt-table-wrap">
+          <table class="data-table opt-table">
+            <thead><tr>
+              <th class="opt-check-col"><span class="sr-only">${t("opt.th.use")}</span></th>
+              <th>${t("api.th.model")}</th>
+              <th class="num">${t("opt.th.score")}</th>
+              <th class="num">${t("opt.th.rates")}</th>
+              <th class="num">${t("opt.th.costTask")}</th>
+              <th>${t("opt.th.note")}</th>
+            </tr></thead>
+            <tbody>${offers.map(offerRow).join("")}</tbody>
+          </table>
         </div>
-        <div class="surface-card">
-          <div class="table-wrap opt-table-wrap">
-            <table class="data-table opt-table">
-              <thead><tr>
-                <th class="opt-check-col"><span class="sr-only">${t("opt.th.use")}</span></th>
-                <th>${t("api.th.model")}</th>
-                <th class="num">${t("opt.th.score")}</th>
-                <th class="num">${t("opt.th.rates")}</th>
-                <th class="num">${t("opt.th.costTask")}</th>
-                <th class="num">${t("opt.th.per10", { unit: unitSuffix() })}</th>
-                <th>${t("opt.th.note")}</th>
-              </tr></thead>
-              <tbody>${offers.map((offer) => offerRow(offer, byId.get(offer.id))).join("")}</tbody>
-            </table>
-          </div>
-        </div>
-      </section>`;
+      </div>`;
   }
 
-  function sourcesHtml() {
+  function methodHtml() {
     const opt = view.data.optimizer;
     const src = opt.priceSource || {};
     const derived = opt.tiers.filter((tier) => tier.basis === "derived");
     const links = derived
       .map((tier) => {
-        const refs = (tier.sources || [])
-          .map((s) => `<a href="${esc(s.url)}" rel="noopener" target="_blank">${esc(s.label)}</a>`)
-          .join(" · ");
+        const refs = (tier.sources || []).map((s) => `<a href="${esc(s.url)}" rel="noopener" target="_blank">${esc(s.label)}</a>`).join(" · ");
         return `<li><strong>${esc(tierName(tier))}</strong> — ${refs}</li>`;
       })
       .join("");
     const ref = referenceOffer();
     return `
-      <section class="chart-section">
-        <div class="section-label"><h2>${t("opt.section.method")}</h2></div>
-        <div class="meth-card">
-          <ul>
-            <li>${t("opt.method.objective")}</li>
-            <li>${t("opt.method.api", { source: src.name || "OpenRouter", date: src.fetchedAt ? I18N.date(src.fetchedAt) : "—" })}</li>
-            <li>${ref ? t("opt.method.unit", { model: `${ref.displayName} (${ref.effort})`, cost: usd(ref.costPerTaskUsd, 2), score: pct(ref.scorePct, 1) }) : ""}</li>
-            <li>${t("opt.method.derived")}</li>
-            <li>${t("opt.method.limits")}</li>
-          </ul>
-          <details class="opt-sources"><summary>${t("opt.method.sources", { n: int(derived.length) })}</summary><ul>${links}</ul></details>
-        </div>
-      </section>`;
+      <div class="section-label"><h2>${t("opt.section.method")}</h2></div>
+      <div class="meth-card">
+        <ul>
+          <li>${t("opt.method.objective")}</li>
+          <li>${t("opt.method.owned")}</li>
+          <li>${t("opt.method.api", { source: src.name || "OpenRouter", date: src.fetchedAt ? I18N.date(src.fetchedAt) : "—" })}</li>
+          <li>${ref ? t("opt.method.unit", { model: `${ref.displayName} (${ref.effort})`, cost: usd(ref.costPerTaskUsd, 2), score: pct(ref.scorePct, 1) }) : ""}</li>
+          <li>${t("opt.method.derived")}</li>
+          <li>${t("opt.method.limits")}</li>
+        </ul>
+        <details class="opt-sources"><summary>${t("opt.method.sources", { n: int(derived.length) })}</summary><ul>${links}</ul></details>
+      </div>`;
   }
 
   // ---------------------------------------------------------------------------
-  // Render and events
+  // Render
   // ---------------------------------------------------------------------------
 
-  function renderAll() {
-    const { container, state } = view;
-    const focusKey = document.activeElement && container.contains(document.activeElement)
-      ? document.activeElement.id || focusSelector(document.activeElement)
-      : null;
-    const candidates = O.buildCandidates(view.data, { billing: state.billing, cacheMode: state.cacheMode, scenario: "mid" });
-    const cmp = O.compare(solverInput(state));
-    container.innerHTML = `
+  const REGIONS = {
+    controls: () => controlsHtml(),
+    owned: () => ownedHtml(),
+    result: () => resultHtml(),
+    tiers: () => tiersHtml(),
+    api: () => offersHtml(),
+    method: () => methodHtml(),
+  };
+
+  function shellHtml() {
+    return `
       <section class="chart-section">
         <div class="comparison-head">
           <div>
@@ -515,31 +557,69 @@
             <p class="comparison-note">${t("opt.note")}</p>
           </div>
         </div>
-        ${controlsHtml()}
-        ${resultHtml(cmp)}
+        <div class="surface-card opt-panel">
+          <div class="opt-controls" data-region="controls"></div>
+          <div data-region="owned"></div>
+        </div>
+        <div class="surface-card breakdown-card opt-result" aria-live="polite" data-region="result"></div>
       </section>
-      ${tiersTable(candidates)}
-      ${offersTable(candidates)}
-      ${sourcesHtml()}`;
+      <section class="chart-section" data-region="tiers"></section>
+      <section class="chart-section" data-region="api"></section>
+      <section class="chart-section" data-region="method"></section>`;
+  }
+
+  function renderRegion(name) {
+    const el = view.container.querySelector(`[data-region="${name}"]`);
+    if (el) el.innerHTML = REGIONS[name]();
+  }
+
+  function renderAll() {
+    const { container } = view;
+    const focusKey = document.activeElement && container.contains(document.activeElement) ? focusSelector(document.activeElement) : null;
+    if (!container.querySelector("[data-region]")) container.innerHTML = shellHtml();
+    Object.keys(REGIONS).forEach(renderRegion);
     restoreFocus(container, focusKey);
-    writeState(state);
+    applyPickerFilter();
+    writeState(view.state);
   }
 
   function focusSelector(el) {
-    for (const attr of ["data-opt-cap", "data-opt-lock", "data-opt-allow", "data-opt-api", "data-opt-budget"]) {
+    if (el.id) return `#${CSS.escape(el.id)}`;
+    const attrs = ["data-opt-allow", "data-opt-api", "data-opt-own-toggle", "data-opt-own-remove", "data-opt-picker"];
+    for (const attr of attrs) {
       if (el.hasAttribute(attr)) return `[${attr}="${CSS.escape(el.getAttribute(attr))}"]`;
     }
-    if (el.dataset && el.dataset.optSeg) return `[data-opt-seg="${el.dataset.optSeg}"][data-value="${CSS.escape(el.dataset.value)}"]`;
+    if (el.dataset.optOwnStep) return `[data-opt-own-step="${CSS.escape(el.dataset.optOwnStep)}"][data-delta="${el.dataset.delta}"]`;
+    if (el.dataset.optGroup) return `[data-opt-group="${el.dataset.optGroup}"][data-value="${CSS.escape(el.dataset.value)}"]`;
+    if (el.dataset.optAll) return `[data-opt-all="${el.dataset.optAll}"]`;
+    if (el.dataset.optSeg) return `[data-opt-seg="${el.dataset.optSeg}"][data-value="${CSS.escape(el.dataset.value)}"]`;
     return null;
   }
 
   function restoreFocus(container, key) {
-    if (!key) return;
-    const el = key.startsWith("[") ? container.querySelector(key) : container.querySelector(`#${CSS.escape(key)}`);
-    if (el) el.focus();
+    const el = key && container.querySelector(key);
+    if (el && !el.disabled) el.focus();
+    else if (key && key.includes("data-opt-own-")) {
+      const fallback = container.querySelector("[data-opt-picker]");
+      if (fallback) fallback.focus();
+    }
   }
 
-  const clampInt = (v, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(v) || 0)));
+  /** Budget changes only touch the result region, so the slider keeps its drag and the number field its caret. */
+  function setBudget(cents, source) {
+    view.state = { ...view.state, budgetCents: Math.min(O.MAX_BUDGET_CENTS, Math.max(0, Math.round(cents))) };
+    const value = view.state.budgetCents / 100;
+    const range = view.container.querySelector("#opt-budget-range");
+    const field = view.container.querySelector("#opt-budget");
+    if (range) {
+      if (source !== "range") range.value = String(Math.min(value, SLIDER_MAX));
+      range.style.setProperty("--fill", sliderFill(value));
+      range.setAttribute("aria-valuetext", t("opt.costOf", { cost: dollars(view.state.budgetCents) }));
+    }
+    if (field && source !== "field") field.value = String(value);
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => renderRegion("result"));
+  }
 
   function update(patch) {
     view.state = { ...view.state, ...patch };
@@ -553,49 +633,127 @@
     return next;
   }
 
+  // ---------------------------------------------------------------------------
+  // Events
+  // ---------------------------------------------------------------------------
+
+  function setGroup(ids, on) {
+    const allowed = { ...view.state.allowed };
+    ids.forEach((id) => {
+      if (on) allowed[id] = tierCap(tierById(id));
+      else delete allowed[id];
+    });
+    update({ allowed });
+  }
+
+  function onGroupClick(btn) {
+    if (btn.dataset.optAll) return setGroup(view.data.optimizer.tiers.map((tier) => tier.id), btn.dataset.optAll === "1");
+    const ids = groupIds(btn.dataset.optGroup, btn.dataset.value);
+    return setGroup(ids, btn.getAttribute("aria-pressed") !== "true");
+  }
+
+  function onOwnedClick(btn) {
+    const locks = view.state.locks;
+    if (btn.dataset.optOwnToggle) {
+      const id = btn.dataset.optOwnToggle;
+      return update({ locks: withEntry(locks, id, locks[id] ? null : 1) });
+    }
+    if (btn.dataset.optOwnRemove) return update({ locks: withEntry(locks, btn.dataset.optOwnRemove, null) });
+    const id = btn.dataset.optOwnStep;
+    const qty = Math.min(tierCap(tierById(id)), (locks[id] || 0) + Number(btn.dataset.delta));
+    return update({ locks: withEntry(locks, id, qty > 0 ? qty : null) });
+  }
+
   function onClick(event) {
-    const btn = event.target.closest("[data-opt-seg], [data-opt-budget]");
-    if (!btn) return;
-    if (btn.dataset.optBudget) update({ budgetCents: Number(btn.dataset.optBudget) * 100 });
-    else update({ [btn.dataset.optSeg]: btn.dataset.value });
+    const btn = event.target.closest("button");
+    if (!btn || !view.container.contains(btn)) return;
+    if (btn.hasAttribute("data-opt-picker")) {
+      view.picker = { ...view.picker, open: !view.picker.open };
+      renderRegion("owned");
+      const target = view.container.querySelector(view.picker.open ? "#opt-pick-search" : "[data-opt-picker]");
+      if (target) target.focus();
+      applyPickerFilter();
+      return;
+    }
+    if (btn.dataset.optGroup || btn.dataset.optAll) return onGroupClick(btn);
+    if (btn.dataset.optOwnToggle || btn.dataset.optOwnRemove || btn.dataset.optOwnStep) return onOwnedClick(btn);
+    if (btn.dataset.optSeg) update({ [btn.dataset.optSeg]: btn.dataset.value });
+  }
+
+  function onInput(event) {
+    const el = event.target;
+    if (el.dataset.optField === "budgetRange") return setBudget(Number(el.value) * 100, "range");
+    if (el.dataset.optField === "budget") return setBudget((Number(el.value) || 0) * 100, "field");
+    if (el.id === "opt-pick-search") {
+      view.picker = { ...view.picker, query: el.value };
+      applyPickerFilter();
+    }
+    return undefined;
   }
 
   function onChange(event) {
     const el = event.target;
     const s = view.state;
-    if (el.dataset.optField === "budget") return update({ budgetCents: clampInt(Number(el.value) * 100, 0, O.MAX_BUDGET_CENTS) });
-    if (el.dataset.optField === "need") return update({ need: Math.max(0, Number(el.value) || 0) });
+    if (el.dataset.optField === "budgetRange" || el.dataset.optField === "budget") return writeState(s);
     if (el.dataset.optField === "floor") return update({ qualityFloorPct: Number(el.value) || 0 });
     if (el.dataset.optField === "reference") return update({ reference: el.value });
     if (el.dataset.optAllow) {
-      const tier = tierById(el.dataset.optAllow);
-      const cap = el.checked ? Math.min((tier && tier.maxQty) || 5, 5) : null;
-      return update({ allowed: withEntry(s.allowed, el.dataset.optAllow, cap) });
-    }
-    if (el.dataset.optCap) {
-      const cap = clampInt(el.value, 0, O.MAX_QTY);
-      return update({ allowed: withEntry(s.allowed, el.dataset.optCap, cap > 0 ? cap : null) });
-    }
-    if (el.dataset.optLock) {
-      const qty = clampInt(el.value, 0, O.MAX_QTY);
-      return update({ locks: withEntry(s.locks, el.dataset.optLock, qty > 0 ? qty : null) });
+      const id = el.dataset.optAllow;
+      return update({ allowed: withEntry(s.allowed, id, el.checked ? tierCap(tierById(id)) : null) });
     }
     if (el.dataset.optApi) {
       const id = el.dataset.optApi;
-      const api = el.checked ? [...s.api.filter((x) => x !== id), id] : s.api.filter((x) => x !== id);
-      return update({ api });
+      return update({ api: el.checked ? [...s.api.filter((x) => x !== id), id] : s.api.filter((x) => x !== id) });
     }
     return undefined;
   }
 
+  function applyPickerFilter() {
+    const query = view.picker.query.trim().toLowerCase();
+    view.container.querySelectorAll(".opt-pick").forEach((btn) => {
+      btn.parentElement.hidden = Boolean(query) && !btn.dataset.search.includes(query);
+    });
+    view.container.querySelectorAll(".opt-pick-group").forEach((group) => {
+      group.hidden = ![...group.querySelectorAll("li")].some((li) => !li.hidden);
+    });
+  }
+
+  function closePicker(focusButton) {
+    if (!view || !view.picker.open) return;
+    view.picker = { ...view.picker, open: false };
+    renderRegion("owned");
+    const btn = view.container.querySelector("[data-opt-picker]");
+    if (focusButton && btn) btn.focus();
+  }
+
+  function onKeydown(event) {
+    if (event.key === "Escape") closePicker(true);
+  }
+
+  function onDocumentPointer(event) {
+    if (!view || !view.picker.open) return;
+    const add = view.container.querySelector(".opt-add");
+    if (add && !add.contains(event.target)) closePicker(false);
+  }
+
   function render(container, ctx) {
-    const sameContainer = view && view.container === container;
-    view = { container, data: ctx.data, helpers: ctx.helpers, state: sameContainer && view.data === ctx.data ? view.state : readState(ctx.data) };
+    const sameContainer = view && view.container === container && view.data === ctx.data;
+    view = {
+      container,
+      data: ctx.data,
+      helpers: ctx.helpers,
+      state: sameContainer ? view.state : readState(ctx.data),
+      picker: sameContainer ? view.picker : { open: false, query: "" },
+    };
     if (!container.dataset.optBound) {
       container.addEventListener("click", onClick);
+      container.addEventListener("input", onInput);
       container.addEventListener("change", onChange);
+      container.addEventListener("keydown", onKeydown);
+      document.addEventListener("pointerdown", onDocumentPointer);
       container.dataset.optBound = "1";
     }
+    container.innerHTML = shellHtml(); // language or theme changes rebuild the shell
     renderAll();
   }
 
