@@ -1328,5 +1328,1026 @@
       "FrontierCode-AA 2.0 runs all models in AA's standardized Stirrup harness; native coding harnesses (Claude Code, Codex, Antigravity) can differ in cache-hit and tool-loop overhead.",
       "Subscription prices are the list prices of the plans actually subscribed (Claude Team Standard, ChatGPT Plus, ChatGPT Business, Google AI Pro), periodically verified and editable in config/plans.json."
     ]
+  },
+  "optimizer": {
+    "priceSource": {
+      "name": "OpenRouter",
+      "url": "https://openrouter.ai/api/v1/models",
+      "fetchedAt": "2026-12-18T12:57:12Z",
+      "fetchSource": "cache"
+    },
+    "defaultReference": "gpt-6-3-astra",
+    "tiers": [
+      {
+        "id": "measured-claude",
+        "vendor": "Anthropic",
+        "product": "Claude",
+        "tierLabel": "Claude Team Standard",
+        "basis": "measured",
+        "basePlan": "claude",
+        "multiplier": {
+          "low": 1,
+          "mid": 1,
+          "high": 1
+        },
+        "monthlyUsd": 25.0,
+        "annualUsd": 20.0,
+        "maxQty": 5,
+        "seatBased": true,
+        "seatMinimum": 2,
+        "multiplierBasis": "measured",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [],
+        "confidence": "High",
+        "model": {
+          "slug": "claude-opus-5-5",
+          "displayName": "Claude Opus 5.5",
+          "effort": "max",
+          "scorePct": 46.9
+        },
+        "colorVar": "--chart-3"
+      },
+      {
+        "id": "measured-codex_business",
+        "vendor": "OpenAI",
+        "product": "Codex Business",
+        "tierLabel": "ChatGPT Business",
+        "basis": "measured",
+        "basePlan": "codex_business",
+        "multiplier": {
+          "low": 1,
+          "mid": 1,
+          "high": 1
+        },
+        "monthlyUsd": 25.0,
+        "annualUsd": 20.0,
+        "maxQty": 5,
+        "seatBased": true,
+        "seatMinimum": 1,
+        "multiplierBasis": "measured",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [],
+        "confidence": "High",
+        "model": {
+          "slug": "gpt-6-3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "effort": "max",
+          "scorePct": 48.36
+        },
+        "colorVar": "--chart-2"
+      },
+      {
+        "id": "measured-codex",
+        "vendor": "OpenAI",
+        "product": "Codex",
+        "tierLabel": "ChatGPT Plus",
+        "basis": "measured",
+        "basePlan": "codex",
+        "multiplier": {
+          "low": 1,
+          "mid": 1,
+          "high": 1
+        },
+        "monthlyUsd": 20.0,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "measured",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [],
+        "confidence": "High",
+        "model": {
+          "slug": "gpt-6-3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "effort": "max",
+          "scorePct": 48.36
+        },
+        "colorVar": "--chart-1"
+      },
+      {
+        "id": "measured-antigravity",
+        "vendor": "Google",
+        "product": "Antigravity",
+        "tierLabel": "Google AI Pro",
+        "basis": "measured",
+        "basePlan": "antigravity",
+        "multiplier": {
+          "low": 1,
+          "mid": 1,
+          "high": 1
+        },
+        "monthlyUsd": 19.99,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "measured",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": false
+        },
+        "sources": [],
+        "confidence": "Medium",
+        "model": {
+          "slug": "gemini-4-neon",
+          "displayName": "Gemini 4 Neon",
+          "effort": "xhigh",
+          "scorePct": 44.41
+        },
+        "colorVar": "--chart-4"
+      },
+      {
+        "id": "openai-chatgpt-pro-100",
+        "vendor": "OpenAI",
+        "product": "Codex",
+        "tierLabel": "ChatGPT Pro 100",
+        "basis": "derived",
+        "basePlan": "codex",
+        "multiplier": {
+          "low": 5,
+          "mid": 10,
+          "high": 10
+        },
+        "monthlyUsd": 100,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "marketing",
+        "limits": {
+          "fiveHour": false,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "PlanYield: Codex Pro multiples (staff post) [third-party tracker]",
+            "url": "https://planyield.dev/changes/2026-11-08-codex-pro-multiples-staff/",
+            "date": "2026-11-08 (entry updated 2026-11-13; accessed 2026-12-18)",
+            "official": false
+          },
+          {
+            "label": "OpenAI Help: About ChatGPT Pro tiers",
+            "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+            "date": "2026-12-18 (accessed; page shows only 'Updated: 13 hours ago')",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: ChatGPT release notes",
+            "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "date": "2026-10-29 entry; 2026-12-14 entry (accessed 2026-12-18)",
+            "official": true
+          },
+          {
+            "label": "aq.dev: Codex usage limits explained [third-party]",
+            "url": "https://aq.dev/guides/codex-usage-limits-explained/",
+            "date": "2026-12-16 (updated; first published 2026-10-16)",
+            "official": false
+          },
+          {
+            "label": "Wokey: Codex usage limits (measured) [third-party]",
+            "url": "https://wokey.ai/codex-usage-limits",
+            "date": "2026-12-14 (data window 12/07-12/14)",
+            "official": false
+          },
+          {
+            "label": "OpenAI Codex pricing (learn.chatgpt.com/docs/pricing; developers.openai.com/codex/pricing 308-redirects here)",
+            "url": "https://learn.chatgpt.com/docs/pricing",
+            "date": "2026-12-18 (accessed; no page date). NOTE: values taken from a truncated-page extraction",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: Understanding ChatGPT and Codex shared usage limits",
+            "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits",
+            "date": "2026-12-18 (accessed; page shows 'Updated: yesterday')",
+            "official": true
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "gpt-6-3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "effort": "max",
+          "scorePct": 48.36
+        },
+        "colorVar": "--chart-1"
+      },
+      {
+        "id": "openai-chatgpt-pro-200",
+        "vendor": "OpenAI",
+        "product": "Codex",
+        "tierLabel": "ChatGPT Pro 200",
+        "basis": "derived",
+        "basePlan": "codex",
+        "multiplier": {
+          "low": 6.7,
+          "mid": 20,
+          "high": 20
+        },
+        "monthlyUsd": 200,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "marketing",
+        "limits": {
+          "fiveHour": false,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "PlanYield: Codex Pro multiples (staff post) [third-party tracker]",
+            "url": "https://planyield.dev/changes/2026-11-08-codex-pro-multiples-staff/",
+            "date": "2026-11-08 (entry updated 2026-11-13; accessed 2026-12-18)",
+            "official": false
+          },
+          {
+            "label": "Wokey: Codex usage limits (measured) [third-party]",
+            "url": "https://wokey.ai/codex-usage-limits",
+            "date": "2026-12-14 (data window 12/07-12/14)",
+            "official": false
+          },
+          {
+            "label": "OpenAI Help: ChatGPT release notes",
+            "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "date": "2026-10-29 entry; 2026-12-14 entry (accessed 2026-12-18)",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: About ChatGPT Pro tiers",
+            "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+            "date": "2026-12-18 (accessed; page shows only 'Updated: 13 hours ago')",
+            "official": true
+          },
+          {
+            "label": "OpenAI Codex pricing (learn.chatgpt.com/docs/pricing; developers.openai.com/codex/pricing 308-redirects here)",
+            "url": "https://learn.chatgpt.com/docs/pricing",
+            "date": "2026-12-18 (accessed; no page date). NOTE: values taken from a truncated-page extraction",
+            "official": true
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "gpt-6-3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "effort": "max",
+          "scorePct": 48.36
+        },
+        "colorVar": "--chart-1"
+      },
+      {
+        "id": "openai-chatgpt-pro-500",
+        "vendor": "OpenAI",
+        "product": "Codex",
+        "tierLabel": "ChatGPT Pro 500",
+        "basis": "derived",
+        "basePlan": "codex",
+        "multiplier": {
+          "low": 16.7,
+          "mid": 50,
+          "high": 50
+        },
+        "monthlyUsd": 500,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "marketing",
+        "limits": {
+          "fiveHour": false,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "PlanYield: Codex Pro multiples (staff post) [third-party tracker]",
+            "url": "https://planyield.dev/changes/2026-11-08-codex-pro-multiples-staff/",
+            "date": "2026-11-08 (entry updated 2026-11-13; accessed 2026-12-18)",
+            "official": false
+          },
+          {
+            "label": "OpenAI Help: About ChatGPT Pro tiers",
+            "url": "https://help.openai.com/en/articles/9793128-about-chatgpt-pro-tiers",
+            "date": "2026-12-18 (accessed; page shows only 'Updated: 13 hours ago')",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: ChatGPT release notes",
+            "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "date": "2026-10-29 entry; 2026-12-14 entry (accessed 2026-12-18)",
+            "official": true
+          },
+          {
+            "label": "OpenAI Codex pricing (learn.chatgpt.com/docs/pricing; developers.openai.com/codex/pricing 308-redirects here)",
+            "url": "https://learn.chatgpt.com/docs/pricing",
+            "date": "2026-12-18 (accessed; no page date). NOTE: values taken from a truncated-page extraction",
+            "official": true
+          }
+        ],
+        "confidence": "Low",
+        "model": {
+          "slug": "gpt-6-3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "effort": "max",
+          "scorePct": 48.36
+        },
+        "colorVar": "--chart-1"
+      },
+      {
+        "id": "openai-chatgpt-business-premium",
+        "vendor": "OpenAI",
+        "product": "Codex Business",
+        "tierLabel": "ChatGPT Business Premium",
+        "basis": "derived",
+        "basePlan": "codex_business",
+        "multiplier": {
+          "low": 5,
+          "mid": 5,
+          "high": 10
+        },
+        "monthlyUsd": 125,
+        "annualUsd": 100,
+        "maxQty": 5,
+        "seatBased": true,
+        "seatMinimum": 1,
+        "multiplierBasis": "marketing",
+        "limits": {
+          "fiveHour": false,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "aq.dev: Codex usage limits explained [third-party]",
+            "url": "https://aq.dev/guides/codex-usage-limits-explained/",
+            "date": "2026-12-16 (updated; first published 2026-10-16)",
+            "official": false
+          },
+          {
+            "label": "OpenAI Help: Models and limits (Business)",
+            "url": "https://help.openai.com/en/articles/12003714",
+            "date": "2026-12-18 (accessed; page shows 'Updated: 40 minutes ago')",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: Understanding ChatGPT and Codex shared usage limits",
+            "url": "https://help.openai.com/en/articles/20001625-understanding-chatgpt-and-codex-shared-usage-limits",
+            "date": "2026-12-18 (accessed; page shows 'Updated: yesterday')",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: ChatGPT release notes",
+            "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+            "date": "2026-10-29 entry; 2026-12-14 entry (accessed 2026-12-18)",
+            "official": true
+          },
+          {
+            "label": "OpenAI Help: ChatGPT Business overview",
+            "url": "https://help.openai.com/en/articles/8792828",
+            "date": "2026-12-18 (accessed; page shows 'Updated: 19 hours ago')",
+            "official": true
+          }
+        ],
+        "confidence": "Low",
+        "model": {
+          "slug": "gpt-6-3-astra",
+          "displayName": "GPT-6.3 Astra",
+          "effort": "max",
+          "scorePct": 48.36
+        },
+        "colorVar": "--chart-2"
+      },
+      {
+        "id": "anthropic-claude-pro",
+        "vendor": "Anthropic",
+        "product": "Claude",
+        "tierLabel": "Claude Pro",
+        "basis": "derived",
+        "basePlan": "claude",
+        "multiplier": {
+          "low": 0.8,
+          "mid": 0.9,
+          "high": 1.0
+        },
+        "monthlyUsd": 20,
+        "annualUsd": 17,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "fiveHourOnly",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "Claude Help: What is the Team plan?",
+            "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Claude Help: What is the Pro plan?",
+            "url": "https://support.claude.com/en/articles/8325606-what-is-the-pro-plan",
+            "date": "2026-10-30",
+            "official": true
+          },
+          {
+            "label": "Claude pricing page",
+            "url": "https://claude.com/pricing",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Claude Help: Using Claude Code with your Pro or Max plan",
+            "url": "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Wokey: Claude usage limits (measured) [third-party]",
+            "url": "https://wokey.ai/claude-usage-limits",
+            "date": "2026-12-14 (data window 12/07-12/14; Max 5x 11/30-12/07)",
+            "official": false
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "claude-opus-5-5",
+          "displayName": "Claude Opus 5.5",
+          "effort": "max",
+          "scorePct": 46.9
+        },
+        "colorVar": "--chart-3"
+      },
+      {
+        "id": "anthropic-max-5x",
+        "vendor": "Anthropic",
+        "product": "Claude",
+        "tierLabel": "Claude Max 5x",
+        "basis": "derived",
+        "basePlan": "claude",
+        "multiplier": {
+          "low": 3.7,
+          "mid": 4.0,
+          "high": 5.0
+        },
+        "monthlyUsd": 100,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "weekly",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "Claude Help: What is the Max plan?",
+            "url": "https://support.claude.com/en/articles/11049741-what-is-the-max-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated this week')",
+            "official": true
+          },
+          {
+            "label": "Claude pricing page",
+            "url": "https://claude.com/pricing",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Claude Help: What is the Team plan?",
+            "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Claude Help: Using Claude Code with your Pro or Max plan",
+            "url": "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Wokey: Claude usage limits (measured) [third-party]",
+            "url": "https://wokey.ai/claude-usage-limits",
+            "date": "2026-12-14 (data window 12/07-12/14; Max 5x 11/30-12/07)",
+            "official": false
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "claude-opus-5-5",
+          "displayName": "Claude Opus 5.5",
+          "effort": "max",
+          "scorePct": 46.9
+        },
+        "colorVar": "--chart-3"
+      },
+      {
+        "id": "anthropic-ultra",
+        "vendor": "Anthropic",
+        "product": "Claude",
+        "tierLabel": "Claude Ultra",
+        "basis": "derived",
+        "basePlan": "claude",
+        "multiplier": {
+          "low": 8.0,
+          "mid": 9.0,
+          "high": 10.0
+        },
+        "monthlyUsd": 200,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "weekly",
+        "limits": {
+          "fiveHour": false,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "Claude Help: What is the Ultra plan? (article 17728952)",
+            "url": "https://support.claude.com/en/articles/17728952",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Claude pricing page",
+            "url": "https://claude.com/pricing",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Claude Help: Using Claude Code with your Pro or Max plan",
+            "url": "https://support.claude.com/en/articles/11145838-using-claude-code-with-your-pro-or-max-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Claude Help: What is the Team plan?",
+            "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Wokey: Claude usage limits (measured) [third-party]",
+            "url": "https://wokey.ai/claude-usage-limits",
+            "date": "2026-12-14 (data window 12/07-12/14; Max 5x 11/30-12/07)",
+            "official": false
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "claude-opus-5-5",
+          "displayName": "Claude Opus 5.5",
+          "effort": "max",
+          "scorePct": 46.9
+        },
+        "colorVar": "--chart-3"
+      },
+      {
+        "id": "anthropic-team-premium",
+        "vendor": "Anthropic",
+        "product": "Claude",
+        "tierLabel": "Claude Team Premium",
+        "basis": "derived",
+        "basePlan": "claude",
+        "multiplier": {
+          "low": 4.8,
+          "mid": 5.0,
+          "high": 5.0
+        },
+        "monthlyUsd": 125,
+        "annualUsd": 100,
+        "maxQty": 5,
+        "seatBased": true,
+        "seatMinimum": 2,
+        "multiplierBasis": "fiveHourOnly",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": true
+        },
+        "sources": [
+          {
+            "label": "Claude Help: What is the Team plan?",
+            "url": "https://support.claude.com/en/articles/9266767-what-is-the-team-plan",
+            "date": "2026-12-18 (accessed; page shows 'Updated over a week ago')",
+            "official": true
+          },
+          {
+            "label": "Claude pricing page",
+            "url": "https://claude.com/pricing",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Wokey: Claude usage limits (measured) [third-party]",
+            "url": "https://wokey.ai/claude-usage-limits",
+            "date": "2026-12-14 (data window 12/07-12/14; Max 5x 11/30-12/07)",
+            "official": false
+          }
+        ],
+        "confidence": "High",
+        "model": {
+          "slug": "claude-opus-5-5",
+          "displayName": "Claude Opus 5.5",
+          "effort": "max",
+          "scorePct": 46.9
+        },
+        "colorVar": "--chart-3"
+      },
+      {
+        "id": "google-ai-ultra-5x",
+        "vendor": "Google",
+        "product": "Antigravity",
+        "tierLabel": "Google AI Ultra 5x",
+        "basis": "derived",
+        "basePlan": "antigravity",
+        "multiplier": {
+          "low": 4,
+          "mid": 5,
+          "high": 5
+        },
+        "monthlyUsd": 99.99,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "marketing",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": false
+        },
+        "sources": [
+          {
+            "label": "Google blog: Everything new in our Google AI subscriptions (I/O 2026)",
+            "url": "https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/",
+            "date": "2026-05-19",
+            "official": true
+          },
+          {
+            "label": "Google One Help: Use Google AI Ultra benefits",
+            "url": "https://support.google.com/googleone/answer/16286513?hl=en",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "gemini.google/subscriptions (US/English)",
+            "url": "https://gemini.google/subscriptions/?hl=en&gl=US",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Antigravity docs: Plans",
+            "url": "https://antigravity.google/docs/plans",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Wokey: Antigravity limits (measured) [third-party]",
+            "url": "https://wokey.ai/antigravity-limits",
+            "date": "2026-12 (data window 2026-12-01..12-05)",
+            "official": false
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "gemini-4-neon",
+          "displayName": "Gemini 4 Neon",
+          "effort": "xhigh",
+          "scorePct": 44.41
+        },
+        "colorVar": "--chart-4"
+      },
+      {
+        "id": "google-ai-ultra-20x",
+        "vendor": "Google",
+        "product": "Antigravity",
+        "tierLabel": "Google AI Ultra 20x",
+        "basis": "derived",
+        "basePlan": "antigravity",
+        "multiplier": {
+          "low": 16,
+          "mid": 18,
+          "high": 20
+        },
+        "monthlyUsd": 199.99,
+        "annualUsd": null,
+        "maxQty": 5,
+        "seatBased": false,
+        "seatMinimum": 1,
+        "multiplierBasis": "marketing",
+        "limits": {
+          "fiveHour": true,
+          "weekly": true,
+          "sharedWithChat": false
+        },
+        "sources": [
+          {
+            "label": "Google blog: Everything new in our Google AI subscriptions (I/O 2026)",
+            "url": "https://blog.google/products-and-platforms/products/google-one/google-ai-subscriptions/",
+            "date": "2026-05-19",
+            "official": true
+          },
+          {
+            "label": "Google One Help: Use Google AI Ultra benefits",
+            "url": "https://support.google.com/googleone/answer/16286513?hl=en",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "gemini.google/subscriptions (US/English)",
+            "url": "https://gemini.google/subscriptions/?hl=en&gl=US",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          },
+          {
+            "label": "Wokey: Antigravity limits (measured) [third-party]",
+            "url": "https://wokey.ai/antigravity-limits",
+            "date": "2026-12 (data window 2026-12-01..12-05)",
+            "official": false
+          },
+          {
+            "label": "Antigravity docs: Plans",
+            "url": "https://antigravity.google/docs/plans",
+            "date": "2026-12-18 (accessed; no page date)",
+            "official": true
+          }
+        ],
+        "confidence": "Medium",
+        "model": {
+          "slug": "gemini-4-neon",
+          "displayName": "Gemini 4 Neon",
+          "effort": "xhigh",
+          "scorePct": 44.41
+        },
+        "colorVar": "--chart-4"
+      }
+    ],
+    "apiOffers": [
+      {
+        "id": "deepseek-v4-1-flash-1214",
+        "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
+        "aaSlug": "deepseek-v4-1-flash",
+        "displayName": "DeepSeek V4.1 Flash 1214",
+        "vendor": "DeepSeek",
+        "effort": "max",
+        "scorePct": 28.4,
+        "pricePerM": {
+          "input": 0.034,
+          "cacheRead": 0.0135,
+          "cacheWrite": 0.034,
+          "output": 0.55
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.363,
+        "aaCostPerTaskUsd": 0.4571,
+        "deviationPct": -20.6,
+        "status": "ok",
+        "reason": null,
+        "assumptions": [
+          "cacheWriteBilledAsInput"
+        ],
+        "deviationReview": {
+          "reason": "routedProviderRate",
+          "note": "AA prices DeepSeek first-party peak rates; OpenRouter routes to a cheaper provider."
+        },
+        "tokensPerTask": {
+          "input": 21373365,
+          "cacheRead": 20705617,
+          "cacheWrite": 667748,
+          "output": 110477
+        }
+      },
+      {
+        "id": "gpt-6-3-astra",
+        "openrouterId": "openai/gpt-6.3-astra",
+        "aaSlug": "gpt-6-3-astra",
+        "displayName": "GPT-6.3 Astra",
+        "vendor": "OpenAI",
+        "effort": "max",
+        "scorePct": 48.36,
+        "pricePerM": {
+          "input": 8.0,
+          "cacheRead": 0.4,
+          "cacheWrite": 10.0,
+          "output": 40.0
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 16.0,
+              "cacheRead": 0.8,
+              "cacheWrite": 20.0,
+              "output": 60.0
+            }
+          }
+        ],
+        "costPerTaskUsd": 7.7813,
+        "aaCostPerTaskUsd": 7.7813,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "assumptions": [],
+        "deviationReview": null,
+        "tokensPerTask": {
+          "input": 7687867,
+          "cacheRead": 7440524,
+          "cacheWrite": 247343,
+          "output": 58291
+        }
+      },
+      {
+        "id": "claude-opus-5-5",
+        "openrouterId": "anthropic/claude-opus-5.5",
+        "aaSlug": "claude-opus-5-5",
+        "displayName": "Claude Opus 5.5",
+        "vendor": "Anthropic",
+        "effort": "max",
+        "scorePct": 46.9,
+        "pricePerM": {
+          "input": 4.0,
+          "cacheRead": 0.2,
+          "cacheWrite": 5.0,
+          "output": 20.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 13.4552,
+        "aaCostPerTaskUsd": 13.4552,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "assumptions": [],
+        "deviationReview": null,
+        "tokensPerTask": {
+          "input": 34597349,
+          "cacheRead": 34069067,
+          "cacheWrite": 528282,
+          "output": 199997
+        }
+      },
+      {
+        "id": "gpt-6-2-sol",
+        "openrouterId": "openai/gpt-6.2-sol",
+        "aaSlug": "gpt-6-2-sol",
+        "displayName": "GPT-6.2 Sol",
+        "vendor": "OpenAI",
+        "effort": "max",
+        "scorePct": 44.38,
+        "pricePerM": {
+          "input": 2.0,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5,
+          "output": 10.0
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 4.0,
+              "cacheRead": 0.2,
+              "cacheWrite": 5.0,
+              "output": 15.0
+            }
+          }
+        ],
+        "costPerTaskUsd": 1.2978,
+        "aaCostPerTaskUsd": 1.2978,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "assumptions": [],
+        "deviationReview": null,
+        "tokensPerTask": {
+          "input": 4572593,
+          "cacheRead": 4391315,
+          "cacheWrite": 181278,
+          "output": 40543
+        }
+      },
+      {
+        "id": "glm-5-4",
+        "openrouterId": "z-ai/glm-5.4",
+        "aaSlug": "glm-5-4",
+        "displayName": "GLM-5.4",
+        "vendor": "Z.ai",
+        "effort": "max",
+        "scorePct": 28.24,
+        "pricePerM": {
+          "input": 1.4,
+          "cacheRead": 0.26,
+          "cacheWrite": 1.4,
+          "output": 4.4
+        },
+        "overrides": [],
+        "costPerTaskUsd": 3.2523,
+        "aaCostPerTaskUsd": 3.2523,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "assumptions": [
+          "cacheWriteBilledAsInput"
+        ],
+        "deviationReview": null,
+        "tokensPerTask": {
+          "input": 10772130,
+          "cacheRead": 10535146,
+          "cacheWrite": 236984,
+          "output": 41225
+        }
+      },
+      {
+        "id": "minimax-m4",
+        "openrouterId": "minimax/minimax-m4",
+        "aaSlug": "minimax-m4",
+        "displayName": "MiniMax M4",
+        "vendor": "MiniMax",
+        "effort": "max",
+        "scorePct": 32.92,
+        "pricePerM": {
+          "input": 0.8,
+          "cacheRead": 0.05,
+          "cacheWrite": 0.8,
+          "output": 3.1
+        },
+        "overrides": [],
+        "costPerTaskUsd": 1.6958,
+        "aaCostPerTaskUsd": 1.6958,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "assumptions": [
+          "cacheWriteBilledAsInput"
+        ],
+        "deviationReview": null,
+        "tokensPerTask": {
+          "input": 24200252,
+          "cacheRead": 24002753,
+          "cacheWrite": 197499,
+          "output": 108911
+        }
+      },
+      {
+        "id": "kimi-k3-1-pro",
+        "openrouterId": "moonshotai/kimi-k3.1-pro",
+        "aaSlug": "kimi-k3-1-pro",
+        "displayName": "Kimi K3.1 Pro",
+        "vendor": "Moonshot AI",
+        "effort": "max",
+        "scorePct": 25.45,
+        "pricePerM": {
+          "input": 0.207,
+          "cacheRead": 0.155,
+          "cacheWrite": 0.207,
+          "output": 8.1
+        },
+        "overrides": [],
+        "costPerTaskUsd": 1.4185,
+        "aaCostPerTaskUsd": 2.3794,
+        "deviationPct": -40.4,
+        "status": "excluded",
+        "reason": "deviationUnreviewed",
+        "assumptions": [
+          "cacheWriteBilledAsInput"
+        ],
+        "deviationReview": null,
+        "tokensPerTask": {
+          "input": 6821276,
+          "cacheRead": 6493365,
+          "cacheWrite": 327911,
+          "output": 42487
+        }
+      }
+    ]
   }
 }

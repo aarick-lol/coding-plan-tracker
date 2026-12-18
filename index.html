@@ -129,6 +129,11 @@
           <span class="full-label" data-i18n="tab.quota"></span>
           <span class="short-label" data-i18n="short.quota"></span>
         </button>
+        <button class="tab-btn" role="tab" id="tab-optimizer" aria-controls="panel-optimizer" aria-selected="false" data-tab="optimizer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M15 5v4M9 15v4"/></svg>
+          <span class="full-label" data-i18n="tab.optimizer"></span>
+          <span class="short-label" data-i18n="short.optimizer"></span>
+        </button>
         <button class="tab-btn" role="tab" id="tab-benchmarks" aria-controls="panel-benchmarks" aria-selected="false" data-tab="benchmarks">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9h3v10zm7 0V4h3v15zm7 0v-7h3v7z"/></svg>
           <span class="full-label" data-i18n="tab.benchmarks"></span>
@@ -176,6 +181,7 @@
       <section class="tab-panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks"></section>
       <section class="tab-panel" id="panel-api" role="tabpanel" aria-labelledby="tab-api" hidden></section>
       <section class="tab-panel" id="panel-quota" role="tabpanel" aria-labelledby="tab-quota" hidden></section>
+      <section class="tab-panel" id="panel-optimizer" role="tabpanel" aria-labelledby="tab-optimizer" hidden></section>
       <section class="tab-panel" id="panel-benchmarks" role="tabpanel" aria-labelledby="tab-benchmarks" hidden></section>
       <section class="tab-panel" id="panel-history" role="tabpanel" aria-labelledby="tab-history" hidden></section>
     </main>
@@ -193,6 +199,8 @@
   <script src="./i18n/de.js"></script>
   <script src="./i18n/zh.js"></script>
   <script src="./i18n/runtime.js"></script>
+  <script src="./optimizer.js"></script>
+  <script src="./optimizer-view.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

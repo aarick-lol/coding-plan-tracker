@@ -18,7 +18,7 @@
     history: [],
   };
 
-  const VALID_TABS = ["tasks", "api", "quota", "benchmarks", "history"];
+  const VALID_TABS = ["tasks", "api", "quota", "optimizer", "benchmarks", "history"];
   const LEDGER_PLAN_IDS = ["claude", "codex", "codex_business", "antigravity"];
 
   const colorVar = (v) => `var(--${v || "chart-1"})`;
@@ -1358,6 +1358,19 @@
     `;
   }
 
+  /** Optimizer view lives in optimizer-view.js; app.js only hands over data, state and shared helpers. */
+  function renderOptimizerTab(container) {
+    const view = window.CPTOptimizerView;
+    if (!view || !window.CPTOptimizer || !STATE.data || !STATE.data.optimizer) {
+      container.innerHTML = `<p class="empty-note">${esc(t("optimizer.unavailable"))}</p>`;
+      return;
+    }
+    view.render(container, {
+      data: STATE.data,
+      helpers: { planLabel, priceText, colorVar, confidenceLabel },
+    });
+  }
+
   function renderHistoryTab(container) {
     const hist = STATE.history || [];
 
@@ -1485,6 +1498,7 @@
     else if (STATE.tab === "quota") renderQuotaTab(currentPanel);
     else if (STATE.tab === "benchmarks") renderBenchmarksTab(currentPanel);
     else if (STATE.tab === "history") renderHistoryTab(currentPanel);
+    else if (STATE.tab === "optimizer") renderOptimizerTab(currentPanel);
     currentPanel.querySelectorAll("details[data-plan]").forEach((row) => {
       row.open = expanded.has(row.dataset.plan);
     });
@@ -1653,11 +1667,14 @@
     });
 
     // Deep-link hash
-    const hashTab = (window.location.hash || "").replace(/^#/, "");
+    // The optimizer keeps its shareable settings after "?" (#optimizer?b=50&…); only the part before it names the tab.
+    const hashTabOf = () => (window.location.hash || "").replace(/^#/, "").split("?")[0];
+    const hashTab = hashTabOf();
     if (VALID_TABS.includes(hashTab)) STATE.tab = hashTab;
     window.addEventListener("hashchange", () => {
-      const h = (window.location.hash || "").replace(/^#/, "");
+      const h = hashTabOf();
       if (VALID_TABS.includes(h) && h !== STATE.tab) setTab(h, false);
+      else if (h === "optimizer" && window.CPTOptimizerView) window.CPTOptimizerView.reload();
     });
 
     loadData();
