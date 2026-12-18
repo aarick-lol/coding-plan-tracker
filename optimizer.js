@@ -11,11 +11,10 @@
 
   const MAX_BUDGET_CENTS = 500000;
   const MAX_QTY = 20;
-  const DEFAULT_BUDGET_CENTS = 10000;
+  const DEFAULT_BUDGET_CENTS = 5000;
   const DEFAULT_MAX_QTY = 5;
   const SCENARIOS = ["low", "mid", "high"];
 
-  const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
   const isFiniteNumber = (v) => typeof v === "number" && Number.isFinite(v);
   const isReservedId = (id) => id === "__proto__" || id === "prototype" || id === "constructor";
   const safeApiId = (v) => {
@@ -35,15 +34,9 @@
   };
   const sortedKeys = (obj) => Object.keys(obj).sort(byId);
   // -------------------------------------------------------------------------
-  // Candidates: reset-free observed metrics (or matched5m when requested)
+  // Task capacity always uses the observed, reset-free week. The API tab's
+  // hypothetical cache tariff does not change subscription quotas.
   // -------------------------------------------------------------------------
-  function metricsFor(plan, cacheMode) {
-    const metrics = plan && plan.metrics;
-    if (!metrics) return null;
-    if (cacheMode === "5m" && metrics.matched5m) return metrics.matched5m;
-    return metrics.observed || null;
-  }
-
   function priceFor(tier, billing) {
     const monthly = isFiniteNumber(tier.monthlyUsd) ? tier.monthlyUsd : 0;
     if (billing !== "annual") return { cents: Math.round(monthly * 100), fallback: false };
@@ -52,14 +45,19 @@
     return { cents: Math.round(tier.annualUsd * 100), fallback: false };
   }
 
-  function buildTier(tier, plans, billing, cacheMode, scenario) {
+  function buildTier(tier, plans, billing, scenario) {
     if (!tier || !safeId(tier.id)) return null;
-    const metrics = metricsFor(plans.get(tier.basePlan), cacheMode);
+    const plan = plans.get(tier.basePlan);
+    const metrics = plan?.metrics?.observed;
     if (!metrics) return null;
     const model = tier.model || {};
-    const score = isFiniteNumber(model.scorePct) ? model.scorePct : 0;
+    const score = plan.benchmarkModel?.scorePct ?? model.scorePct;
     const mult = tier.multiplier && isFiniteNumber(tier.multiplier[scenario]) ? tier.multiplier[scenario] : 1;
-    const baseTasks = isFiniteNumber(metrics.weeklyTasks) ? metrics.weeklyTasks : 0;
+    const benchmark = plan.benchmarkModel;
+    if (!benchmark || benchmark.slug !== model.slug || !(benchmark.costPerTaskUsd > 0) ||
+        !isFiniteNumber(benchmark.score) || !isFiniteNumber(metrics.weeklyApiUsd)) return null;
+    const baseTasks = metrics.weeklyApiUsd / benchmark.costPerTaskUsd;
+    const weight = benchmark.score;
     const attempts = baseTasks * mult;
     const price = priceFor(tier, billing);
     const item = {
@@ -70,7 +68,7 @@
       basis: tier.basis || "measured",
       priceCents: price.cents,
       weeklyAttempts: attempts,
-      weeklySolved: (attempts * score) / 100,
+      weeklySolved: attempts * weight,
       scorePct: score,
       maxQty: clampInt(tier.maxQty, 0, MAX_QTY, DEFAULT_MAX_QTY),
       model,
@@ -88,7 +86,7 @@
     const score = Number(offer.scorePct);
     if (!isFiniteNumber(cost) || cost <= 0 || !isFiniteNumber(score)) return null;
     const denom = 100 * cost * weeksPerMonth;
-    const rate = weeksPerMonth > 0 ? score / 100 / denom : 0;
+    const rate = weeksPerMonth > 0 ? (offer.score ?? score / 100) / denom : 0;
     return {
       id: offer.id,
       displayName: offer.displayName || offer.id,
@@ -101,7 +99,7 @@
       solvedPerMonthlyCent: rate,
       attemptsPerMonthlyCent: weeksPerMonth > 0 ? 1 / denom : 0,
       agent: offer.agent || "",
-      openrouterEstimateUsd: isFiniteNumber(Number(offer.openrouterEstimateUsd)) ? Number(offer.openrouterEstimateUsd) : null,
+      openrouterEstimateUsd: isFiniteNumber(offer.openrouterEstimateUsd) ? Number(offer.openrouterEstimateUsd) : null,
       notes: Array.isArray(offer.notes) ? offer.notes.slice() : [],
     };
   }
@@ -109,10 +107,9 @@
   function buildCandidates(latest, options) {
     const opts = options || {};
     const billing = opts.billing === "annual" ? "annual" : "monthly";
-    const cacheMode = opts.cacheMode === "5m" || opts.cacheMode === "matched5m" ? "5m" : "observed";
     const scenario = SCENARIOS.includes(opts.scenario) ? opts.scenario : "mid";
     const data = latest || {};
-    const optimizer = data.optimizer || {};
+    const optimizer = data.benchmark?.id === "aa-coding-agent-index" ? data.optimizer || {} : {};
     const plans = new Map(
       (Array.isArray(data.plans) ? data.plans : []).filter((p) => p && p.id).map((p) => [p.id, p])
     );
@@ -120,7 +117,7 @@
     const tiers = Array.isArray(optimizer.tiers) ? optimizer.tiers : [];
     const offers = Array.isArray(optimizer.apiOffers) ? optimizer.apiOffers : [];
     const subscriptions = tiers
-      .map((tier) => buildTier(tier, plans, billing, cacheMode, scenario))
+      .map((tier) => buildTier(tier, plans, billing, scenario))
       .filter(Boolean);
     const apiOffers = offers
       .filter((offer) => offer && offer.status === "ok")
@@ -142,6 +139,7 @@
         vendor: offer.vendor || "",
         effort: offer.effort || "",
         scorePct: offer.scorePct,
+        score: offer.score,
         costPerTaskUsd: offer.costPerTaskUsd,
       }));
   }
@@ -157,7 +155,7 @@
     const cost = referenceOffer && Number(referenceOffer.costPerTaskUsd);
     const score = referenceOffer && Number(referenceOffer.scorePct);
     if (!isFiniteNumber(solved) || !isFiniteNumber(cost) || !isFiniteNumber(score) || cost < 0 || score <= 0) return 0;
-    return (solved * cost) / (score / 100);
+    return (solved * cost) / (referenceOffer.score ?? score / 100);
   }
   // -------------------------------------------------------------------------
   // Input normalization / validation
@@ -288,14 +286,27 @@
     return value;
   }
 
+  function readApiMix(value, errors) {
+    if (value == null) return false;
+    if (typeof value !== "boolean") {
+      pushError(errors, "apiMix.invalid");
+      return false;
+    }
+    return value;
+  }
+
   function readSolveOptions(input, subById, offerById) {
     const errors = [];
     const budget = readBudget(input.budgetCents, errors);
     const allowed = readQtyMap(input.allowed, subById, "allowed.invalid", errors);
     const locks = readQtyMap(input.locks, subById, "locks.invalid", errors);
+    for (const [id, qty] of Object.entries(locks)) {
+      if (qty > subById.get(id).maxQty) pushError(errors, "qty.invalid");
+    }
     const apiAllowed = readApiAllowed(input.apiAllowed, offerById, errors);
     const floor = readFloor(input.qualityFloorPct, errors);
-    return { errors, budget, allowed, locks, apiAllowed, floor };
+    const apiMix = readApiMix(input.apiMix, errors);
+    return { errors, budget, allowed, locks, apiAllowed, floor, apiMix };
   }
   // -------------------------------------------------------------------------
   // Locks, eligible tiers, bounded exact-spend DP
@@ -324,7 +335,7 @@
   function eligibleChoices(allowed, locks, subById, floor) {
     const choices = [];
     for (const id of Object.keys(allowed)) {
-      if (hasOwn(locks, id)) continue;
+      if (locks[id] > 0) continue;
       const sub = subById.get(id);
       if (!sub) continue;
       const qty = Math.min(allowed[id], sub.maxQty, MAX_QTY);
@@ -358,6 +369,54 @@
     return best;
   }
 
+  // -------------------------------------------------------------------------
+  // API allocation. API models join the mix only when apiMix is on; the
+  // leftover budget then goes to the single best eligible model.
+  // -------------------------------------------------------------------------
+  function apiPlanFor(offers, apiAllowed, floor, apiMix) {
+    if (!apiMix) return null;
+    const allowed = new Set(apiAllowed);
+    const eligible = offers.filter(
+      (offer) => allowed.has(offer.id) && offer.scorePct >= floor && offer.solvedPerMonthlyCent > 0
+    );
+    if (!eligible.length) return null;
+    const best = eligible.sort((a, b) => b.solvedPerMonthlyCent - a.solvedPerMonthlyCent || byId(a.id, b.id))[0];
+    return { items: [{ offer: best, share: 1 }], rate: best.solvedPerMonthlyCent };
+  }
+
+  function apiForCents(plan, cents) {
+    if (!plan || !(cents > 0) || !plan.items.length) return null;
+    let allocations;
+    if (plan.items.length === 1) {
+      allocations = [{ offer: plan.items[0].offer, costCents: cents }];
+    } else {
+      const raw = plan.items.map((item) => cents * item.share);
+      const split = raw.map((value) => Math.floor(value));
+      let rest = cents - split.reduce((sum, value) => sum + value, 0);
+      const order = plan.items
+        .map((item, index) => ({ index, fraction: raw[index] - split[index], id: item.offer.id }))
+        .sort((a, b) => b.fraction - a.fraction || byId(a.id, b.id));
+      for (let i = 0; rest > 0; i = (i + 1) % order.length) {
+        split[order[i].index]++;
+        rest--;
+      }
+      allocations = plan.items.map((item, index) => ({ offer: item.offer, costCents: split[index] }));
+    }
+    const items = allocations
+      .filter((item) => item.costCents > 0)
+      .map(({ offer, costCents }) => ({
+        id: offer.id,
+        costCents,
+        weeklySolved: costCents * offer.solvedPerMonthlyCent,
+        weeklyAttempts: costCents * offer.attemptsPerMonthlyCent,
+      }));
+    return {
+      items,
+      costCents: items.reduce((sum, item) => sum + item.costCents, 0),
+      weeklySolved: items.reduce((sum, item) => sum + item.weeklySolved, 0),
+      weeklyAttempts: items.reduce((sum, item) => sum + item.weeklyAttempts, 0),
+    };
+  }
   function boundedLayer(prev, limit, cost, value, qty, take) {
     const next = new Float64Array(limit + 1);
     next.fill(-Infinity);
@@ -421,9 +480,9 @@
   // -------------------------------------------------------------------------
   function evaluateSpend(spend, dpValue, ctx) {
     const remaining = ctx.remainingBudget - spend;
-    const rate = ctx.api ? ctx.api.solvedPerMonthlyCent : 0;
-    const apiCents = rate > 0 ? remaining : 0;
-    const weeklySolved = dpValue + apiCents * rate;
+    const allocation = ctx.apiPlan ? apiForCents(ctx.apiPlan, remaining) : null;
+    const apiCents = allocation ? allocation.costCents : 0;
+    const weeklySolved = dpValue + (allocation ? allocation.weeklySolved : 0);
     return { spend, dpValue, apiCents, total: spend + apiCents, weeklySolved, objective: weeklySolved };
   }
 
@@ -437,13 +496,19 @@
       .filter((id) => quantities[id] > 0)
       .sort(byId)
       .map((id) => `${id}=${String(quantities[id]).padStart(2, "0")}`);
-    const apiId = chosen.apiCents > 0 && ctx.api ? ctx.api.id : "";
+    let apiId = "";
+    if (chosen.apiCents > 0 && ctx.apiPlan && ctx.apiPlan.items.length) {
+      apiId = ctx.apiPlan.items.length === 1
+        ? ctx.apiPlan.items[0].offer.id
+        : `mix:${ctx.apiPlan.items.map((item) => `${item.offer.id}=${item.share.toFixed(6)}`).sort(byId).join("+")}`;
+    }
     chosen.signature = `${parts.join("|")}#${apiId}`;
     return chosen.signature;
   }
 
   function capacityKey(candidate, ctx) {
-    return candidate.dpValue + (ctx.api ? (ctx.budget - candidate.spend) * ctx.api.solvedPerMonthlyCent : 0);
+    const rate = ctx.apiPlan && ctx.apiPlan.rate > 0 ? ctx.apiPlan.rate : 0;
+    return candidate.dpValue + (ctx.budget - candidate.spend) * rate;
   }
 
   function betterMax(a, b, ctx) {
@@ -490,19 +555,18 @@
       selectedAttempts += weeklyAttempts;
     }
     const items = ctx.lockItems.concat(selected).sort((a, b) => byId(a.id, b.id));
+    const allocation = chosen.apiCents > 0 && ctx.apiPlan ? apiForCents(ctx.apiPlan, chosen.apiCents) : null;
+    const apiItems = allocation ? allocation.items : [];
+    const apiSolved = apiItems.reduce((sum, item) => sum + item.weeklySolved, 0);
+    const apiAttempts = apiItems.reduce((sum, item) => sum + item.weeklyAttempts, 0);
+    const apiCostCents = apiItems.reduce((sum, item) => sum + item.costCents, 0);
     let api = null;
-    if (chosen.apiCents > 0 && ctx.api) {
-      api = {
-        id: ctx.api.id,
-        costCents: chosen.apiCents,
-        weeklySolved: chosen.apiCents * ctx.api.solvedPerMonthlyCent,
-        weeklyAttempts: chosen.apiCents * ctx.api.attemptsPerMonthlyCent,
-      };
+    if (apiItems.length === 1) api = apiItems[0];
+    else if (apiItems.length > 1) {
+      api = { id: "mixed", costCents: apiCostCents, weeklySolved: apiSolved, weeklyAttempts: apiAttempts };
     }
-    const apiSolved = api ? api.weeklySolved : 0;
-    const apiAttempts = api ? api.weeklyAttempts : 0;
-    const totalCostCents = ctx.lockCost + chosen.spend + (api ? api.costCents : 0);
-    return {
+    const totalCostCents = ctx.lockCost + chosen.spend + apiCostCents;
+    const result = {
       feasible: true,
       items,
       api,
@@ -511,14 +575,18 @@
       weeklyAttempts: ctx.lockAttempts + selectedAttempts + apiAttempts,
       errors: [],
     };
+    // Keep the single-API result shape stable; the view and comparisons use
+    // apiItems only when a mixed allocation actually occurred.
+    if (apiItems.length > 1) result.apiItems = apiItems;
+    return result;
   }
 
-  function errorResult(errors) {
+  function errorResult(errors, locks) {
     return {
-      feasible: true,
-      items: [],
+      feasible: false,
+      items: locks?.items || [],
       api: null,
-      totalCostCents: 0,
+      totalCostCents: locks?.cost || 0,
       weeklySolved: 0,
       weeklyAttempts: 0,
       errors: errors.slice(),
@@ -532,9 +600,9 @@
     const opts = readSolveOptions(input, subById, offerById);
     if (opts.errors.length) return errorResult(opts.errors);
     const locks = lockDetails(opts.locks, subById, opts.floor);
-    if (locks.cost > opts.budget) return errorResult(["locks.overBudget"]);
+    if (locks.cost > opts.budget) return errorResult(["locks.overBudget"], locks);
     const remaining = opts.budget - locks.cost;
-    const api = bestApiOffer(offers, opts.apiAllowed, opts.floor);
+    const apiPlan = apiPlanFor(offers, opts.apiAllowed, opts.floor, opts.apiMix);
     const choices = eligibleChoices(opts.allowed, opts.locks, subById, opts.floor);
     const available = choices.reduce((sum, choice) => sum + choice.cost * choice.qty, 0);
     const limit = Math.max(0, Math.min(remaining, available));
@@ -546,7 +614,7 @@
       lockAttempts: locks.attempts,
       lockItems: locks.items,
       remainingBudget: remaining,
-      api,
+      apiPlan,
       subById,
       dpData,
     };
@@ -571,6 +639,7 @@
       locks: input.locks,
       apiAllowed: input.apiAllowed,
       qualityFloorPct: input.qualityFloorPct,
+      apiMix: input.apiMix === true,
     };
   }
 
@@ -581,11 +650,17 @@
     if (input.latest) {
       return buildCandidates(input.latest, {
         billing: input.billing,
-        cacheMode: input.cacheMode,
         scenario,
       });
     }
     return input.candidates || { subscriptions: [], apiOffers: [] };
+  }
+
+  function apiResultSignature(result) {
+    if (Array.isArray(result.apiItems) && result.apiItems.length) {
+      return `mix:${result.apiItems.map((item) => `${item.id}=${item.costCents}`).join("+")}`;
+    }
+    return result.api ? result.api.id : "";
   }
 
   function resultSignature(result) {
@@ -593,7 +668,7 @@
       .filter((item) => item.qty > 0)
       .map((item) => `${item.id}=${String(item.qty).padStart(2, "0")}`)
       .sort(byId);
-    return `${parts.join("|")}#${result.api ? result.api.id : ""}`;
+    return `${parts.join("|")}#${apiResultSignature(result)}`;
   }
 
   function sameSelection(a, b) {
@@ -613,7 +688,8 @@
   function apiOnlyAlternative(input, candidates, best, floor) {
     const { offers } = normalizeCandidates(candidates);
     const apiAllowed = Array.isArray(input.apiAllowed) ? input.apiAllowed : [];
-    const available = !!bestApiOffer(offers, apiAllowed, floor);
+    const plan = apiPlanFor(offers, apiAllowed, floor, input.apiMix === true);
+    const available = best.feasible && !!plan;
     if (!available) {
       return { id: "api-only", label: "API-only", available: false, duplicate: false, result: null };
     }
@@ -629,14 +705,15 @@
     const allowed = input.allowed && typeof input.allowed === "object" ? input.allowed : {};
     const locks = input.locks && typeof input.locks === "object" ? input.locks : {};
     let winner = null;
-    for (const id of sortedKeys(allowed)) {
-      if (hasOwn(locks, id)) continue;
+    for (const id of best.feasible ? sortedKeys(allowed) : []) {
+      if (locks[id] > 0) continue;
       const sub = subById.get(id);
       if (!sub || sub.scorePct < floor || sub.priceCents <= 0) continue;
       const cap = Math.min(allowed[id], sub.maxQty, MAX_QTY);
       if (!(cap > 0)) continue;
       const altInput = solveInputFor(input, candidates);
       altInput.allowed = { [id]: cap };
+      altInput.apiAllowed = [];
       const result = solve(altInput);
       if (!result.items.some((item) => item.id === id && item.qty > 0)) continue;
       if (betterResult(result, winner)) winner = result;
@@ -648,6 +725,7 @@
   }
 
   function evaluateFixed(mid, candidates, input) {
+    if (!mid.feasible) return mid;
     const { subs, offers } = normalizeCandidates(candidates);
     const subById = new Map(subs.map((sub) => [sub.id, sub]));
     const offerById = new Map(offers.map((offer) => [offer.id, offer]));
@@ -667,22 +745,39 @@
       solved += weeklySolved;
       attempts += weeklyAttempts;
     }
-    let api = null;
-    if (mid.api && mid.api.costCents > 0) {
-      const offer = offerById.get(mid.api.id);
-      if (offer && offer.scorePct >= floor) {
-        api = {
-          id: offer.id,
-          costCents: mid.api.costCents,
-          weeklySolved: mid.api.costCents * offer.solvedPerMonthlyCent,
-          weeklyAttempts: mid.api.costCents * offer.attemptsPerMonthlyCent,
-        };
-        cost += api.costCents;
-        solved += api.weeklySolved;
-        attempts += api.weeklyAttempts;
-      }
+    const midApi = Array.isArray(mid.apiItems) && mid.apiItems.length
+      ? mid.apiItems
+      : mid.api && mid.api.costCents > 0
+        ? [mid.api]
+        : [];
+    const apiItems = [];
+    for (const item of midApi) {
+      const offer = offerById.get(item.id);
+      if (!offer || offer.scorePct < floor) continue;
+      const costCents = item.costCents;
+      apiItems.push({
+        id: offer.id,
+        costCents,
+        weeklySolved: costCents * offer.solvedPerMonthlyCent,
+        weeklyAttempts: costCents * offer.attemptsPerMonthlyCent,
+      });
+      cost += costCents;
+      solved += costCents * offer.solvedPerMonthlyCent;
+      attempts += costCents * offer.attemptsPerMonthlyCent;
     }
-    return {
+    let api = null;
+    if (apiItems.length === 1) api = apiItems[0];
+    else if (apiItems.length > 1) {
+      const apiSolved = apiItems.reduce((sum, item) => sum + item.weeklySolved, 0);
+      const apiAttempts = apiItems.reduce((sum, item) => sum + item.weeklyAttempts, 0);
+      api = {
+        id: "mixed",
+        costCents: apiItems.reduce((sum, item) => sum + item.costCents, 0),
+        weeklySolved: apiSolved,
+        weeklyAttempts: apiAttempts,
+      };
+    }
+    const result = {
       feasible: true,
       items,
       api,
@@ -691,6 +786,8 @@
       weeklyAttempts: attempts,
       errors: [],
     };
+    if (apiItems.length > 1) result.apiItems = apiItems;
+    return result;
   }
 
   function span(values) {
@@ -723,7 +820,7 @@
     const floor = isFiniteNumber(input.qualityFloorPct) ? input.qualityFloorPct : 0;
     const apiOnly = apiOnlyAlternative(input, scenarios[bestName].candidates, best, floor);
     const singleTier = singleTierAlternative(input, scenarios[bestName].candidates, best, floor);
-    const stable =
+    const stable = best.feasible &&
       sameSelection(scenarios.low.optimized, scenarios.mid.optimized) &&
       sameSelection(scenarios.mid.optimized, scenarios.high.optimized);
     const ranges = scenarioRanges(scenarios);
@@ -777,7 +874,6 @@
     const budget = clampInt(state.budgetCents, 0, MAX_BUDGET_CENTS, DEFAULT_BUDGET_CENTS);
     params.set("b", String(budget / 100));
     params.set("bill", state.billing === "annual" ? "annual" : "monthly");
-    params.set("cache", state.cacheMode === "5m" || state.cacheMode === "matched5m" ? "5m" : "observed");
     params.set("unit", state.unit === "api" ? "api" : "tasks");
     const reference = safeId(state.reference);
     if (reference) params.set("ref", reference);
@@ -787,6 +883,8 @@
     params.set("lock", encodePairs(state.locks, MAX_QTY));
     const api = encodeApiAllowed(state.apiAllowed);
     if (api !== null) params.set("api", api);
+    const apiMix = state.apiMix === true || state.apiMix === "on";
+    params.set("mix", apiMix ? "1" : "0");
     return params.toString();
   }
 
@@ -839,20 +937,18 @@
       ? clamp(Math.round(parsedBudget * 100), 0, MAX_BUDGET_CENTS)
       : DEFAULT_BUDGET_CENTS;
     const billing = params.get("bill") === "annual" || params.get("billing") === "annual" ? "annual" : "monthly";
-    const cacheRaw = params.get("cache") || params.get("cacheMode");
-    const cacheMode = cacheRaw === "5m" || cacheRaw === "matched5m" ? "5m" : "observed";
     const unit = params.get("unit") === "api" ? "api" : "tasks";
     const floorRaw = Number(params.get("floor"));
     return {
       budgetCents,
       billing,
-      cacheMode,
       unit,
       reference: safeId(params.get("ref") || params.get("reference")),
       qualityFloorPct: params.get("floor") == null || !Number.isFinite(floorRaw) ? 0 : clamp(floorRaw, 0, 100),
       allowed: decodePairs(params.get("allow"), MAX_QTY),
       locks: decodePairs(params.get("lock"), MAX_QTY),
       apiAllowed: decodeApiAllowed(params.get("api")),
+      apiMix: ["1", "true", "on"].includes(params.get("mix")),
       hasAllowed: params.has("allow"),
       hasApi: params.has("api"),
     };
@@ -868,6 +964,7 @@
     encodeState,
     decodeState,
     MAX_BUDGET_CENTS,
+    DEFAULT_BUDGET_CENTS,
     MAX_QTY,
   };
 });

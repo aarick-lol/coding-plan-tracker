@@ -15,7 +15,8 @@
         "tasksPerDollarMonthly": 3.41,
         "apiMultiplierMonthly": 43.0,
         "aaCostPerTaskUsd": 12.6132,
-        "aaScorePct": 58.16
+        "aaScorePct": 58.16,
+        "monthlyPriceUsd": 25.0
       },
       "codex": {
         "name": "Codex",
@@ -27,7 +28,8 @@
         "tasksPerDollarMonthly": 4.16,
         "apiMultiplierMonthly": 25.8,
         "aaCostPerTaskUsd": 6.1972,
-        "aaScorePct": 55.29
+        "aaScorePct": 55.29,
+        "monthlyPriceUsd": 20.0
       },
       "codex_business": {
         "name": "Codex_Business",
@@ -36,10 +38,11 @@
         "weeklyApiUsd": 107.6,
         "weeklyTasks": 17.4,
         "expectedSolvedWeekly": 9.6,
-        "tasksPerDollarMonthly": 3.03,
+        "tasksPerDollarMonthly": 3.02,
         "apiMultiplierMonthly": 18.7,
         "aaCostPerTaskUsd": 6.1972,
-        "aaScorePct": 55.29
+        "aaScorePct": 55.29,
+        "monthlyPriceUsd": 25.0
       },
       "antigravity": {
         "name": "Antigravity",
@@ -51,9 +54,12 @@
         "tasksPerDollarMonthly": 3.64,
         "apiMultiplierMonthly": 25.0,
         "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64
+        "aaScorePct": 58.64,
+        "monthlyPriceUsd": 19.99
       }
-    }
+    },
+    "weeksPerMonth": 4.35,
+    "benchmarkId": "aa-coding-agent-index"
   },
   {
     "date": "2026-12-16",
@@ -71,7 +77,8 @@
         "tasksPerDollarMonthly": 3.41,
         "apiMultiplierMonthly": 43.0,
         "aaCostPerTaskUsd": 12.6132,
-        "aaScorePct": 58.16
+        "aaScorePct": 58.16,
+        "monthlyPriceUsd": 25.0
       },
       "codex": {
         "name": "Codex",
@@ -83,7 +90,8 @@
         "tasksPerDollarMonthly": 4.06,
         "apiMultiplierMonthly": 25.2,
         "aaCostPerTaskUsd": 6.1972,
-        "aaScorePct": 55.29
+        "aaScorePct": 55.29,
+        "monthlyPriceUsd": 20.0
       },
       "codex_business": {
         "name": "Codex_Business",
@@ -92,10 +100,11 @@
         "weeklyApiUsd": 107.6,
         "weeklyTasks": 17.4,
         "expectedSolvedWeekly": 9.6,
-        "tasksPerDollarMonthly": 3.03,
+        "tasksPerDollarMonthly": 3.02,
         "apiMultiplierMonthly": 18.7,
         "aaCostPerTaskUsd": 6.1972,
-        "aaScorePct": 55.29
+        "aaScorePct": 55.29,
+        "monthlyPriceUsd": 25.0
       },
       "antigravity": {
         "name": "Antigravity",
@@ -107,9 +116,12 @@
         "tasksPerDollarMonthly": 3.64,
         "apiMultiplierMonthly": 25.0,
         "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64
+        "aaScorePct": 58.64,
+        "monthlyPriceUsd": 19.99
       }
-    }
+    },
+    "weeksPerMonth": 4.35,
+    "benchmarkId": "aa-coding-agent-index"
   },
   {
     "date": "2026-12-17",
@@ -127,7 +139,8 @@
         "tasksPerDollarMonthly": 3.5,
         "apiMultiplierMonthly": 44.2,
         "aaCostPerTaskUsd": 12.6132,
-        "aaScorePct": 58.16
+        "aaScorePct": 58.16,
+        "monthlyPriceUsd": 25.0
       },
       "codex_business": {
         "name": "Codex_Business",
@@ -142,7 +155,8 @@
         "aaScorePct": 55.29,
         "localCoveragePct": 87.9,
         "calibrationDeltaPct": 9.9,
-        "windowWeeklyApiUsd": 103.6
+        "windowWeeklyApiUsd": 103.6,
+        "monthlyPriceUsd": 25.0
       },
       "codex": {
         "name": "Codex",
@@ -151,13 +165,14 @@
         "weeklyApiUsd": 107.1,
         "weeklyTasks": 17.3,
         "expectedSolvedWeekly": 9.55,
-        "tasksPerDollarMonthly": 3.75,
+        "tasksPerDollarMonthly": 3.76,
         "apiMultiplierMonthly": 23.3,
         "aaCostPerTaskUsd": 6.1972,
         "aaScorePct": 55.29,
         "localCoveragePct": 83.1,
         "calibrationDeltaPct": -10.2,
-        "windowWeeklyApiUsd": 119.3
+        "windowWeeklyApiUsd": 119.3,
+        "monthlyPriceUsd": 20.0
       },
       "antigravity": {
         "name": "Antigravity",
@@ -169,13 +184,18 @@
         "tasksPerDollarMonthly": 3.64,
         "apiMultiplierMonthly": 25.0,
         "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64
+        "aaScorePct": 58.64,
+        "monthlyPriceUsd": 19.99
       }
-    }
+    },
+    "weeksPerMonth": 4.35,
+    "benchmarkId": "aa-coding-agent-index"
   },
   {
     "date": "2026-12-18",
-    "generatedAt": "2026-12-18T17:39:37Z",
+    "generatedAt": "2026-12-18T19:06:19Z",
+    "weeksPerMonth": 4.35,
+    "benchmarkId": "aa-coding-agent-index",
     "benchmark": "Coding Agent Index",
     "benchmarkFetchedAt": "2026-12-18T17:28:38Z",
     "plans": {
@@ -183,6 +203,7 @@
         "name": "Claude",
         "flagshipModel": "claude-opus-5-5",
         "weeklyTo5hRatio": 6.09,
+        "monthlyPriceUsd": 25.0,
         "weeklyApiUsd": 259.5,
         "weeklyTasks": 20.6,
         "expectedSolvedWeekly": 11.97,
@@ -195,6 +216,7 @@
         "name": "Codex_Business",
         "flagshipModel": "gpt-6.3-astra",
         "weeklyTo5hRatio": 6.39,
+        "monthlyPriceUsd": 25.0,
         "weeklyApiUsd": 113.9,
         "weeklyTasks": 18.4,
         "expectedSolvedWeekly": 10.16,
@@ -210,6 +232,7 @@
         "name": "Codex",
         "flagshipModel": "gpt-6.3-astra",
         "weeklyTo5hRatio": 6.4,
+        "monthlyPriceUsd": 20.0,
         "weeklyApiUsd": 107.1,
         "weeklyTasks": 17.3,
         "expectedSolvedWeekly": 9.55,
@@ -225,6 +248,7 @@
         "name": "Antigravity",
         "flagshipModel": "gemini-4-neon",
         "weeklyTo5hRatio": 4.03,
+        "monthlyPriceUsd": 19.99,
         "weeklyApiUsd": 115.3,
         "weeklyTasks": 16.8,
         "expectedSolvedWeekly": 9.86,

@@ -1,7 +1,7 @@
 /* Coding Plan Value Comparison — Optimizer view (zero dependencies, file:// ready).
    Renders the budget optimizer from window.CPTOptimizer results. All copy comes from i18n/<lang>.js.
-   The solver always maximizes expected solved Coding Agent Index tasks per week within the monthly budget;
-   the unit switch only changes how values are displayed (solved tasks or reference-model API dollars).
+   The solver maximizes score-weighted Coding Agent Index tasks per week within the monthly budget;
+   the unit switch only changes how values are displayed (weighted tasks or reference-model API dollars).
 
    The panel is split into regions. Dragging the budget slider re-renders only the result region, so
    the slider keeps its pointer capture; every other change re-renders all regions and restores focus. */
@@ -15,8 +15,8 @@
 
   const SLIDER_MAX = 500; // dollars; the number field accepts up to O.MAX_BUDGET_CENTS
   const SLIDER_STEP = 5;
-  const DEFAULT_BUDGET_CENTS = 5000;
-  const FLOORS = [0, 30, 40, 45];
+  const FLOORS = [0, 30, 40, 45, 50, 55];
+  const DEFAULT_FLOOR = 40;
   const API_COLOR = "chart-5";
   const VENDOR_ORDER = ["Anthropic", "OpenAI", "Google"];
 
@@ -39,12 +39,12 @@
   function defaultState(data) {
     const reference = O.defaultReference(data);
     return {
-      budgetCents: DEFAULT_BUDGET_CENTS,
+      budgetCents: O.DEFAULT_BUDGET_CENTS,
       billing: "monthly",
-      cacheMode: "observed",
       unit: "tasks",
       reference: reference ? reference.id : "",
-      qualityFloorPct: 0,
+      qualityFloorPct: DEFAULT_FLOOR,
+      apiMix: false,
       allowed: Object.fromEntries(data.optimizer.tiers.map((tier) => [tier.id, tierCap(tier)])),
       locks: {},
       api: okOfferIds(data),
@@ -58,16 +58,18 @@
     const decoded = O.decodeState(query);
     const params = new URLSearchParams(query);
     const known = new Set(data.optimizer.tiers.map((tier) => tier.id));
-    const onlyKnown = (map) => Object.fromEntries(Object.entries(map || {}).filter(([id]) => known.has(id)));
+    const onlyKnown = (map) => Object.fromEntries(Object.entries(map || {})
+      .filter(([id, qty]) => known.has(id) && qty > 0)
+      .map(([id, qty]) => [id, Math.min(qty, base.allowed[id])]));
     const okIds = new Set(base.api);
     const rawApi = Array.isArray(decoded.apiAllowed) ? decoded.apiAllowed : (params.get("api") || "").split(",");
     const refs = new Set(O.listReferences(data).map((ref) => ref.id));
     return {
       budgetCents: decoded.budgetCents,
       billing: decoded.billing,
-      cacheMode: decoded.cacheMode,
       unit: decoded.unit,
-      qualityFloorPct: decoded.qualityFloorPct,
+      qualityFloorPct: params.has("floor") ? decoded.qualityFloorPct : base.qualityFloorPct,
+      apiMix: decoded.apiMix === true,
       reference: refs.has(decoded.reference) ? decoded.reference : base.reference,
       allowed: params.has("allow") ? onlyKnown(decoded.allowed) : base.allowed,
       locks: onlyKnown(decoded.locks),
@@ -130,7 +132,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Controls: budget slider + number field, display unit, billing, cache, floor
+  // Controls: budget slider + number field, display unit, billing, floor
   // ---------------------------------------------------------------------------
 
   function seg(key, options, label) {
@@ -148,14 +150,25 @@
       </div>`;
   }
 
-  function selectControl(id, field, label, options, current) {
+  function selectControl(id, field, label, options, current, disabled = false) {
     const opts = options
       .map(([value, text]) => `<option value="${esc(value)}"${String(current) === String(value) ? " selected" : ""}>${text}</option>`)
       .join("");
     return `
       <div class="control-group">
         <label class="control-label" for="${id}">${label}</label>
-        <select id="${id}" class="opt-select" data-opt-field="${field}">${opts}</select>
+        <select id="${id}" class="opt-select" data-opt-field="${field}"${disabled ? " disabled" : ""}>${opts}</select>
+      </div>`;
+  }
+
+  function toggle(key, on, label) {
+    return `
+      <div class="control-group">
+        <span id="opt-${key}-label" class="control-label">${label}</span>
+        <div class="seg-control" role="group" aria-labelledby="opt-${key}-label">
+          <button type="button" class="seg-opt${on ? "" : " active"}" data-opt-seg="${key}" data-value="off" aria-pressed="${!on}">${t("opt.controls.off")}</button>
+          <button type="button" class="seg-opt${on ? " active" : ""}" data-opt-seg="${key}" data-value="on" aria-pressed="${on}">${t("opt.controls.on")}</button>
+        </div>
       </div>`;
   }
 
@@ -166,7 +179,7 @@
   function budgetControl() {
     const value = view.state.budgetCents / 100;
     const sym = `<span class="opt-currency" aria-hidden="true">$</span>`;
-    const input = `<input id="opt-budget" class="opt-budget-input" type="number" inputmode="decimal" min="0" max="${O.MAX_BUDGET_CENTS / 100}" step="1" value="${value}" data-opt-field="budget" aria-label="${esc(t("opt.controls.budget"))}" />`;
+    const input = `<input id="opt-budget" class="opt-budget-input" type="number" inputmode="decimal" min="0" max="${O.MAX_BUDGET_CENTS / 100}" step="0.01" value="${value}" data-opt-field="budget" aria-label="${esc(t("opt.controls.budget"))}" />`;
     return `
       <div class="opt-budget">
         <div class="opt-budget-head">
@@ -179,7 +192,9 @@
   }
 
   function controlsHtml() {
-    const floors = FLOORS.map((f) => [f, f === 0 ? t("opt.controls.floorAny") : t("opt.controls.floorMin", { pct: pct(f, 0) })]);
+    const floors = [...new Set([...FLOORS, view.state.qualityFloorPct])]
+      .sort((a, b) => a - b)
+      .map((f) => [f, f === 0 ? t("opt.controls.floorAny") : t("opt.controls.floorMin", { pct: pct(f, Number.isInteger(f) ? 0 : 2) })]);
     const refs = O.listReferences(view.data).map((ref) => [ref.id, esc(`${ref.displayName} (${ref.effort})`)]);
     return `
       ${budgetControl()}
@@ -187,8 +202,8 @@
         ${seg("unit", [["tasks", t("opt.controls.unitTasks")], ["api", t("opt.controls.unitApi")]], t("opt.controls.unit"))}
         ${view.state.unit === "api" ? selectControl("opt-ref", "reference", t("opt.controls.reference"), refs, view.state.reference) : ""}
         ${seg("billing", [["monthly", t("controls.monthly")], ["annual", t("controls.annual")]], t("controls.billing"))}
-        ${seg("cacheMode", [["observed", t("controls.observed1h")], ["5m", t("controls.matched5m")]], t("controls.claudeCache"))}
-        ${selectControl("opt-floor", "floor", t("opt.controls.floor"), floors, view.state.qualityFloorPct)}
+        ${toggle("apiMix", view.state.apiMix, t("opt.controls.apiMix"))}
+        ${selectControl("opt-floor", "floor", t("opt.controls.floor"), floors, view.state.qualityFloorPct, !view.state.apiMix)}
       </div>`;
   }
 
@@ -269,9 +284,14 @@
         const text = t("opt.mix.tier", { qty: int(item.qty), name: tierName(tier) });
         return { color: tier.colorVar, text: owned ? `${text} · ${t("opt.mix.owned")}` : text };
       });
-    if (result.api && result.api.costCents > 0) {
-      const offer = offerById(result.api.id);
-      parts.push({ api: true, text: t("opt.mix.api", { amount: dollars(result.api.costCents), name: offer ? offer.displayName : result.api.id }) });
+    const apiItems = Array.isArray(result.apiItems) && result.apiItems.length
+      ? result.apiItems
+      : result.api && result.api.costCents > 0
+        ? [result.api]
+        : [];
+    for (const item of apiItems) {
+      const offer = offerById(item.id);
+      parts.push({ api: true, text: t("opt.mix.api", { amount: dollars(item.costCents), name: offer ? offer.displayName : item.id }) });
     }
     return parts;
   }
@@ -299,9 +319,14 @@
         const title = `${t("opt.mix.tier", { qty: int(item.qty), name: tierName(tier) })}: ${fmtUnit(item.weeklySolved)} ${unitSuffix()}`;
         return `<div class="stack-seg" style="width:${width(item.weeklySolved)}%;background:${cssVar(tier.colorVar)}" title="${esc(title)}">${segLabelHtml(item.weeklySolved)}</div>`;
       });
-    if (result.api && result.api.weeklySolved > 0) {
-      const title = `${mixParts({ api: result.api }).map((p) => p.text).join("")}: ${fmtUnit(result.api.weeklySolved)} ${unitSuffix()}`;
-      subs.push(`<div class="stack-seg opt-api-seg" style="width:${width(result.api.weeklySolved)}%" title="${esc(title)}">${segLabelHtml(result.api.weeklySolved)}</div>`);
+    const apiItems = Array.isArray(result.apiItems) && result.apiItems.length
+      ? result.apiItems
+      : result.api && result.api.weeklySolved > 0
+        ? [result.api]
+        : [];
+    for (const item of apiItems) {
+      const title = `${mixParts({ apiItems: [item] }).map((p) => p.text).join("")}: ${fmtUnit(item.weeklySolved)} ${unitSuffix()}`;
+      subs.push(`<div class="stack-seg opt-api-seg" style="width:${width(item.weeklySolved)}%" title="${esc(title)}">${segLabelHtml(item.weeklySolved)}</div>`);
     }
     return subs.join("");
   }
@@ -340,6 +365,8 @@
 
   function errorNote(result) {
     const errors = result.errors || [];
+    const warnings = (result.warnings || []).map((code) => I18N.has(`opt.warning.${code}`) ? t(`opt.warning.${code}`) : code);
+    if (warnings.length) return warnings.map((text) => `<p class="opt-warn">${text}</p>`).join("");
     if (!errors.length) return "";
     if (errors.includes("locks.overBudget")) return `<p class="opt-warn">${t("opt.error.ownedOverBudget")}</p>`;
     return `<p class="opt-warn">${t("opt.error.input")}</p>`;
@@ -349,18 +376,21 @@
     return {
       latest: view.data,
       billing: state.billing,
-      cacheMode: state.cacheMode,
       budgetCents: state.budgetCents,
       allowed: state.allowed,
       locks: state.locks,
       apiAllowed: state.api,
-      qualityFloorPct: state.qualityFloorPct,
+      // The score floor only screens API models, so it applies only while they are mixed in.
+      qualityFloorPct: state.apiMix ? state.qualityFloorPct : 0,
+      apiMix: state.apiMix === true,
     };
   }
 
   function resultHtml() {
     const cmp = O.compare(solverInput(view.state));
     const best = cmp.best;
+    if (!best.feasible) return errorNote(best);
+    const warn = errorNote(best);
     const alts = [
       [t("opt.alt.apiOnly"), cmp.apiOnly],
       [t("opt.alt.singleTier"), cmp.singleTier],
@@ -368,7 +398,7 @@
     const scale = Math.max(best.weeklySolved, ...alts.map(([, alt]) => alt.result.weeklySolved), 1e-9);
     const budget = dollars(view.state.budgetCents);
     return `
-      ${errorNote(best)}
+      ${warn}
       ${resultRow(t("opt.best"), best, scale, best, true)}
       ${alts.map(([label, alt]) => resultRow(label, alt.result, scale, best, false)).join("")}
       <div class="chart-legend opt-legend">
@@ -421,13 +451,14 @@
     const owned = view.state.locks[tier.id] || 0;
     const fallback = view.state.billing === "annual" && tier.annualUsd == null ? `<span class="opt-mo-only">${t("opt.monthlyOnly")}</span>` : "";
     const model = tier.model ? `${esc(tier.model.displayName)} (${esc(tier.model.effort)})` : "";
+    const minimum = tier.seatMinimum > 1 ? `<span class="cell-sub">${t("opt.seatMinimum", { n: int(tier.seatMinimum) })}</span>` : "";
     const audience = `<span class="opt-aud">${t(`opt.quick.${audienceOf(tier)}`)}</span>`;
     const ownedBadge = owned ? `<span class="badge-soft opt-owned-badge">${t("opt.owned.badge", { n: int(owned) })}</span>` : "";
     return `
       <tr class="${on ? "" : "is-off"}">
         <td class="opt-check-col"><label class="opt-check-hit"><input type="checkbox" class="opt-check" data-opt-allow="${esc(tier.id)}" ${on ? "checked" : ""} aria-label="${esc(t("opt.th.use"))}: ${esc(tierName(tier))}" /></label></td>
         <td><span class="plan-inline">${dot(tier.colorVar)}<strong>${esc(tier.product)}</strong><span class="plan-tier">${esc(tier.tierLabel)}</span></span> ${ownedBadge}</td>
-        <td>${audience}</td>
+        <td>${audience}${minimum}</td>
         <td><span class="model-tag">${model}</span></td>
         <td>${basisBadge(tier)}</td>
         <td class="num">${dollars(priceCents(tier))}${fallback}</td>
@@ -465,7 +496,8 @@
 
   function offerRow(offer) {
     const ok = offer.status === "ok";
-    const on = ok && view.state.api.includes(offer.id);
+    const usable = ok && view.state.apiMix;
+    const on = usable && view.state.api.includes(offer.id);
     const p = offer.pricePerM || {};
     const rate = (v) => (v == null ? "—" : usd(v, v < 0.1 ? 3 : 2));
     let note = "";
@@ -473,7 +505,7 @@
     else if (offer.openrouterEstimateUsd != null) note = t("opt.offer.estimate", { cost: usd(offer.openrouterEstimateUsd, 2) });
     return `
       <tr class="${on ? "" : "is-off"}${ok ? "" : " is-disabled"}">
-        <td class="opt-check-col"><label class="opt-check-hit"><input type="checkbox" class="opt-check" data-opt-api="${esc(offer.id)}" ${on ? "checked" : ""} ${ok ? "" : "disabled"} aria-label="${esc(t("opt.th.use"))}: ${esc(offer.displayName)}" /></label></td>
+        <td class="opt-check-col"><label class="opt-check-hit"><input type="checkbox" class="opt-check" data-opt-api="${esc(offer.id)}" ${on ? "checked" : ""} ${usable ? "" : "disabled"} aria-label="${esc(t("opt.th.use"))}: ${esc(offer.displayName)}" /></label></td>
         <td><span class="plan-inline">${apiDot()}<strong>${esc(offer.displayName)}</strong><span class="plan-tier">${esc(offer.agent || offer.vendor)}${offer.effort ? ` · ${esc(offer.effort)}` : ""}</span></span></td>
         <td class="num">${pct(offer.scorePct, 1)}</td>
         <td class="num">${rate(p.input)} · ${rate(p.cacheRead)} · ${rate(p.output)}</td>
@@ -490,7 +522,7 @@
     return `
       <div class="section-label">
         <h2>${t("opt.section.api")}</h2>
-        <span class="section-sub">${t("opt.section.apiSub")}</span>
+        <span class="section-sub">${t(view.state.apiMix ? "opt.section.apiSub" : "opt.section.apiSubOff")}</span>
       </div>
       <div class="surface-card">
         <div class="table-wrap opt-table-wrap">
@@ -524,9 +556,10 @@
       <div class="section-label"><h2>${t("opt.section.method")}</h2></div>
       <div class="meth-card">
         <ul>
-          <li>${t("opt.method.objective")}</li>
+          <li>${t("opt.method.objective", { weeks: num(view.data.weeksPerMonth, 2) })}</li>
           <li>${t("opt.method.owned")}</li>
           <li>${t("opt.method.api", { source: src.name || "OpenRouter", date: src.fetchedAt ? I18N.date(src.fetchedAt) : "—" })}</li>
+          <li>${t("opt.method.apiMix")}</li>
           <li>${ref ? t("opt.method.unit", { model: `${ref.displayName} (${ref.effort})`, cost: usd(ref.costPerTaskUsd, 2), score: pct(ref.scorePct, 1) }) : ""}</li>
           <li>${t("opt.method.derived")}</li>
           <li>${t("opt.method.limits")}</li>
@@ -677,7 +710,11 @@
     }
     if (btn.dataset.optGroup || btn.dataset.optAll) return onGroupClick(btn);
     if (btn.dataset.optOwnToggle || btn.dataset.optOwnRemove || btn.dataset.optOwnStep) return onOwnedClick(btn);
-    if (btn.dataset.optSeg) update({ [btn.dataset.optSeg]: btn.dataset.value });
+    if (btn.dataset.optSeg) {
+      const key = btn.dataset.optSeg;
+      if (key === "apiMix") return update({ apiMix: btn.dataset.value === "on" });
+      return update({ [key]: btn.dataset.value });
+    }
   }
 
   function onInput(event) {
@@ -694,6 +731,7 @@
   function onChange(event) {
     const el = event.target;
     const s = view.state;
+    if (el.dataset.optField === "budget") el.value = String(s.budgetCents / 100);
     if (el.dataset.optField === "budgetRange" || el.dataset.optField === "budget") return writeState(s);
     if (el.dataset.optField === "floor") return update({ qualityFloorPct: Number(el.value) || 0 });
     if (el.dataset.optField === "reference") return update({ reference: el.value });

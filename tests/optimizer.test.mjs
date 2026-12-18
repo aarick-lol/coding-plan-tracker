@@ -46,25 +46,20 @@ test("buildCandidates uses observed reset-free metrics and applies score once", 
   });
   assert.equal(JSON.stringify(fixture), before, "input must not be mutated");
   const claude = subscriptions.find((s) => s.id === "measured-claude");
-  assert.equal(claude.weeklyAttempts, 19.3);
-  close(claude.weeklySolved, (19.3 * 46.9) / 100);
-  assert.notEqual(claude.weeklySolved, fixture.plans.find((p) => p.id === "claude").metrics.observed.expectedSolvedWeekly);
+  close(claude.weeklyAttempts, 259.5 / 12.6132);
+  close(claude.weeklySolved, 259.5 / 12.6132 * 0.581586);
+  assert.equal(claude.weeklySolved.toFixed(2), "11.97");
   assert.equal(claude.priceCents, 2500);
   assert.equal(claude.maxQty, 5);
-  assert.equal(claude.model.slug, "claude-opus-5-5");
-  assert.equal(claude.colorVar, "chart-3");
+  assert.equal(claude.model.slug, "claude-code/claude-opus-5-5/max");
+  assert.equal(claude.colorVar, "--chart-3");
 });
 
-test("buildCandidates uses matched5m only when mode is 5m and falls back when null", () => {
-  const observed = buildCandidates(fixture, { cacheMode: "observed", scenario: "mid" });
-  const five = buildCandidates(fixture, { cacheMode: "5m", scenario: "mid" });
-  const claude = five.subscriptions.find((s) => s.id === "measured-claude");
-  close(claude.weeklyAttempts, 17);
-  close(claude.weeklySolved, (17 * 46.9) / 100);
-  const codex = five.subscriptions.find((s) => s.id === "measured-codex");
-  assert.equal(codex.weeklyAttempts, 13.8, "null matched5m falls back to observed");
-  close(codex.weeklySolved, observed.subscriptions.find((s) => s.id === "measured-codex").weeklySolved);
-  assert.equal(buildCandidates(fixture, { cacheMode: "matched5m" }).subscriptions.find((s) => s.id === "measured-claude").weeklyAttempts, 17);
+test("legacy cache options never alter subscription capacity or API rates", () => {
+  for (const cacheMode of ["5m", "matched5m"]) {
+    assert.deepEqual(buildCandidates(fixture, { cacheMode }), buildCandidates(fixture));
+  }
+  assert.equal(decodeState("#optimizer?cache=5m").cacheMode, undefined);
 });
 
 test("buildCandidates annual pricing falls back visibly when annualUsd is null", () => {
@@ -75,16 +70,16 @@ test("buildCandidates annual pricing falls back visibly when annualUsd is null",
   const codex = subscriptions.find((s) => s.id === "measured-codex");
   assert.equal(codex.priceCents, 2000, "annual falls back to monthly price");
   assert.equal(codex.billingFallback, true);
-  const pro = subscriptions.find((s) => s.id === "claude-pro");
+  const pro = subscriptions.find((s) => s.id === "anthropic-claude-pro");
   assert.equal(pro.priceCents, 1700);
 });
 
 test("buildCandidates applies scenario multipliers to weekly attempts once", () => {
   for (const [scenario, factor] of [["low", 5], ["mid", 10], ["high", 10]]) {
     const { subscriptions } = buildCandidates(fixture, { scenario });
-    const pro = subscriptions.find((s) => s.id === "chatgpt-pro-100");
-    close(pro.weeklyAttempts, 13.8 * factor);
-    close(pro.weeklySolved, (13.8 * factor * 48.36) / 100);
+    const pro = subscriptions.find((s) => s.id === "openai-chatgpt-pro-100");
+    close(pro.weeklyAttempts, 107.1 / 6.1972 * factor);
+    close(pro.weeklySolved, 107.1 / 6.1972 * factor * 0.552876);
     assert.equal(pro.multiplier, factor);
   }
 });
@@ -92,12 +87,12 @@ test("buildCandidates applies scenario multipliers to weekly attempts once", () 
 test("buildCandidates returns ok API offers with W-dependent rates", () => {
   const { apiOffers, weeksPerMonth } = buildCandidates(fixture, { scenario: "mid" });
   assert.equal(weeksPerMonth, fixture.weeksPerMonth);
-  assert.ok(!ids(apiOffers).includes("kimi-k3-1-pro"), "excluded offers are omitted");
+  assert.ok(!ids(apiOffers).includes("unlisted"), "excluded offers are omitted");
   assert.deepEqual(ids(apiOffers), ids(fixture.optimizer.apiOffers.filter((o) => o.status === "ok")));
   const deepseek = apiOffers.find((o) => o.id === "deepseek-v4-1-flash-1214");
-  const expected = (28.4 / 100) / (100 * 0.363 * fixture.weeksPerMonth);
+  const expected = (48.99 / 100) / (100 * 0.4342 * fixture.weeksPerMonth);
   close(deepseek.solvedPerMonthlyCent, expected);
-  close(deepseek.attemptsPerMonthlyCent, 1 / (100 * 0.363 * fixture.weeksPerMonth));
+  close(deepseek.attemptsPerMonthlyCent, 1 / (100 * 0.4342 * fixture.weeksPerMonth));
   close(deepseek.solvedPerMonthlyCent, (deepseek.scorePct / 100) * deepseek.attemptsPerMonthlyCent);
   assert.equal(deepseek.status, "ok");
 });
@@ -120,10 +115,10 @@ test("listReferences returns ok offers and defaultReference honours contract", (
 
 test("replacementValue converts solved/week to reference API $/week", () => {
   const ref = listReferences(fixture).find((r) => r.id === "gpt-6-3-astra");
-  close(replacementValue(10, ref), (10 * 7.7813) / 0.4836);
+  close(replacementValue(10, ref), (10 * 6.1972) / 0.5529);
   close(replacementValue(0, ref), 0);
   assert.equal(replacementValue(10, null), 0);
-  close(replacementValue(12, ref), (12 * 7.7813) / 0.4836);
+  close(replacementValue(12, ref), (12 * 6.1972) / 0.5529);
 });
 
 // ---------------------------------------------------------------------------
@@ -147,14 +142,14 @@ function oracle(input) {
   if (lockCost > input.budgetCents) return null;
   const freeTiers = [];
   for (const id of Object.keys(allowed)) {
-    if (Object.hasOwn(locks, id)) continue;
+    if (locks[id] > 0) continue;
     const sub = subById.get(id);
     if (!sub || sub.priceCents <= 0 || sub.scorePct < floor) continue;
     freeTiers.push({ id, cap: Math.min(allowed[id], sub.maxQty, MAX_QTY), sub });
   }
   freeTiers.sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
   const offer = offers
-    .filter((o) => (input.apiAllowed || []).includes(o.id) && o.scorePct >= floor && o.solvedPerMonthlyCent > 0)
+    .filter((o) => input.apiMix === true && (input.apiAllowed || []).includes(o.id) && o.scorePct >= floor && o.solvedPerMonthlyCent > 0)
     .sort((a, b) => b.solvedPerMonthlyCent - a.solvedPerMonthlyCent || (a.id < b.id ? -1 : 1))[0];
   const rate = offer ? offer.solvedPerMonthlyCent : 0;
   const allIds = [...new Set([...Object.keys(locks), ...freeTiers.map((t) => t.id)])].sort();
@@ -255,7 +250,7 @@ function randomCase(seed) {
   const locks = {};
   if (rand(state, 3) === 0) {
     const sub = subscriptions[rand(state, subscriptions.length)];
-    locks[sub.id] = rand(state, 3);
+    locks[sub.id] = rand(state, sub.maxQty + 1);
   }
   return {
     input: {
@@ -264,6 +259,7 @@ function randomCase(seed) {
       allowed,
       locks,
       apiAllowed: rand(state, 4) === 0 ? [] : ["api-a", "api-b"],
+      apiMix: rand(state, 5) !== 0,
       qualityFloorPct: rand(state, 4) === 0 ? 50 : 0,
     },
     seed,
@@ -339,6 +335,7 @@ test("no API means rate 0 and unspent budget is not charged", () => {
     allowed: { a: 1 },
     locks: {},
     apiAllowed: ["api"],
+    apiMix: true,
     qualityFloorPct: 0,
   });
   assert.equal(result.api, null);
@@ -357,6 +354,7 @@ test("legacy goal, need and cap inputs are ignored; solve always maximizes", () 
     allowed: { a: 2 },
     locks: {},
     apiAllowed: ["api"],
+    apiMix: true,
     qualityFloorPct: 0,
   };
   const expected = solve(base);
@@ -404,6 +402,7 @@ test("API fill spends the remaining budget and reports full weekly value", () =>
     allowed: { a: 2 },
     locks: {},
     apiAllowed: ["api"],
+    apiMix: true,
     qualityFloorPct: 0,
   });
   assert.equal(result.totalCostCents, 1000);
@@ -428,21 +427,16 @@ test("locks over budget and invalid inputs return error codes without throwing",
   assert.doesNotThrow(() => solve({ candidates: null, budgetCents: "x" }));
 });
 
-test("locks over budget and invalid inputs return error codes without throwing", () => {
-  const candidates = {
-    subscriptions: [{ id: "a", priceCents: 500, weeklyAttempts: 1, weeklySolved: 1, scorePct: 50, maxQty: 2 }],
-    apiOffers: [],
-  };
-  const base = { candidates, budgetCents: 400, allowed: { a: 2 }, locks: { a: 1 }, apiAllowed: [] };
-  assert.deepEqual(solve(base).errors, ["locks.overBudget"]);
-  assert.ok(solve({ ...base, budgetCents: 1.5 }).errors.includes("budget.invalid"));
-  assert.ok(solve({ ...base, budgetCents: MAX_BUDGET_CENTS + 1 }).errors.includes("budget.range"));
-  assert.ok(solve({ ...base, locks: { nope: 1 } }).errors.includes("tier.unknown"));
-  assert.ok(solve({ ...base, allowed: { a: 21 } }).errors.includes("qty.invalid"));
-  assert.ok(solve({ ...base, apiAllowed: ["nope"] }).errors.includes("api.unknown"));
-  assert.ok(solve({ ...base, qualityFloorPct: 101 }).errors.includes("floor.invalid"));
-  assert.doesNotThrow(() => solve(null));
-  assert.doesNotThrow(() => solve({ candidates: null, budgetCents: "x" }));
+test("zero locks do not block purchases and over-budget costs remain visible", () => {
+  const candidates = buildCandidates(fixture);
+  const id = "measured-claude";
+  const input = { candidates, budgetCents: 2500, allowed: { [id]: 5 } };
+  assert.deepEqual(solve({ ...input, locks: { [id]: 0 } }), solve(input));
+  const over = solve({ ...input, budgetCents: 2000, locks: { [id]: 1 } });
+  assert.equal(over.feasible, false);
+  assert.equal(over.totalCostCents, 2500);
+  assert.deepEqual(solve({ ...input, locks: { [id]: 6 } }).errors, ["qty.invalid"]);
+  assert.equal(decodeState("#optimizer?bill=annual").budgetCents, 5000);
 });
 
 // ---------------------------------------------------------------------------
@@ -450,10 +444,11 @@ test("locks over budget and invalid inputs return error codes without throwing",
 // ---------------------------------------------------------------------------
 function scenarioLatest() {
   return {
+    benchmark: { id: "aa-coding-agent-index" },
     weeksPerMonth: 4,
     plans: [
-      { id: "p", metrics: { observed: { weeklyTasks: 10 }, matched5m: null } },
-      { id: "q", metrics: { observed: { weeklyTasks: 10 }, matched5m: null } },
+      { id: "p", benchmarkModel: { slug: "m", costPerTaskUsd: 2, score: 1 }, metrics: { observed: { weeklyApiUsd: 20 } } },
+      { id: "q", benchmarkModel: { slug: "m", costPerTaskUsd: 2, score: 1 }, metrics: { observed: { weeklyApiUsd: 20 } } },
     ],
     optimizer: {
       defaultReference: "api",
@@ -534,6 +529,7 @@ test("compare marks duplicate alternatives under identical locks", () => {
       budgetCents: 0,
       allowed: {},
       apiAllowed: ["api"],
+      apiMix: true,
     })
   );
   assert.equal(compared.apiOnly.available, true);
@@ -563,7 +559,7 @@ test("hash round-trips explicit settings including apiAllowed", () => {
     unit: "api",
     reference: "gpt-6-3-astra",
     qualityFloorPct: 30,
-    allowed: { "claude-pro": 3, "measured-codex": 2 },
+    allowed: { "anthropic-claude-pro": 3, "measured-codex": 2 },
     locks: { "measured-claude": 1 },
     apiAllowed: ["gpt-6-3-astra", "deepseek-v4-1-flash-1214"],
     weeklyTasks: 999,
@@ -576,16 +572,17 @@ test("hash round-trips explicit settings including apiAllowed", () => {
   assert.ok(!encoded.includes("goal"));
   assert.ok(!encoded.includes("need"));
   const decoded = decodeState(`#optimizer?${encoded}`);
+  assert.ok(!encoded.includes("cache"));
   assert.deepEqual(decoded, {
     budgetCents: 12345,
     billing: "annual",
-    cacheMode: "5m",
     unit: "api",
     reference: "gpt-6-3-astra",
     qualityFloorPct: 30,
-    allowed: { "claude-pro": 3, "measured-codex": 2 },
+    allowed: { "anthropic-claude-pro": 3, "measured-codex": 2 },
     locks: { "measured-claude": 1 },
     apiAllowed: ["gpt-6-3-astra", "deepseek-v4-1-flash-1214"],
+    apiMix: false,
     hasAllowed: true,
     hasApi: true,
   });
@@ -626,7 +623,7 @@ test("hash decoding validates, clamps, and survives malformed input", () => {
   const malformed = decodeState("#optimizer?allow=%7Bnope&lock=%5B%5B%22__proto__%22%2C3%5D%5D");
   assert.deepEqual(malformed.allowed, {});
   assert.deepEqual(malformed.locks, {});
-  assert.equal(decodeState("").budgetCents, 10000);
+  assert.equal(decodeState("").budgetCents, 5000);
   assert.equal(decodeState("#optimizer?b=-3").budgetCents, 0);
   assert.equal(decodeState("#optimizer?b=12.345").budgetCents, 1235);
   const clamped = decodeState(encodeState({ allowed: { a: 99 }, locks: { b: -5 } }));
@@ -665,6 +662,7 @@ test("worst supported input solves under 300ms", () => {
     allowed,
     locks: { "tier-03": 2 },
     apiAllowed: ["api-a", "api-b"],
+    apiMix: true,
     qualityFloorPct: 20,
   };
   const start = performance.now();
@@ -675,4 +673,109 @@ test("worst supported input solves under 300ms", () => {
   assert.ok(result.weeklySolved > 0);
   assert.ok(elapsed < 300, `elapsed ${elapsed.toFixed(1)}ms`);
   console.log(`    perf: ${elapsed.toFixed(1)}ms for 12 tiers x cap 20 at 500000 cents`);
+});
+
+test("archived snapshots cannot provide task counts, even with usable dollar estimates", () => {
+  const old = { ...fixture, benchmark: { id: "archived" } };
+  const result = buildCandidates(old);
+  assert.deepEqual(result.subscriptions, []);
+  assert.deepEqual(result.apiOffers, []);
+});
+
+test("per-plan, per-model, API and history calculations use the same index", () => {
+  const data = require("../data/latest.json");
+  const history = require("../data/history.json");
+  assert.equal(data.benchmark.id, "aa-coding-agent-index");
+  const candidates = buildCandidates(data);
+  for (const plan of data.plans) {
+    const b = plan.benchmarkModel;
+    const week = plan.metrics.observed.weeklyApiUsd;
+    const attempts = week / b.costPerTaskUsd;
+    for (const m of Object.values(plan.metrics).filter(Boolean)) {
+      close(m.weeklyTasks, attempts, 0.051);
+      close(m.expectedSolvedWeekly, attempts * b.score, 0.0051);
+    }
+    for (const model of plan.modelValue?.models || []) {
+      if (!model.benchmark) {
+        assert.equal(model.weeklyTasks, null);
+        continue;
+      }
+      const bm = model.benchmark;
+      assert.ok(bm.slug.includes("/"));
+      if (model.id === plan.flagshipModel) {
+        assert.equal(bm.slug, b.slug);
+        assert.equal(bm.costPerTaskUsd, b.costPerTaskUsd);
+        assert.equal(bm.score, b.score);
+      }
+      close(model.expectedSolvedWeekly, model.weeklyApiUsd / bm.costPerTaskUsd * bm.score, 0.0051);
+    }
+    for (const tier of data.optimizer.tiers.filter(t => t.basePlan === plan.id)) {
+      const row = candidates.subscriptions.find(s => s.id === tier.id);
+      close(row.weeklySolved, attempts * b.score * tier.multiplier.mid);
+    }
+    for (const snapshot of history) {
+      assert.equal(snapshot.benchmarkId, data.benchmark.id);
+      const h = snapshot.plans[plan.id];
+      if (!h || h.flagshipModel !== plan.flagshipModel) continue;
+      assert.equal(h.aaCostPerTaskUsd, b.costPerTaskUsd);
+      close(h.expectedSolvedWeekly, h.weeklyApiUsd / b.costPerTaskUsd * b.score, 0.0051);
+    }
+  }
+  for (const offer of data.optimizer.apiOffers.filter(o => o.status === "ok")) {
+    const row = candidates.apiOffers.find(o => o.id === offer.id);
+    close(row.solvedPerMonthlyCent, offer.score / (100 * data.weeksPerMonth * offer.costPerTaskUsd));
+  }
+});
+
+// ---------------------------------------------------------------------------
+// API mixing: mean score constraint and toggle semantics
+// ---------------------------------------------------------------------------
+const MIX_OFFERS = [
+  { id: "cheap-low", status: "ok", scorePct: 20, costPerTaskUsd: 0.5, solvedPerMonthlyCent: 0.02, attemptsPerMonthlyCent: 0.1 },
+  { id: "mid-45", status: "ok", scorePct: 45, costPerTaskUsd: 1, solvedPerMonthlyCent: 0.01, attemptsPerMonthlyCent: 0.04 },
+  { id: "high-80", status: "ok", scorePct: 80, costPerTaskUsd: 2, solvedPerMonthlyCent: 0.004, attemptsPerMonthlyCent: 0.01 },
+];
+const mixInput = (extra = {}) => ({
+  candidates: { subscriptions: [], apiOffers: MIX_OFFERS },
+  budgetCents: 1000,
+  allowed: {},
+  locks: {},
+  apiAllowed: ["cheap-low", "mid-45", "high-80"],
+  qualityFloorPct: 0,
+  ...extra,
+});
+
+test("API models stay out of the mix unless apiMix is on", () => {
+  const off = solve(mixInput());
+  assert.equal(off.api, null);
+  assert.equal(off.totalCostCents, 0);
+  assert.equal(off.weeklySolved, 0);
+  assert.equal(compare(mixInput()).apiOnly.available, false);
+
+  const on = solve(mixInput({ apiMix: true }));
+  assert.equal(on.api.id, "cheap-low");
+  assert.equal(on.apiItems, undefined);
+  assert.equal(on.api.costCents, 1000);
+  close(on.weeklySolved, 20);
+  close(on.weeklyAttempts, 100);
+  assert.ok(compare(mixInput({ apiMix: true })).apiOnly.available);
+});
+
+test("with API models on, the score floor screens weaker API models", () => {
+  const result = solve(mixInput({ apiMix: true, qualityFloorPct: 40 }));
+  assert.equal(result.api.id, "mid-45");
+  assert.equal(result.apiItems, undefined);
+  const none = solve(mixInput({ apiMix: true, qualityFloorPct: 90 }));
+  assert.equal(none.api, null);
+  assert.equal(none.totalCostCents, 0);
+  assert.ok(solve(mixInput({ apiMix: "yes" })).errors.includes("apiMix.invalid"));
+});
+
+test("hash round-trips the API toggle; old links default to subscriptions only", () => {
+  assert.equal(decodeState(encodeState({ apiMix: true, apiAllowed: ["a"] })).apiMix, true);
+  assert.equal(decodeState(encodeState({ apiMix: false })).apiMix, false);
+  const legacy = decodeState("#optimizer?b=50&mean=60");
+  assert.equal(legacy.apiMix, false);
+  assert.equal("meanScorePct" in legacy, false);
+  assert.ok(!encodeState({ apiMix: true }).includes("mean="));
 });

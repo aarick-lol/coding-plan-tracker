@@ -161,15 +161,21 @@
               <button type="button" class="seg-opt" data-value="annual" data-i18n="controls.annual">Annual</button>
             </div>
           </div>
-          <div class="control-group">
-            <span id="cacheMode-label" class="control-label" data-i18n="controls.claudeCache">Claude cache</span>
+          <div class="control-group" id="cache-group" hidden>
+            <span class="control-head">
+              <span id="cacheMode-label" class="control-label" data-i18n="controls.claudeCache">Claude writes</span>
+              <span class="help-tip" tabindex="0" role="note" data-i18n-attr="aria-label:controls.claudeCacheHelp;data-tip:controls.claudeCacheHelp">?</span>
+            </span>
             <div class="seg-control" role="group" aria-labelledby="cacheMode-label" data-control="cacheMode">
-              <button type="button" class="seg-opt active" data-value="observed" data-i18n="controls.observed1h">1h · $8/M</button>
-              <button type="button" class="seg-opt" data-value="matched5m" data-i18n="controls.matched5m">5m · $5/M</button>
+              <button type="button" class="seg-opt active" data-value="observed" data-i18n="controls.observed1h">Logged mix</button>
+              <button type="button" class="seg-opt" data-value="matched5m" data-i18n="controls.matched5m">All 5m</button>
             </div>
           </div>
           <div class="control-group">
-            <span id="resets-label" class="control-label" data-i18n="controls.resets">Codex resets</span>
+            <span class="control-head help-end">
+              <span id="resets-label" class="control-label" data-i18n="controls.resets">Codex resets</span>
+              <span class="help-tip" tabindex="0" role="note" data-i18n-attr="aria-label:controls.resetsHelp;data-tip:controls.resetsHelp">?</span>
+            </span>
             <div class="seg-control" role="group" aria-labelledby="resets-label" data-control="resets">
               <button type="button" class="seg-opt active" data-value="exclude" data-i18n="controls.resetsExclude">Exclude</button>
               <button type="button" class="seg-opt" data-value="include" data-i18n="controls.resetsInclude">Include</button>

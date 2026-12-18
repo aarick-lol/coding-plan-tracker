@@ -80,13 +80,35 @@
   const resetCount = (n) => (n === 1 ? t("resetNote.one") : t("resetNote.other", { n: int(n) }));
 
   function getPlanMetrics(plan) {
-    const base =
-      STATE.cacheMode === "matched5m" && plan.metrics && plan.metrics.matched5m ? plan.metrics.matched5m : plan.metrics.observed;
+    const base = STATE.tab === "api" && STATE.cacheMode === "matched5m" && plan.metrics.matched5m
+      ? plan.metrics.matched5m : plan.metrics.observed;
     const factor = resetFactor(plan);
-    if (factor === 1) return base;
-    return Object.fromEntries(
+    const m = Object.fromEntries(
       Object.entries(base).map(([key, v]) => [key, RESET_SCALED.has(key) && typeof v === "number" ? v * factor : v])
     );
+    // Compute ratios before display rounding. Keep burst capacity fixed under resets.
+    const weeks = STATE.data.weeksPerMonth;
+    m.monthlyApiUsd = m.weeklyApiUsd * weeks;
+    m.weeklyTasks = plan.metrics.observed.weeklyApiUsd * factor / plan.benchmarkModel.costPerTaskUsd;
+    m.monthlyTasks = m.weeklyTasks * weeks;
+    m.expectedSolvedWeekly = m.weeklyTasks * plan.benchmarkModel.score;
+    if (plan.pricing.annualUsd) {
+      m.tasksPerDollarAnnual = m.monthlyTasks / plan.pricing.annualUsd;
+      m.apiMultiplierAnnual = m.monthlyApiUsd / plan.pricing.annualUsd;
+    }
+    return m;
+  }
+
+  function cacheComparison(plan) {
+    if (!plan?.metrics.matched5m) return "";
+    const logged = plan.metrics.observed.weeklyApiUsd;
+    const allShort = plan.metrics.matched5m.weeklyApiUsd;
+    const rates = plan.officialApiPerM;
+    return t("api.cacheComparison", {
+      long: priceText(rates.cacheWrite1h), short: priceText(rates.cacheWrite5m),
+      observed: usd(logged, 2), repriced: usd(allShort, 2),
+      delta: usd(logged - allShort, 2), change: pct(100 * (logged - allShort) / logged, 1),
+    });
   }
 
   function getEffectivePrice(plan) {
@@ -291,7 +313,7 @@
                 <div class="reference-plans"><span>${t("plan.referenceFor")}</span>${referencePlans(fm.id)}</div>
                 <div class="rate-nums">
                   ${formatApiRatesLine(fm.officialPricingPerM)}<br/>
-                  ${t("rates.fc2", {
+                  ${t("rates.cai", {
                     score: pct(Number(bm.scorePct || 0), 1),
                     costTask: usd(Number(bm.costPerTaskUsd || 0), 2),
                     costSolved: usd(Number(bm.costPerSolvedTaskUsd || 0), 2),
@@ -331,11 +353,7 @@
     const gridMarks = [];
     for (let v = gridStep; v <= scaleMax; v += gridStep) gridMarks.push(v);
 
-    const maxRoiVal = Math.max(
-      ...rows.map((r) =>
-        Math.max(r.tPerDollar, STATE.billing === "monthly" && r.m.tasksPerDollarAnnual ? r.m.tasksPerDollarAnnual : 0)
-      )
-    );
+    const maxRoiVal = Math.max(...rows.map((r) => r.tPerDollar));
     const roiMax = niceCeiling(maxRoiVal * 1.12, 0.5);
     const roiTicks = [];
     for (let v = 0; v <= Math.floor(roiMax); v++) roiTicks.push(v);
@@ -361,20 +379,13 @@
     const roiRowsHtml = rows
       .map(({ p, m, tPerDollar, effCostTask }) => {
         const fillPct = Math.min(100, (tPerDollar / roiMax) * 100);
-        let extra = "";
-        let note = t("common.perTask", { cost: usd(effCostTask, 2) });
-        if (STATE.billing === "monthly" && m.tasksPerDollarAnnual) {
-          const aPct = Math.min(100 - fillPct, ((m.tasksPerDollarAnnual - tPerDollar) / roiMax) * 100);
-          extra += `<div class="roi-annual" style="left:${fillPct.toFixed(2)}%;width:${aPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>`;
-          note = t("common.annualNote", { n: num(m.tasksPerDollarAnnual, 1) });
-        }
+        const note = t("common.perTask", { cost: usd(effCostTask, 2) });
         return `
           <div class="roi-row">
             <div class="roi-name">${planLabel(p, false)}</div>
             <div class="roi-track">
               <div class="gridlines">${gridLines(roiTicks.filter((v) => v > 0 && v < roiMax), roiMax)}</div>
               <div class="roi-fill" style="width:${fillPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>
-              ${extra}
             </div>
             <div class="roi-val">${t("unit.perDollar", { n: num(tPerDollar, 2) })}<span>${note}</span></div>
           </div>
@@ -463,11 +474,7 @@
     const gridMarks = [];
     for (let v = gridStep; v <= scaleMax; v += gridStep) gridMarks.push(v);
 
-    const maxMultVal = Math.max(
-      ...rows.map((r) =>
-        Math.max(r.multiplier, STATE.billing === "monthly" && r.m.apiMultiplierAnnual ? r.m.apiMultiplierAnnual : 0)
-      )
-    );
+    const maxMultVal = Math.max(...rows.map((r) => r.multiplier));
     const multMax = Math.max(60, niceCeiling(maxMultVal * 1.1, 10));
     const multTicks = [];
     for (let v = 0; v <= multMax; v += 10) multTicks.push(v);
@@ -492,20 +499,13 @@
     const roiRowsHtml = rows
       .map(({ p, m, eff, multiplier }) => {
         const fillPct = Math.min(100, (multiplier / multMax) * 100);
-        let extra = "";
-        let note = eff.shortLabel;
-        if (STATE.billing === "monthly" && m.apiMultiplierAnnual) {
-          const aPct = Math.min(100 - fillPct, ((m.apiMultiplierAnnual - multiplier) / multMax) * 100);
-          extra += `<div class="roi-annual" style="left:${fillPct.toFixed(2)}%;width:${aPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>`;
-          note = t("common.annualNote", { n: mult(m.apiMultiplierAnnual, 0) });
-        }
+        const note = eff.shortLabel;
         return `
           <div class="roi-row">
             <div class="roi-name">${planLabel(p, false)}</div>
             <div class="roi-track">
               <div class="gridlines">${gridLines(multTicks.filter((v) => v > 0 && v < multMax), multMax)}</div>
               <div class="roi-fill" style="width:${fillPct.toFixed(2)}%;background:${colorVar(p.colorVar)}"></div>
-              ${extra}
             </div>
             <div class="roi-val">~${mult(multiplier, 0)}<span>${note}</span></div>
           </div>
@@ -531,17 +531,19 @@
       .join("");
 
     const cacheMode = STATE.cacheMode === "matched5m" ? t("controls.matched5m") : t("controls.observed1h");
+    const comparison = cacheComparison(data.plans.find((p) => p.id === "claude"));
 
     container.innerHTML = `
       <div class="plan-list">
         ${cardsHtml}
         <div class="scale-axis">${axisTicks([0, ...gridMarks], scaleMax, (v) => usd(v, 0))}</div>
+        ${comparison ? `<div class="chart-legend cache-note">${comparison}</div>` : ""}
       </div>
 
       <section class="chart-section">
         <div class="section-label">
           <h2>${t("api.section.mult")}</h2>
-          <span class="section-sub">${STATE.billing === "monthly" ? t("api.section.multSub") : t("tasks.section.roiSubAnnual")}</span>
+          <span class="section-sub">${STATE.billing === "monthly" ? t("tasks.section.roiSubMonthly") : t("tasks.section.roiSubAnnual")}</span>
         </div>
         <div class="roi-card">
           <div class="chart-rows">${roiRowsHtml}</div>
@@ -718,10 +720,10 @@
 
   /** Expected Coding Agent Index tasks and solved yield for one full standard week of a model's quota. */
   function creditYield(plan, m) {
-    const usdWeek = creditUsd(m);
+    const usdWeek = m.weeklyApiUsd;
     if (usdWeek == null || !isFinite(usdWeek) || !m.benchmark) return null;
     const tasks = usdWeek / m.benchmark.costPerTaskUsd;
-    const solved = tasks * (m.benchmark.scorePct / 100);
+    const solved = tasks * (m.benchmark.score ?? m.benchmark.scorePct / 100);
     return {
       usdWeek, tasks, solved,
       tasksPerUsd: 1 / m.benchmark.costPerTaskUsd,
@@ -742,12 +744,21 @@
 
   /** Plan with the widest verified within-plan spread for the requested metric ("tasks" | "usd"). */
   function widestSpread(kind) {
-    return (
-      STATE.data.plans
-        .map((p) => ({ p, mv: measuredModelValue(p) }))
-        .filter(({ mv }) => mv && mv.spread && mv.spread[kind])
-        .sort((a, b) => b.mv.spread[kind].ratio - a.mv.spread[kind].ratio)[0] || null
-    );
+    let widest = null;
+    for (const p of STATE.data.plans) {
+      const mv = measuredModelValue(p);
+      if (!mv) continue;
+      const values = mv.models.filter((m) => m.rankable)
+        .map((m) => ({ id: m.id, value: kind === "usd" ? creditUsd(m) : creditYield(p, m)?.tasks }))
+        .filter((m) => m.value > 0).sort((a, b) => a.value - b.value);
+      if (values.length < 2) continue;
+      const lo = values[0], hi = values[values.length - 1];
+      const ratio = hi.value / lo.value;
+      if (!widest || ratio > widest.ratio) {
+        widest = { p, mv, ratio, min: lo.value, max: hi.value, minModelId: lo.id, maxModelId: hi.id };
+      }
+    }
+    return widest;
   }
 
   const modelNameIn = (mv, id) => esc((mv.models.find((m) => m.id === id) || {}).displayName || id);
@@ -828,11 +839,11 @@
     const spreadNote = spread
       ? `<span>${t("tasks.models.spread", {
           plan: planText(spread.p),
-          ratio: mult(spread.mv.spread.tasks.ratio, 1),
-          min: num(spread.mv.spread.tasks.min, 1),
-          minModel: modelNameIn(spread.mv, spread.mv.spread.tasks.minModelId),
-          max: num(spread.mv.spread.tasks.max, 1),
-          maxModel: modelNameIn(spread.mv, spread.mv.spread.tasks.maxModelId),
+          ratio: mult(spread.ratio, 1),
+          min: num(spread.min, 1),
+          minModel: modelNameIn(spread.mv, spread.minModelId),
+          max: num(spread.max, 1),
+          maxModel: modelNameIn(spread.mv, spread.maxModelId),
         })}</span>`
       : "";
     const legendHtml = bestNote || spreadNote ? `<div class="chart-legend">${bestNote}${spreadNote}</div>` : "";
@@ -876,7 +887,7 @@
         const eff = getEffectivePrice(p);
         return mv.models
           .map((m) => {
-            const usdWeek = creditUsd(m);
+            const usdWeek = m.weeklyApiUsd;
             if (usdWeek == null || !isFinite(usdWeek)) return null;
             const monthlyUsd = usdWeek * weeks;
             const usdPerMTok = m.weeklyTokens ? usdWeek / (m.weeklyTokens / 1e6) : m.usdPerMTok;
@@ -910,11 +921,11 @@
     const spreadNote = spread
       ? `<span>${t("api.models.spread", {
           plan: planText(spread.p),
-          ratio: mult(spread.mv.spread.usd.ratio, 1),
-          min: usd(spread.mv.spread.usd.min, 0),
-          minModel: modelNameIn(spread.mv, spread.mv.spread.usd.minModelId),
-          max: usd(spread.mv.spread.usd.max, 0),
-          maxModel: modelNameIn(spread.mv, spread.mv.spread.usd.maxModelId),
+          ratio: mult(spread.ratio, 1),
+          min: usd(spread.min, 0),
+          minModel: modelNameIn(spread.mv, spread.minModelId),
+          max: usd(spread.max, 0),
+          maxModel: modelNameIn(spread.mv, spread.maxModelId),
         })}</span>`
       : "";
 
@@ -1407,6 +1418,12 @@
       return `<th class="num">${label}</th>`;
     }).join("");
 
+    const data = STATE.data;
+    const example = data.plans.find((p) => p.id === "claude") || data.plans[0];
+    const week = example.metrics.observed.weeklyApiUsd;
+    const benchmark = example.benchmarkModel;
+    const attempts = week / benchmark.costPerTaskUsd;
+    const steps = ["quotaRatio", "apiValue", "taskValue", "weighted", "efficiency", "modelValue", "resets"];
     const caveats = [
       "method.caveat.subjective",
       "method.caveat.local",
@@ -1448,13 +1465,14 @@
       <div class="meth-grid">
         <div class="meth-card">
           <h3>${t("method.title")}</h3>
-          <ul>
-            <li><strong>${t("method.quotaRatioLabel")}</strong> ${t("method.quotaRatio")}</li>
-            <li><strong>${t("method.apiValueLabel")}</strong> ${t("method.apiValue")}</li>
-            <li><strong>${t("method.taskValueLabel")}</strong> ${t("method.taskValue")}</li>
-            <li><strong>${t("method.modelValueLabel")}</strong> ${t("method.modelValue")}</li>
-            <li><strong>${t("method.resetsLabel")}</strong> ${t("method.resets")}</li>
-          </ul>
+          <ol class="method-steps">
+            ${steps.map((key) => `<li><strong>${t(`method.${key}Label`)}</strong>${t(`method.${key}`, { weeks: num(data.weeksPerMonth, 2) })}</li>`).join("")}
+          </ol>
+          <div class="method-example">
+            <strong>${t("method.example", { plan: planText(example) })}</strong>
+            <div>${t("method.exampleAttempts", { week: usd(week, 2), cost: usd(benchmark.costPerTaskUsd, 4), attempts: num(attempts, 3) })}</div>
+            <div>${t("method.exampleWeighted", { attempts: num(attempts, 3), score: pct(benchmark.scorePct, 2), weighted: num(attempts * benchmark.score, 2) })}</div>
+          </div>
         </div>
         <div class="meth-card">
           <h3>${t("method.caveatsTitle")}</h3>
@@ -1480,6 +1498,7 @@
     const controlsBar = document.getElementById("global-controls");
     const showControls = STATE.tab === "tasks" || STATE.tab === "api";
     controlsBar.hidden = !showControls;
+    document.getElementById("cache-group").hidden = STATE.tab !== "api";
     if (showControls) {
       document.getElementById("comparison-title").innerHTML =
         STATE.tab === "tasks" ? t("tasks.section.capacity") : t("api.section.value");
@@ -1597,15 +1616,24 @@
         // Fall back to ./data/latest.js when fetch is unavailable
       }
     }
-    if (!latest && window.__CODING_PLAN_DATA__) latest = window.__CODING_PLAN_DATA__;
-    if (!hist && window.__CODING_PLAN_HISTORY__) hist = window.__CODING_PLAN_HISTORY__;
+    // Never mix an old cached benchmark or history with a newer snapshot.
+    const current = (snapshot) => snapshot?.benchmark?.id === "aa-coding-agent-index" && Array.isArray(snapshot.plans) &&
+      snapshot.plans.every((p) => p.benchmarkModel?.slug?.includes("/") &&
+        (p.modelValue?.models || []).every((m) => !m.benchmark || m.benchmark.slug.includes("/")));
+    if (!current(latest)) {
+      latest = current(window.__CODING_PLAN_DATA__) ? window.__CODING_PLAN_DATA__ : null;
+      hist = null;
+    }
     if (!latest) {
       STATE.loadState = "missing";
       renderChrome();
       return;
     }
     STATE.data = latest;
-    STATE.history = Array.isArray(hist) ? hist : [];
+    const matching = (rows) => Array.isArray(rows) ? rows.filter((h) =>
+      h.benchmarkId === latest.benchmark.id && h.benchmarkFetchedAt === latest.benchmark.fetchedAt) : [];
+    STATE.history = matching(hist);
+    if (!STATE.history.length) STATE.history = matching(window.__CODING_PLAN_HISTORY__);
     STATE.loadState = "ready";
     renderChrome();
     renderActiveTab();
