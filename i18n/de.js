@@ -7,7 +7,7 @@ window.CPT_I18N.de = {
   "meta.description": "Jede Woche aktualisiert: ein persönlicher, subjektiver Test, wie großzügig 20-Dollar-Coding-Pläne mit dem jeweiligen Hauptmodell wirklich sind – Wochenlimits, 5-Stunden-Limits und offizielle Resets umgerechnet in Aufgaben des AA Coding Agent Index und offizielle API-Token-Preise, um zu sehen, welcher Plan sich mehr lohnt.",
 
   "header.title": "Coding-Plan-Wertvergleich",
-  "header.subtitle": "Wie viele Programmieraufgaben deckt ein Abo pro Woche ab? Vergleiche die Nutzung zu API-Preisen, schätze die Zahl der Versuche mit dem <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>Artificial Analysis Coding Agent Index</a> oder finde passende Abos und APIs für dein Budget.",
+  "header.subtitle": "Wie großzügig sind die 20-Dollar-Coding-Pläne wirklich? Wie viele 5-Stunden-Kontingente umfasst das wöchentliche Nutzungslimit tatsächlich? Auf Grundlage der tatsächlichen Nutzung wird das Kontingent in Aufgaben des <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>AA Coding Agent Index</a> und offizielle API-Token-Preise umgerechnet und wöchentlich aktualisiert. Sie können auch Ihr Budget und Ihre bestehenden Pläne eingeben, um eine passende Kombination aus Abos und APIs zu finden.",
   "header.noticeTitle": "Sehr subjektive Schätzungen.",
   "header.noticeBody": "Sie beruhen auf Aaricks Nutzung an einem Rechner und sind weder objektive Messwerte noch offizielle Limits.",
   "header.noticeCadence": "Wöchentlich aktualisiert.",

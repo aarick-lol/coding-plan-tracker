@@ -7,7 +7,7 @@ window.CPT_I18N.zh = {
   "meta.description": "每周更新：个人主观实测各家 20 刀档位 Coding Plan 主力模型——将每周限制、5 小时限制以及官方重置额度折算为 AA 编程智能体指数任务数和官网 API token 价格，长期跟踪，看看哪家更划算。",
 
   "header.title": "Coding Plan 性价比对比",
-  "header.subtitle": "一周的订阅额度能尝试多少道编程任务？把实际用量换算成 API 费用，再按 <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>Artificial Analysis Coding Agent Index</a> 的单任务成本估算。也可以输入预算，找出合适的订阅和 API 组合。",
+  "header.subtitle": "各家 20 刀档位的 Coding Plan 究竟有多慷慨？每家的周用量限制实际包括几次 5 小时用量？基于实际使用情况，把额度折算成 <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>AA 编程智能体指数（CAI）</a>任务数和官网 API token 价格，每周更新。也可以输入你的预算和现有 Plan，找出合适的订阅和 API 组合。",
   "header.noticeTitle": "个人估算，主观性很强。",
   "header.noticeBody": "数据仅来自 Aarick 在一台电脑上的使用记录，不代表客观测量结果或官方额度。",
   "header.noticeCadence": "每周更新。",
