@@ -306,7 +306,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // Tab 1: Task Value (FrontierCode 2.0)
+  // Tab 1: Task Value (AA Coding Agent Index)
   // -------------------------------------------------------------------------
   function renderTasksTab(container) {
     const data = STATE.data;
@@ -716,7 +716,7 @@
   const creditUsd = (m) =>
     STATE.cacheMode === "matched5m" && m.weeklyApiUsdMatched5m != null ? m.weeklyApiUsdMatched5m : m.weeklyApiUsd;
 
-  /** Expected FrontierCode tasks and solved yield for one full standard week of a model's quota. */
+  /** Expected Coding Agent Index tasks and solved yield for one full standard week of a model's quota. */
   function creditYield(plan, m) {
     const usdWeek = creditUsd(m);
     if (usdWeek == null || !isFinite(usdWeek) || !m.benchmark) return null;
@@ -776,7 +776,7 @@
     return ` · ${t("models.notRankedWide")}`;
   }
 
-  /** Integrated into Task value: per-model FrontierCode tasks (only models with measured task data). */
+  /** Integrated into Task value: per-model Coding Agent Index tasks (only models with measured task data). */
   function renderTaskModelsSection() {
     const entries = STATE.data.plans
       .flatMap((p) => {
@@ -951,7 +951,7 @@
   }
 
   // -------------------------------------------------------------------------
-  // Tab 4: Model Benchmarks (FrontierCode-AA 2.0)
+  // Tab 4: Model Benchmarks (AA Coding Agent Index)
   // -------------------------------------------------------------------------
   function renderBenchmarksTab(container) {
     const data = STATE.data;
@@ -964,26 +964,34 @@
     });
 
     // Scatter plot (SVG, log10 costPerTask vs scorePct)
-    const W = 860, H = 310;
+    const W = 860, H = 360;
     const pad = { l: 52, r: 28, t: 22, b: 42 };
     const pw = W - pad.l - pad.r;
     const ph = H - pad.t - pad.b;
 
-    const minCost = 1.0, maxCost = 55.0;
-    const minScore = 36, maxScore = 52;
+    // Axis bounds follow the data: log-scale cost, score padded to whole 5-point steps.
+    const costs = peers.map((m) => m.costPerTaskUsd).filter((c) => c > 0);
+    const scores = peers.map((m) => m.scorePct);
+    const COST_STEPS = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200];
+    const minCost = Math.max(...COST_STEPS.filter((v) => v <= Math.min(...costs) * 0.9).concat([COST_STEPS[0]]));
+    const maxCost = Math.min(...COST_STEPS.filter((v) => v >= Math.max(...costs) * 1.1).concat([COST_STEPS[COST_STEPS.length - 1]]));
+    const minScore = Math.floor((Math.min(...scores) - 2) / 5) * 5;
+    const maxScore = Math.ceil((Math.max(...scores) + 2) / 5) * 5;
     const xPos = (c) =>
       pad.l + ((Math.log10(Math.max(minCost, c)) - Math.log10(minCost)) / (Math.log10(maxCost) - Math.log10(minCost))) * pw;
     const yPos = (s) => pad.t + (1 - (s - minScore) / (maxScore - minScore)) * ph;
 
-    const xTicks = [1, 2, 5, 10, 20, 50];
-    const yTicks = [38, 42, 46, 50];
+    const xTicks = COST_STEPS.filter((v) => v >= minCost && v <= maxCost);
+    const yStep = maxScore - minScore > 30 ? 10 : 5;
+    const yTicks = [];
+    for (let v = minScore; v <= maxScore; v += yStep) yTicks.push(v);
 
     const gridSvg = [
       ...xTicks.map((tick) => {
         const x = xPos(tick);
         return `
           <line class="chart-gridline" x1="${x.toFixed(1)}" y1="${pad.t}" x2="${x.toFixed(1)}" y2="${H - pad.b}" />
-          <text class="chart-tick" x="${x.toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle">${usd(tick, 0)}</text>
+          <text class="chart-tick" x="${x.toFixed(1)}" y="${H - pad.b + 18}" text-anchor="middle">${usd(tick, tick < 1 ? 2 : 0)}</text>
         `;
       }),
       ...yTicks.map((tick) => {
@@ -997,15 +1005,14 @@
 
     // Label placement tweaks to avoid collisions
     const labelOffsets = {
-      "gpt-6-3-astra": [10, 4, "start"],
-      "gpt-6-2-astra-xhigh": [-10, -8, "end"],
-      "claude-fable-5-2": [-10, 4, "end"],
-      "claude-opus-5-5": [10, 4, "start"],
-      "gemini-4-neon": [10, 4, "start"],
-      "gpt-6-2-sol": [10, 4, "start"],
-      "claude-sonnet-5-5": [10, 4, "start"],
-      "gemini-4-carbon": [10, 4, "start"],
-      "gemini-4-hydrogen": [10, 4, "start"],
+      "antigravity-cli/gemini-4-neon/xhigh": [-12, -12, "end"],
+      "claude-code/claude-opus-5-5/max": [12, -12, "start"],
+      "codex/gpt-6-3-astra/max": [-14, 4, "end"],
+      "claude-code/claude-sonnet-5-5/max": [10, 4, "start"],
+      "antigravity-cli/gemini-4-carbon/high": [0, 18, "middle"],
+      "claude-code/claude-fable-5-2/max": [0, 18, "middle"],
+      "codex/gpt-6-2-astra/xhigh": [-10, 4, "end"],
+      "deepseek-harness/deepseek-v4-1-flash/max": [-10, 4, "end"],
     };
 
     const pointsSvg = peers
@@ -1016,7 +1023,7 @@
         const fill = tracked ? colorVar(colorBySlug[m.slug] || "chart-1") : "var(--chart-5)";
         const r = tracked ? 7 : 4.5;
         const [dx, dy, anchor] = labelOffsets[m.slug] || [9, 4, "start"];
-        const short = m.name.replace(/ \(.*\)$/, "");
+        const short = (m.model || m.name).replace(/ \(.*\)$/, "");
         const title = t("bench.pointTitle", {
           name: m.name,
           score: pct(m.scorePct, 1),
@@ -1053,7 +1060,7 @@
 
     const breakdownHtml = flagships
       .map((fm) => {
-        const cb = fm.benchmark.costBreakdownPerTaskUsd;
+        const cb = fm.benchmark.costBreakdownPerTaskUsd || { uncachedInput: 0, cacheRead: 0, output: fm.benchmark.costPerTaskUsd };
         return `
           <div class="breakdown-row">
             <div class="roi-name model-label">
@@ -1063,7 +1070,7 @@
             <div class="stacked-track">
               <span class="gridlines">${gridLines(cptInterior, cptMax)}</span>
               ${stackSeg(cb.cacheRead, t("bench.cacheRead"), "var(--cost-read)")}
-              ${stackSeg(cb.cacheWrite, t("bench.cacheWrite"), "var(--cost-write)")}
+              ${stackSeg(cb.uncachedInput, t("bench.uncachedInput"), "var(--cost-write)")}
               ${stackSeg(cb.output, t("bench.output"), "var(--cost-output)")}
             </div>
             <div class="roi-val">${t("bench.perTaskShort", { cost: usd(fm.benchmark.costPerTaskUsd, 2) })}</div>
@@ -1097,9 +1104,9 @@
           : `<span class="dot" style="background:var(--chart-5);opacity:0.45;margin-right:6px"></span>`;
         return `
           <tr class="${tracked ? "is-flagship" : ""}">
-            <td>${dot}${esc(m.name)}</td>
+            <td>${dot}${esc(m.model || m.name)}${m.effort ? ` <span class="plan-tier">${esc(m.effort)}</span>` : ""}</td>
+            <td>${esc(m.agent || "—")}</td>
             <td class="num">${pct(m.scorePct, 1)}</td>
-            <td class="num">${m.intelligenceIndex != null ? num(m.intelligenceIndex, 1) : "—"}</td>
             <td class="num">${usd(m.costPerTaskUsd, 2)}</td>
             <td class="num">${usd(m.costPerSolvedTaskUsd, 2)}</td>
             <td class="num">${fmtTokens(m.tokensPerTask.input)}</td>
@@ -1114,7 +1121,7 @@
       <section class="chart-section">
         <div class="section-label">
           <h2>${t("bench.section.scatter")}</h2>
-          <span class="section-sub">${t("bench.section.scatterSub", { n: int(data.benchmark.taskCount), harness: data.benchmark.harness || "Stirrup" })}</span>
+          <span class="section-sub">${t("bench.section.scatterSub", { n: int(data.benchmark.taskCount) })}</span>
         </div>
         <div class="surface-card">
           <div class="chart-box">
@@ -1138,7 +1145,7 @@
           <div class="chart-legend">
             <div class="legend">
               <span class="legend-item"><span class="swatch" style="background:var(--cost-read)"></span>${t("bench.cacheRead")}</span>
-              <span class="legend-item"><span class="swatch" style="background:var(--cost-write)"></span>${t("bench.cacheWrite")}</span>
+              <span class="legend-item"><span class="swatch" style="background:var(--cost-write)"></span>${t("bench.uncachedInput")}</span>
               <span class="legend-item"><span class="swatch" style="background:var(--cost-output)"></span>${t("bench.output")}</span>
             </div>
             <span>${tokenGap}</span>
@@ -1157,8 +1164,8 @@
               <thead>
                 <tr>
                   <th>${t("bench.th.model")}</th>
+                  <th>${t("bench.th.agent")}</th>
                   <th class="num">${t("bench.th.score")}</th>
-                  <th class="num">${t("bench.th.intel")}</th>
                   <th class="num">${t("bench.th.costTask")}</th>
                   <th class="num">${t("bench.th.costSolved")}</th>
                   <th class="num">${t("bench.th.inTask")}</th>

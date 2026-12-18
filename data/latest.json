@@ -1,16 +1,31 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-18T11:49:00Z",
+  "generatedAt": "2026-12-18T17:39:37Z",
   "weeksPerMonth": 4.35,
   "benchmark": {
-    "id": "frontiercode-2-0",
-    "name": "FrontierCode-AA 2.0",
+    "id": "aa-coding-agent-index",
+    "name": "Coding Agent Index",
     "provider": "Artificial Analysis",
-    "url": "https://artificialanalysis.ai/evaluations/frontiercode-2-0",
-    "taskCount": 132,
-    "attemptsPerTask": 3,
-    "harness": "Stirrup",
-    "fetchedAt": "2026-12-17T22:09:25Z",
+    "url": "https://artificialanalysis.ai/agents/coding-agents",
+    "taskCount": 322,
+    "components": [
+      {
+        "id": "frontierCode",
+        "name": "FrontierCode-AA 2.0",
+        "tasks": 132
+      },
+      {
+        "id": "sweAtlasQna",
+        "name": "SWE-Atlas-QnA-AA",
+        "tasks": 124
+      },
+      {
+        "id": "terminalBench",
+        "name": "Terminal-Bench 4.1",
+        "tasks": 66
+      }
+    ],
+    "fetchedAt": "2026-12-18T17:28:38Z",
     "fetchSource": "cache"
   },
   "flagshipModels": [
@@ -28,34 +43,38 @@
       },
       "pricingNotes": "Adaptive/extended thinking tokens billed as output; cache write 5m ($5/M) or 1h ($8/M).",
       "benchmark": {
-        "slug": "claude-opus-5-5",
-        "name": "Claude Opus 5.5 (max)",
+        "slug": "claude-code/claude-opus-5-5/max",
+        "name": "Claude Code · Claude Opus 5.5 (Max)",
+        "agent": "Claude Code",
+        "agentSlug": "claude-code",
+        "model": "Claude Opus 5.5",
+        "modelSlug": "claude-opus-5-5",
         "creator": "Anthropic",
         "effort": "max",
-        "releaseDate": "2026-09-22",
-        "score": 0.468989,
-        "scorePct": 46.9,
-        "intelligenceIndex": 59.12,
-        "costPerTaskUsd": 13.4552,
-        "costPerSolvedTaskUsd": 28.6897,
-        "evalTotalCostUsd": 1776.08,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 6.8138,
-          "cacheWrite": 2.6414,
-          "nonCacheInput": 0.0,
-          "reasoning": 2.801,
-          "answer": 1.1989,
-          "output": 3.9999
+        "isAgentDefault": true,
+        "score": 0.581586,
+        "scorePct": 58.16,
+        "componentScoresPct": {
+          "frontierCode": 43.97,
+          "sweAtlasQna": 65.86,
+          "terminalBench": 64.65
         },
+        "costPerTaskUsd": 12.6132,
+        "costPerSolvedTaskUsd": 21.6876,
         "tokensPerTask": {
-          "input": 34597349,
-          "cacheRead": 34069067,
-          "cacheWrite": 528282,
-          "output": 199997,
-          "reasoning": 140051,
-          "answer": 59945
+          "input": 15575000,
+          "cacheRead": 14950378,
+          "output": 310266
         },
-        "timePerTaskSec": 1747.1
+        "cacheHitRate": 0.952,
+        "stepsPerTask": 159.1,
+        "timePerTaskSec": 3919.2,
+        "costBreakdownPerTaskUsd": {
+          "uncachedInput": 2.6949,
+          "cacheRead": 3.2251,
+          "output": 6.6932,
+          "estimated": true
+        }
       }
     },
     {
@@ -71,34 +90,38 @@
       },
       "pricingNotes": "Standard tier (<=272k input context; Codex window is 258.4k). >272k tier is $16/$60.",
       "benchmark": {
-        "slug": "gpt-6-3-astra",
-        "name": "GPT-6.3 Astra (max)",
+        "slug": "codex/gpt-6-3-astra/max",
+        "name": "Codex · GPT-6.3 Astra (Max)",
+        "agent": "Codex",
+        "agentSlug": "codex",
+        "model": "GPT-6.3 Astra",
+        "modelSlug": "gpt-6-3-astra",
         "creator": "OpenAI",
         "effort": "max",
-        "releaseDate": "2026-12-11",
-        "score": 0.48362,
-        "scorePct": 48.36,
-        "intelligenceIndex": 64.03,
-        "costPerTaskUsd": 7.7813,
-        "costPerSolvedTaskUsd": 16.0897,
-        "evalTotalCostUsd": 1027.13,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 2.9762,
-          "cacheWrite": 2.4734,
-          "nonCacheInput": 0.0,
-          "reasoning": 1.6755,
-          "answer": 0.6561,
-          "output": 2.3316
+        "isAgentDefault": true,
+        "score": 0.552876,
+        "scorePct": 55.29,
+        "componentScoresPct": {
+          "frontierCode": 44.59,
+          "sweAtlasQna": 55.11,
+          "terminalBench": 66.16
         },
+        "costPerTaskUsd": 6.1972,
+        "costPerSolvedTaskUsd": 11.209,
         "tokensPerTask": {
-          "input": 7687867,
-          "cacheRead": 7440524,
-          "cacheWrite": 247343,
-          "output": 58291,
-          "reasoning": 41888,
-          "answer": 16403
+          "input": 6540803,
+          "cacheRead": 6351119,
+          "output": 36582
         },
-        "timePerTaskSec": 982.2
+        "cacheHitRate": 0.971,
+        "stepsPerTask": 90.2,
+        "timePerTaskSec": 1360.3,
+        "costBreakdownPerTaskUsd": {
+          "uncachedInput": 1.7033,
+          "cacheRead": 2.8515,
+          "output": 1.6424,
+          "estimated": true
+        }
       }
     },
     {
@@ -114,315 +137,417 @@
       },
       "pricingNotes": "Standard tier; thinking tokens included in output; no separate cache-write surcharge.",
       "benchmark": {
-        "slug": "gemini-4-neon",
-        "name": "Gemini 4 Neon (xhigh)",
+        "slug": "antigravity-cli/gemini-4-neon/xhigh",
+        "name": "Antigravity CLI · Gemini 4 Neon (Xhigh)",
+        "agent": "Antigravity CLI",
+        "agentSlug": "antigravity-cli",
+        "model": "Gemini 4 Neon",
+        "modelSlug": "gemini-4-neon",
         "creator": "Google",
         "effort": "xhigh",
-        "releaseDate": "2026-11-18",
-        "score": 0.444105,
-        "scorePct": 44.41,
-        "intelligenceIndex": 61.55,
-        "costPerTaskUsd": 8.6481,
-        "costPerSolvedTaskUsd": 19.4732,
-        "evalTotalCostUsd": 1141.55,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 2.5886,
-          "cacheWrite": 4.0048,
-          "nonCacheInput": 0.0,
-          "reasoning": 1.5078,
-          "answer": 0.547,
-          "output": 2.0548
+        "isAgentDefault": true,
+        "score": 0.586396,
+        "scorePct": 58.64,
+        "componentScoresPct": {
+          "frontierCode": 43.03,
+          "sweAtlasQna": 67.74,
+          "terminalBench": 65.15
         },
+        "costPerTaskUsd": 6.8603,
+        "costPerSolvedTaskUsd": 11.6991,
         "tokensPerTask": {
-          "input": 18592029,
-          "cacheRead": 17257091,
-          "cacheWrite": 1334938,
-          "output": 136984,
-          "reasoning": 100520,
-          "answer": 36464
+          "input": 13722991,
+          "cacheRead": 13238342,
+          "output": 125640
         },
-        "timePerTaskSec": 1126.8
+        "cacheHitRate": 0.952,
+        "stepsPerTask": 177.1,
+        "timePerTaskSec": 1829.1,
+        "costBreakdownPerTaskUsd": {
+          "uncachedInput": 1.8734,
+          "cacheRead": 2.5586,
+          "output": 2.4283,
+          "estimated": true
+        }
       }
     }
   ],
   "peerModels": [
     {
-      "slug": "claude-fable-5-2",
-      "name": "Claude Fable 5.2 (max)",
+      "slug": "claude-code/claude-fable-5-2/max",
+      "name": "Claude Code · Claude Fable 5.2 (Max)",
+      "agent": "Claude Code",
+      "agentSlug": "claude-code",
+      "model": "Claude Fable 5.2",
+      "modelSlug": "claude-fable-5-2",
       "creator": "Anthropic",
       "effort": "max",
-      "releaseDate": "2026-11-09",
-      "score": 0.487597,
-      "scorePct": 48.76,
-      "intelligenceIndex": 64.77,
-      "costPerTaskUsd": 43.3741,
-      "costPerSolvedTaskUsd": 88.9547,
-      "evalTotalCostUsd": 5725.38,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 14.4395,
-        "cacheWrite": 12.1418,
-        "nonCacheInput": 0.0,
-        "reasoning": 12.4,
-        "answer": 4.3927,
-        "output": 16.7927
+      "isAgentDefault": false,
+      "score": 0.557395,
+      "scorePct": 55.74,
+      "componentScoresPct": {
+        "frontierCode": 43.6,
+        "sweAtlasQna": 60.48,
+        "terminalBench": 63.13
       },
+      "costPerTaskUsd": 44.2245,
+      "costPerSolvedTaskUsd": 79.3413,
       "tokensPerTask": {
-        "input": 73411766,
-        "cacheRead": 72197581,
-        "cacheWrite": 1214185,
-        "output": 419818,
-        "reasoning": 310001,
-        "answer": 109817
+        "input": 23403676,
+        "cacheRead": 22120888,
+        "output": 627397
       },
-      "timePerTaskSec": 3855.2,
+      "cacheHitRate": 0.934,
+      "stepsPerTask": 214.4,
+      "timePerTaskSec": 7767.6,
       "isTrackedFlagship": false
     },
     {
-      "slug": "gpt-6-3-astra",
-      "name": "GPT-6.3 Astra (max)",
-      "creator": "OpenAI",
+      "slug": "claude-code/claude-opus-5-5/max",
+      "name": "Claude Code · Claude Opus 5.5 (Max)",
+      "agent": "Claude Code",
+      "agentSlug": "claude-code",
+      "model": "Claude Opus 5.5",
+      "modelSlug": "claude-opus-5-5",
+      "creator": "Anthropic",
       "effort": "max",
-      "releaseDate": "2026-12-11",
-      "score": 0.48362,
-      "scorePct": 48.36,
-      "intelligenceIndex": 64.03,
-      "costPerTaskUsd": 7.7813,
-      "costPerSolvedTaskUsd": 16.0897,
-      "evalTotalCostUsd": 1027.13,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 2.9762,
-        "cacheWrite": 2.4734,
-        "nonCacheInput": 0.0,
-        "reasoning": 1.6755,
-        "answer": 0.6561,
-        "output": 2.3316
+      "isAgentDefault": true,
+      "score": 0.581586,
+      "scorePct": 58.16,
+      "componentScoresPct": {
+        "frontierCode": 43.97,
+        "sweAtlasQna": 65.86,
+        "terminalBench": 64.65
       },
+      "costPerTaskUsd": 12.6132,
+      "costPerSolvedTaskUsd": 21.6876,
       "tokensPerTask": {
-        "input": 7687867,
-        "cacheRead": 7440524,
-        "cacheWrite": 247343,
-        "output": 58291,
-        "reasoning": 41888,
-        "answer": 16403
+        "input": 15575000,
+        "cacheRead": 14950378,
+        "output": 310266
       },
-      "timePerTaskSec": 982.2,
+      "cacheHitRate": 0.952,
+      "stepsPerTask": 159.1,
+      "timePerTaskSec": 3919.2,
       "isTrackedFlagship": true
     },
     {
-      "slug": "gpt-6-2-astra-xhigh",
-      "name": "GPT-6.2 Astra (xhigh)",
+      "slug": "claude-code/claude-sonnet-5-5/max",
+      "name": "Claude Code · Claude Sonnet 5.5 (Max)",
+      "agent": "Claude Code",
+      "agentSlug": "claude-code",
+      "model": "Claude Sonnet 5.5",
+      "modelSlug": "claude-sonnet-5-5",
+      "creator": "Anthropic",
+      "effort": "max",
+      "isAgentDefault": true,
+      "score": 0.563315,
+      "scorePct": 56.33,
+      "componentScoresPct": {
+        "frontierCode": 39.09,
+        "sweAtlasQna": 64.25,
+        "terminalBench": 65.66
+      },
+      "costPerTaskUsd": 11.3986,
+      "costPerSolvedTaskUsd": 20.2348,
+      "tokensPerTask": {
+        "input": 25811986,
+        "cacheRead": 24752278,
+        "output": 553839
+      },
+      "cacheHitRate": 0.952,
+      "stepsPerTask": 249.4,
+      "timePerTaskSec": 5207.3,
+      "isTrackedFlagship": false
+    },
+    {
+      "slug": "codex/gpt-6-3-astra/max",
+      "name": "Codex · GPT-6.3 Astra (Max)",
+      "agent": "Codex",
+      "agentSlug": "codex",
+      "model": "GPT-6.3 Astra",
+      "modelSlug": "gpt-6-3-astra",
+      "creator": "OpenAI",
+      "effort": "max",
+      "isAgentDefault": true,
+      "score": 0.552876,
+      "scorePct": 55.29,
+      "componentScoresPct": {
+        "frontierCode": 44.59,
+        "sweAtlasQna": 55.11,
+        "terminalBench": 66.16
+      },
+      "costPerTaskUsd": 6.1972,
+      "costPerSolvedTaskUsd": 11.209,
+      "tokensPerTask": {
+        "input": 6540803,
+        "cacheRead": 6351119,
+        "output": 36582
+      },
+      "cacheHitRate": 0.971,
+      "stepsPerTask": 90.2,
+      "timePerTaskSec": 1360.3,
+      "isTrackedFlagship": true
+    },
+    {
+      "slug": "codex/gpt-6-2-astra/xhigh",
+      "name": "Codex · GPT-6.2 Astra (Xhigh)",
+      "agent": "Codex",
+      "agentSlug": "codex",
+      "model": "GPT-6.2 Astra",
+      "modelSlug": "gpt-6-2-astra",
       "creator": "OpenAI",
       "effort": "xhigh",
-      "releaseDate": "2026-11-17",
-      "score": 0.489513,
-      "scorePct": 48.95,
-      "intelligenceIndex": 61.76,
-      "costPerTaskUsd": 3.7483,
-      "costPerSolvedTaskUsd": 7.6572,
-      "evalTotalCostUsd": 494.77,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 1.2862,
-        "cacheWrite": 1.4007,
-        "nonCacheInput": 0.0,
-        "reasoning": 0.5872,
-        "answer": 0.4743,
-        "output": 1.0614
+      "isAgentDefault": false,
+      "score": 0.531212,
+      "scorePct": 53.12,
+      "componentScoresPct": {
+        "frontierCode": 43.48,
+        "sweAtlasQna": 53.76,
+        "terminalBench": 62.12
       },
+      "costPerTaskUsd": 3.1979,
+      "costPerSolvedTaskUsd": 6.02,
       "tokensPerTask": {
-        "input": 3355451,
-        "cacheRead": 3215380,
-        "cacheWrite": 140070,
-        "output": 26536,
-        "reasoning": 14680,
-        "answer": 11856
+        "input": 3066136,
+        "cacheRead": 2959622,
+        "output": 21474
       },
-      "timePerTaskSec": 522.4,
+      "cacheHitRate": 0.945,
+      "stepsPerTask": 45.0,
+      "timePerTaskSec": 992.4,
       "isTrackedFlagship": false
     },
     {
-      "slug": "claude-opus-5-5",
-      "name": "Claude Opus 5.5 (max)",
-      "creator": "Anthropic",
+      "slug": "codex/gpt-6-2-sol/max",
+      "name": "Codex · GPT-6.2 Sol (Max)",
+      "agent": "Codex",
+      "agentSlug": "codex",
+      "model": "GPT-6.2 Sol",
+      "modelSlug": "gpt-6-2-sol",
+      "creator": "OpenAI",
       "effort": "max",
-      "releaseDate": "2026-09-22",
-      "score": 0.468989,
-      "scorePct": 46.9,
-      "intelligenceIndex": 59.12,
-      "costPerTaskUsd": 13.4552,
-      "costPerSolvedTaskUsd": 28.6897,
-      "evalTotalCostUsd": 1776.08,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 6.8138,
-        "cacheWrite": 2.6414,
-        "nonCacheInput": 0.0,
-        "reasoning": 2.801,
-        "answer": 1.1989,
-        "output": 3.9999
+      "isAgentDefault": false,
+      "score": 0.486171,
+      "scorePct": 48.62,
+      "componentScoresPct": {
+        "frontierCode": 41.53,
+        "sweAtlasQna": 46.24,
+        "terminalBench": 58.08
       },
+      "costPerTaskUsd": 1.2157,
+      "costPerSolvedTaskUsd": 2.5006,
       "tokensPerTask": {
-        "input": 34597349,
-        "cacheRead": 34069067,
-        "cacheWrite": 528282,
-        "output": 199997,
-        "reasoning": 140051,
-        "answer": 59945
+        "input": 4214507,
+        "cacheRead": 4078420,
+        "output": 40415
       },
-      "timePerTaskSec": 1747.1,
-      "isTrackedFlagship": true
+      "cacheHitRate": 0.946,
+      "stepsPerTask": 45.1,
+      "timePerTaskSec": 1051.4,
+      "isTrackedFlagship": false
     },
     {
-      "slug": "gemini-4-neon",
-      "name": "Gemini 4 Neon (xhigh)",
+      "slug": "antigravity-cli/gemini-4-neon/xhigh",
+      "name": "Antigravity CLI · Gemini 4 Neon (Xhigh)",
+      "agent": "Antigravity CLI",
+      "agentSlug": "antigravity-cli",
+      "model": "Gemini 4 Neon",
+      "modelSlug": "gemini-4-neon",
       "creator": "Google",
       "effort": "xhigh",
-      "releaseDate": "2026-11-18",
-      "score": 0.444105,
-      "scorePct": 44.41,
-      "intelligenceIndex": 61.55,
-      "costPerTaskUsd": 8.6481,
-      "costPerSolvedTaskUsd": 19.4732,
-      "evalTotalCostUsd": 1141.55,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 2.5886,
-        "cacheWrite": 4.0048,
-        "nonCacheInput": 0.0,
-        "reasoning": 1.5078,
-        "answer": 0.547,
-        "output": 2.0548
+      "isAgentDefault": true,
+      "score": 0.586396,
+      "scorePct": 58.64,
+      "componentScoresPct": {
+        "frontierCode": 43.03,
+        "sweAtlasQna": 67.74,
+        "terminalBench": 65.15
       },
+      "costPerTaskUsd": 6.8603,
+      "costPerSolvedTaskUsd": 11.6991,
       "tokensPerTask": {
-        "input": 18592029,
-        "cacheRead": 17257091,
-        "cacheWrite": 1334938,
-        "output": 136984,
-        "reasoning": 100520,
-        "answer": 36464
+        "input": 13722991,
+        "cacheRead": 13238342,
+        "output": 125640
       },
-      "timePerTaskSec": 1126.8,
+      "cacheHitRate": 0.952,
+      "stepsPerTask": 177.1,
+      "timePerTaskSec": 1829.1,
       "isTrackedFlagship": true
     },
     {
-      "slug": "gpt-6-2-sol",
-      "name": "GPT-6.2 Sol (max)",
-      "creator": "OpenAI",
-      "effort": "max",
-      "releaseDate": "2026-11-17",
-      "score": 0.443798,
-      "scorePct": 44.38,
-      "intelligenceIndex": 57.26,
-      "costPerTaskUsd": 1.2978,
-      "costPerSolvedTaskUsd": 2.9242,
-      "evalTotalCostUsd": 171.3,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 0.4391,
-        "cacheWrite": 0.4532,
-        "nonCacheInput": 0.0,
-        "reasoning": 0.2437,
-        "answer": 0.1617,
-        "output": 0.4054
-      },
-      "tokensPerTask": {
-        "input": 4572593,
-        "cacheRead": 4391315,
-        "cacheWrite": 181278,
-        "output": 40543,
-        "reasoning": 24373,
-        "answer": 16170
-      },
-      "timePerTaskSec": 616.5,
-      "isTrackedFlagship": false
-    },
-    {
-      "slug": "claude-sonnet-5-5",
-      "name": "Claude Sonnet 5.5 (max)",
-      "creator": "Anthropic",
-      "effort": "max",
-      "releaseDate": "2026-09-28",
-      "score": 0.41935,
-      "scorePct": 41.94,
-      "intelligenceIndex": 54.73,
-      "costPerTaskUsd": 11.5575,
-      "costPerSolvedTaskUsd": 27.5605,
-      "evalTotalCostUsd": 1525.59,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 5.5812,
-        "cacheWrite": 2.8165,
-        "nonCacheInput": 0.0,
-        "reasoning": 2.2714,
-        "answer": 0.8884,
-        "output": 3.1599
-      },
-      "tokensPerTask": {
-        "input": 56938512,
-        "cacheRead": 55811924,
-        "cacheWrite": 1126588,
-        "output": 315985,
-        "reasoning": 227141,
-        "answer": 88844
-      },
-      "timePerTaskSec": 2111.8,
-      "isTrackedFlagship": false
-    },
-    {
-      "slug": "gemini-4-carbon",
-      "name": "Gemini 4 Carbon (high)",
+      "slug": "antigravity-cli/gemini-4-carbon/high",
+      "name": "Antigravity CLI · Gemini 4 Carbon (High)",
+      "agent": "Antigravity CLI",
+      "agentSlug": "antigravity-cli",
+      "model": "Gemini 4 Carbon",
+      "modelSlug": "gemini-4-carbon",
       "creator": "Google",
       "effort": "high",
-      "releaseDate": "2026-10-28",
-      "score": 0.405606,
-      "scorePct": 40.56,
-      "intelligenceIndex": 60.13,
-      "costPerTaskUsd": 12.0182,
-      "costPerSolvedTaskUsd": 29.6303,
-      "evalTotalCostUsd": 1586.41,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 3.7218,
-        "cacheWrite": 5.7411,
-        "nonCacheInput": 0.0,
-        "reasoning": 1.8962,
-        "answer": 0.6592,
-        "output": 2.5554
+      "isAgentDefault": false,
+      "score": 0.554659,
+      "scorePct": 55.47,
+      "componentScoresPct": {
+        "frontierCode": 38.04,
+        "sweAtlasQna": 63.71,
+        "terminalBench": 64.65
       },
+      "costPerTaskUsd": 9.7501,
+      "costPerSolvedTaskUsd": 17.5785,
       "tokensPerTask": {
-        "input": 20044172,
-        "cacheRead": 18608901,
-        "cacheWrite": 1435270,
-        "output": 127768,
-        "reasoning": 94809,
-        "answer": 32959
+        "input": 15310827,
+        "cacheRead": 14706351,
+        "output": 120460
       },
-      "timePerTaskSec": 1514.7,
+      "cacheHitRate": 0.948,
+      "stepsPerTask": 186.2,
+      "timePerTaskSec": 2015.5,
       "isTrackedFlagship": false
     },
     {
-      "slug": "gemini-4-hydrogen",
-      "name": "Gemini 4 Hydrogen (xhigh)",
+      "slug": "antigravity-cli/gemini-4-hydrogen/xhigh",
+      "name": "Antigravity CLI · Gemini 4 Hydrogen (Xhigh)",
+      "agent": "Antigravity CLI",
+      "agentSlug": "antigravity-cli",
+      "model": "Gemini 4 Hydrogen",
+      "modelSlug": "gemini-4-hydrogen",
       "creator": "Google",
       "effort": "xhigh",
-      "releaseDate": "2026-11-12",
-      "score": 0.389592,
-      "scorePct": 38.96,
-      "intelligenceIndex": 54.07,
-      "costPerTaskUsd": 4.4652,
-      "costPerSolvedTaskUsd": 11.4611,
-      "evalTotalCostUsd": 589.4,
-      "costBreakdownPerTaskUsd": {
-        "cacheRead": 2.0373,
-        "cacheWrite": 1.258,
-        "nonCacheInput": 0.0,
-        "reasoning": 0.8916,
-        "answer": 0.2784,
-        "output": 1.17
+      "isAgentDefault": true,
+      "score": 0.523167,
+      "scorePct": 52.32,
+      "componentScoresPct": {
+        "frontierCode": 36.63,
+        "sweAtlasQna": 60.22,
+        "terminalBench": 60.1
       },
+      "costPerTaskUsd": 4.4528,
+      "costPerSolvedTaskUsd": 8.5112,
       "tokensPerTask": {
-        "input": 28002091,
-        "cacheRead": 27163457,
-        "cacheWrite": 838634,
-        "output": 155994,
-        "reasoning": 118880,
-        "answer": 37114
+        "input": 18337891,
+        "cacheRead": 17238396,
+        "output": 199053
       },
-      "timePerTaskSec": 795.4,
+      "cacheHitRate": 0.933,
+      "stepsPerTask": 405.5,
+      "timePerTaskSec": 1926.3,
+      "isTrackedFlagship": false
+    },
+    {
+      "slug": "deepseek-harness/deepseek-v4-1-flash/max",
+      "name": "DeepSeek Harness · DeepSeek V4.1 Flash 1214 (Max)",
+      "agent": "DeepSeek Harness",
+      "agentSlug": "deepseek-harness",
+      "model": "DeepSeek V4.1 Flash 1214",
+      "modelSlug": "deepseek-v4-1-flash",
+      "creator": "DeepSeek",
+      "effort": "max",
+      "isAgentDefault": true,
+      "score": 0.489892,
+      "scorePct": 48.99,
+      "componentScoresPct": {
+        "frontierCode": 29.49,
+        "sweAtlasQna": 63.44,
+        "terminalBench": 54.04
+      },
+      "costPerTaskUsd": 0.4342,
+      "costPerSolvedTaskUsd": 0.8863,
+      "tokensPerTask": {
+        "input": 15565813,
+        "cacheRead": 15137709,
+        "output": 130743
+      },
+      "cacheHitRate": 0.971,
+      "stepsPerTask": 78.7,
+      "timePerTaskSec": 1162.7,
+      "isTrackedFlagship": false
+    },
+    {
+      "slug": "kimi-code-cli/kimi-k3-1-pro/max",
+      "name": "Kimi Code CLI · Kimi K3.1 Pro (Max)",
+      "agent": "Kimi Code CLI",
+      "agentSlug": "kimi-code-cli",
+      "model": "Kimi K3.1 Pro",
+      "modelSlug": "kimi-k3-1-pro",
+      "creator": "Kimi",
+      "effort": "max",
+      "isAgentDefault": true,
+      "score": 0.48638,
+      "scorePct": 48.64,
+      "componentScoresPct": {
+        "frontierCode": 22.02,
+        "sweAtlasQna": 56.72,
+        "terminalBench": 67.17
+      },
+      "costPerTaskUsd": 2.9446,
+      "costPerSolvedTaskUsd": 6.0542,
+      "tokensPerTask": {
+        "input": 8846013,
+        "cacheRead": 8619521,
+        "output": 47447
+      },
+      "cacheHitRate": 0.958,
+      "stepsPerTask": 185.2,
+      "timePerTaskSec": 2508.5,
+      "isTrackedFlagship": false
+    },
+    {
+      "slug": "opencode/glm-5-3/max",
+      "name": "Opencode · GLM-5.3 (Max)",
+      "agent": "Opencode",
+      "agentSlug": "opencode",
+      "model": "GLM-5.3",
+      "modelSlug": "glm-5-3",
+      "creator": "Z.ai",
+      "effort": "max",
+      "isAgentDefault": true,
+      "score": 0.401176,
+      "scorePct": 40.12,
+      "componentScoresPct": {
+        "frontierCode": 21.35,
+        "sweAtlasQna": 58.6,
+        "terminalBench": 40.4
+      },
+      "costPerTaskUsd": 5.4091,
+      "costPerSolvedTaskUsd": 13.483,
+      "tokensPerTask": {
+        "input": 17617324,
+        "cacheRead": 17317494,
+        "output": 115366
+      },
+      "cacheHitRate": 0.966,
+      "stepsPerTask": 114.0,
+      "timePerTaskSec": 3167.2,
+      "isTrackedFlagship": false
+    },
+    {
+      "slug": "muse-code/muse-ember-1-1/max",
+      "name": "Muse Code · Muse Ember 1.1 (Max)",
+      "agent": "Muse Code",
+      "agentSlug": "muse-code",
+      "model": "Muse Ember 1.1",
+      "modelSlug": "muse-ember-1-1",
+      "creator": "Meta",
+      "effort": "max",
+      "isAgentDefault": true,
+      "score": 0.459441,
+      "scorePct": 45.94,
+      "componentScoresPct": {
+        "frontierCode": 27.55,
+        "sweAtlasQna": 61.29,
+        "terminalBench": 48.99
+      },
+      "costPerTaskUsd": 0.0774,
+      "costPerSolvedTaskUsd": 0.1685,
+      "tokensPerTask": {
+        "input": 12810774,
+        "cacheRead": 12541640,
+        "output": 71451
+      },
+      "cacheHitRate": 0.968,
+      "stepsPerTask": 172.9,
+      "timePerTaskSec": 1219.8,
       "isTrackedFlagship": false
     }
   ],
@@ -449,34 +574,32 @@
         "output": 20.0
       },
       "benchmarkModel": {
-        "slug": "claude-opus-5-5",
-        "name": "Claude Opus 5.5 (max)",
+        "slug": "claude-code/claude-opus-5-5/max",
+        "name": "Claude Code · Claude Opus 5.5 (Max)",
+        "agent": "Claude Code",
+        "agentSlug": "claude-code",
+        "model": "Claude Opus 5.5",
+        "modelSlug": "claude-opus-5-5",
         "creator": "Anthropic",
         "effort": "max",
-        "releaseDate": "2026-09-22",
-        "score": 0.468989,
-        "scorePct": 46.9,
-        "intelligenceIndex": 59.12,
-        "costPerTaskUsd": 13.4552,
-        "costPerSolvedTaskUsd": 28.6897,
-        "evalTotalCostUsd": 1776.08,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 6.8138,
-          "cacheWrite": 2.6414,
-          "nonCacheInput": 0.0,
-          "reasoning": 2.801,
-          "answer": 1.1989,
-          "output": 3.9999
+        "isAgentDefault": true,
+        "score": 0.581586,
+        "scorePct": 58.16,
+        "componentScoresPct": {
+          "frontierCode": 43.97,
+          "sweAtlasQna": 65.86,
+          "terminalBench": 64.65
         },
+        "costPerTaskUsd": 12.6132,
+        "costPerSolvedTaskUsd": 21.6876,
         "tokensPerTask": {
-          "input": 34597349,
-          "cacheRead": 34069067,
-          "cacheWrite": 528282,
-          "output": 199997,
-          "reasoning": 140051,
-          "answer": 59945
+          "input": 15575000,
+          "cacheRead": 14950378,
+          "output": 310266
         },
-        "timePerTaskSec": 1747.1
+        "cacheHitRate": 0.952,
+        "stepsPerTask": 159.1,
+        "timePerTaskSec": 3919.2
       },
       "quota": {
         "weeklyTo5hRatio": 6.09,
@@ -498,16 +621,16 @@
           "monthlyApiUsd": 1129.0,
           "apiMultiplierMonthly": 45.2,
           "apiMultiplierAnnual": 56.4,
-          "full5hTasks": 3.17,
-          "weeklyTasks": 19.3,
-          "monthlyTasks": 83.9,
-          "expectedSolvedWeekly": 9.05,
-          "expectedSolvedMonthly": 39.3,
-          "tasksPerDollarMonthly": 3.36,
-          "tasksPerDollarAnnual": 4.19,
-          "solvedPerDollarMonthly": 1.57,
-          "effectiveUsdPerTaskMonthly": 0.3,
-          "effectiveUsdPerTaskAnnual": 0.24,
+          "full5hTasks": 3.38,
+          "weeklyTasks": 20.6,
+          "monthlyTasks": 89.5,
+          "expectedSolvedWeekly": 11.97,
+          "expectedSolvedMonthly": 52.0,
+          "tasksPerDollarMonthly": 3.58,
+          "tasksPerDollarAnnual": 4.47,
+          "solvedPerDollarMonthly": 2.08,
+          "effectiveUsdPerTaskMonthly": 0.28,
+          "effectiveUsdPerTaskAnnual": 0.22,
           "weeklyTo5hRatio": 6.09
         },
         "matched5m": {
@@ -517,16 +640,16 @@
           "monthlyApiUsd": 995.0,
           "apiMultiplierMonthly": 39.8,
           "apiMultiplierAnnual": 49.8,
-          "full5hTasks": 2.79,
-          "weeklyTasks": 17.0,
-          "monthlyTasks": 74.0,
-          "expectedSolvedWeekly": 7.97,
-          "expectedSolvedMonthly": 34.7,
-          "tasksPerDollarMonthly": 2.96,
-          "tasksPerDollarAnnual": 3.7,
-          "solvedPerDollarMonthly": 1.39,
-          "effectiveUsdPerTaskMonthly": 0.34,
-          "effectiveUsdPerTaskAnnual": 0.27,
+          "full5hTasks": 2.97,
+          "weeklyTasks": 18.1,
+          "monthlyTasks": 78.9,
+          "expectedSolvedWeekly": 10.55,
+          "expectedSolvedMonthly": 45.9,
+          "tasksPerDollarMonthly": 3.16,
+          "tasksPerDollarAnnual": 3.95,
+          "solvedPerDollarMonthly": 1.84,
+          "effectiveUsdPerTaskMonthly": 0.32,
+          "effectiveUsdPerTaskAnnual": 0.25,
           "weeklyTo5hRatio": 6.09
         }
       },
@@ -638,34 +761,32 @@
         "output": 40.0
       },
       "benchmarkModel": {
-        "slug": "gpt-6-3-astra",
-        "name": "GPT-6.3 Astra (max)",
+        "slug": "codex/gpt-6-3-astra/max",
+        "name": "Codex · GPT-6.3 Astra (Max)",
+        "agent": "Codex",
+        "agentSlug": "codex",
+        "model": "GPT-6.3 Astra",
+        "modelSlug": "gpt-6-3-astra",
         "creator": "OpenAI",
         "effort": "max",
-        "releaseDate": "2026-12-11",
-        "score": 0.48362,
-        "scorePct": 48.36,
-        "intelligenceIndex": 64.03,
-        "costPerTaskUsd": 7.7813,
-        "costPerSolvedTaskUsd": 16.0897,
-        "evalTotalCostUsd": 1027.13,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 2.9762,
-          "cacheWrite": 2.4734,
-          "nonCacheInput": 0.0,
-          "reasoning": 1.6755,
-          "answer": 0.6561,
-          "output": 2.3316
+        "isAgentDefault": true,
+        "score": 0.552876,
+        "scorePct": 55.29,
+        "componentScoresPct": {
+          "frontierCode": 44.59,
+          "sweAtlasQna": 55.11,
+          "terminalBench": 66.16
         },
+        "costPerTaskUsd": 6.1972,
+        "costPerSolvedTaskUsd": 11.209,
         "tokensPerTask": {
-          "input": 7687867,
-          "cacheRead": 7440524,
-          "cacheWrite": 247343,
-          "output": 58291,
-          "reasoning": 41888,
-          "answer": 16403
+          "input": 6540803,
+          "cacheRead": 6351119,
+          "output": 36582
         },
-        "timePerTaskSec": 982.2
+        "cacheHitRate": 0.971,
+        "stepsPerTask": 90.2,
+        "timePerTaskSec": 1360.3
       },
       "quota": {
         "weeklyTo5hRatio": 6.39,
@@ -687,16 +808,16 @@
           "monthlyApiUsd": 495.0,
           "apiMultiplierMonthly": 19.8,
           "apiMultiplierAnnual": 24.8,
-          "full5hTasks": 2.29,
-          "weeklyTasks": 14.6,
-          "monthlyTasks": 63.7,
-          "expectedSolvedWeekly": 7.08,
-          "expectedSolvedMonthly": 30.8,
-          "tasksPerDollarMonthly": 2.55,
-          "tasksPerDollarAnnual": 3.18,
-          "solvedPerDollarMonthly": 1.23,
-          "effectiveUsdPerTaskMonthly": 0.39,
-          "effectiveUsdPerTaskAnnual": 0.31,
+          "full5hTasks": 2.87,
+          "weeklyTasks": 18.4,
+          "monthlyTasks": 79.9,
+          "expectedSolvedWeekly": 10.16,
+          "expectedSolvedMonthly": 44.2,
+          "tasksPerDollarMonthly": 3.2,
+          "tasksPerDollarAnnual": 4.0,
+          "solvedPerDollarMonthly": 1.77,
+          "effectiveUsdPerTaskMonthly": 0.31,
+          "effectiveUsdPerTaskAnnual": 0.25,
           "weeklyTo5hRatio": 6.39
         },
         "matched5m": null
@@ -811,34 +932,32 @@
         "output": 40.0
       },
       "benchmarkModel": {
-        "slug": "gpt-6-3-astra",
-        "name": "GPT-6.3 Astra (max)",
+        "slug": "codex/gpt-6-3-astra/max",
+        "name": "Codex · GPT-6.3 Astra (Max)",
+        "agent": "Codex",
+        "agentSlug": "codex",
+        "model": "GPT-6.3 Astra",
+        "modelSlug": "gpt-6-3-astra",
         "creator": "OpenAI",
         "effort": "max",
-        "releaseDate": "2026-12-11",
-        "score": 0.48362,
-        "scorePct": 48.36,
-        "intelligenceIndex": 64.03,
-        "costPerTaskUsd": 7.7813,
-        "costPerSolvedTaskUsd": 16.0897,
-        "evalTotalCostUsd": 1027.13,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 2.9762,
-          "cacheWrite": 2.4734,
-          "nonCacheInput": 0.0,
-          "reasoning": 1.6755,
-          "answer": 0.6561,
-          "output": 2.3316
+        "isAgentDefault": true,
+        "score": 0.552876,
+        "scorePct": 55.29,
+        "componentScoresPct": {
+          "frontierCode": 44.59,
+          "sweAtlasQna": 55.11,
+          "terminalBench": 66.16
         },
+        "costPerTaskUsd": 6.1972,
+        "costPerSolvedTaskUsd": 11.209,
         "tokensPerTask": {
-          "input": 7687867,
-          "cacheRead": 7440524,
-          "cacheWrite": 247343,
-          "output": 58291,
-          "reasoning": 41888,
-          "answer": 16403
+          "input": 6540803,
+          "cacheRead": 6351119,
+          "output": 36582
         },
-        "timePerTaskSec": 982.2
+        "cacheHitRate": 0.971,
+        "stepsPerTask": 90.2,
+        "timePerTaskSec": 1360.3
       },
       "quota": {
         "weeklyTo5hRatio": 6.4,
@@ -860,15 +979,15 @@
           "monthlyApiUsd": 466.0,
           "apiMultiplierMonthly": 23.3,
           "apiMultiplierAnnual": null,
-          "full5hTasks": 2.15,
-          "weeklyTasks": 13.8,
-          "monthlyTasks": 59.9,
-          "expectedSolvedWeekly": 6.66,
-          "expectedSolvedMonthly": 29.0,
-          "tasksPerDollarMonthly": 2.99,
+          "full5hTasks": 2.69,
+          "weeklyTasks": 17.3,
+          "monthlyTasks": 75.2,
+          "expectedSolvedWeekly": 9.55,
+          "expectedSolvedMonthly": 41.6,
+          "tasksPerDollarMonthly": 3.76,
           "tasksPerDollarAnnual": null,
-          "solvedPerDollarMonthly": 1.45,
-          "effectiveUsdPerTaskMonthly": 0.33,
+          "solvedPerDollarMonthly": 2.08,
+          "effectiveUsdPerTaskMonthly": 0.27,
           "effectiveUsdPerTaskAnnual": null,
           "weeklyTo5hRatio": 6.4
         },
@@ -1120,74 +1239,72 @@
         "output": 15.0
       },
       "benchmarkModel": {
-        "slug": "gemini-4-neon",
-        "name": "Gemini 4 Neon (xhigh)",
+        "slug": "antigravity-cli/gemini-4-neon/xhigh",
+        "name": "Antigravity CLI · Gemini 4 Neon (Xhigh)",
+        "agent": "Antigravity CLI",
+        "agentSlug": "antigravity-cli",
+        "model": "Gemini 4 Neon",
+        "modelSlug": "gemini-4-neon",
         "creator": "Google",
         "effort": "xhigh",
-        "releaseDate": "2026-11-18",
-        "score": 0.444105,
-        "scorePct": 44.41,
-        "intelligenceIndex": 61.55,
-        "costPerTaskUsd": 8.6481,
-        "costPerSolvedTaskUsd": 19.4732,
-        "evalTotalCostUsd": 1141.55,
-        "costBreakdownPerTaskUsd": {
-          "cacheRead": 2.5886,
-          "cacheWrite": 4.0048,
-          "nonCacheInput": 0.0,
-          "reasoning": 1.5078,
-          "answer": 0.547,
-          "output": 2.0548
+        "isAgentDefault": true,
+        "score": 0.586396,
+        "scorePct": 58.64,
+        "componentScoresPct": {
+          "frontierCode": 43.03,
+          "sweAtlasQna": 67.74,
+          "terminalBench": 65.15
         },
+        "costPerTaskUsd": 6.8603,
+        "costPerSolvedTaskUsd": 11.6991,
         "tokensPerTask": {
-          "input": 18592029,
-          "cacheRead": 17257091,
-          "cacheWrite": 1334938,
-          "output": 136984,
-          "reasoning": 100520,
-          "answer": 36464
+          "input": 13722991,
+          "cacheRead": 13238342,
+          "output": 125640
         },
-        "timePerTaskSec": 1126.8
+        "cacheHitRate": 0.952,
+        "stepsPerTask": 177.1,
+        "timePerTaskSec": 1829.1
       },
       "quota": {
-        "weeklyTo5hRatio": 3.99,
+        "weeklyTo5hRatio": 4.03,
         "ratioRange": [
-          3.97,
+          3.98,
           4.1
         ],
-        "pctWeeklyPerFull5h": 25.1
+        "pctWeeklyPerFull5h": 24.8
       },
       "tokens": {
-        "weeklyInputTokens": 308384367,
-        "weeklyOutputTokens": 2239124
+        "weeklyInputTokens": 306014492,
+        "weeklyOutputTokens": 2268252
       },
       "metrics": {
         "observed": {
           "usdPer1PctWeekly": 1.15,
-          "full5hApiUsd": 29.0,
-          "weeklyApiUsd": 115.4,
+          "full5hApiUsd": 28.6,
+          "weeklyApiUsd": 115.3,
           "monthlyApiUsd": 502.0,
           "apiMultiplierMonthly": 25.1,
           "apiMultiplierAnnual": null,
-          "full5hTasks": 3.35,
-          "weeklyTasks": 13.3,
-          "monthlyTasks": 58.0,
-          "expectedSolvedWeekly": 5.93,
-          "expectedSolvedMonthly": 25.8,
-          "tasksPerDollarMonthly": 2.9,
+          "full5hTasks": 4.17,
+          "weeklyTasks": 16.8,
+          "monthlyTasks": 73.1,
+          "expectedSolvedWeekly": 9.86,
+          "expectedSolvedMonthly": 42.9,
+          "tasksPerDollarMonthly": 3.66,
           "tasksPerDollarAnnual": null,
-          "solvedPerDollarMonthly": 1.29,
-          "effectiveUsdPerTaskMonthly": 0.34,
+          "solvedPerDollarMonthly": 2.14,
+          "effectiveUsdPerTaskMonthly": 0.27,
           "effectiveUsdPerTaskAnnual": null,
-          "weeklyTo5hRatio": 3.99
+          "weeklyTo5hRatio": 4.03
         },
         "matched5m": null
       },
       "sample": {
-        "ratioWindows": 4,
-        "ratioPoints": 39,
+        "ratioWindows": 5,
+        "ratioPoints": 44,
         "valueWeeklyWindows": 2,
-        "valueWeeklyPctObserved": 181.4,
+        "valueWeeklyPctObserved": 185.8,
         "dateSpan": "2026-12",
         "confidence": "Medium"
       },
@@ -1317,15 +1434,15 @@
     "quotaRatio": "Within-window demeaned OLS slope (Δ5h / Δweekly) across non-resetting 5h and 7d quota windows, cross-checked against integer-rounding feasible bounds.",
     "officialResets": "Codex weekly windows restarting at least one hour early are counted when confirmed by the account holder or inferred from unchanged T3 Code reset credits and expiry across a single restart. The history omits personal and unresolved resets. Estimates use consumption within each window on both sides of any reset, without adding reset credits to standard capacity. Dates are UTC days. Usage figures are local lower bounds.",
     "apiDollarValue": "Codex values are calibrated to OpenAI's account-level daily token totals: local per-turn token spend on settled UTC days is scaled to the account-wide daily totals, then divided by the weekly quota climb across those days and scaled to 100% weekly capacity. Other plans use observed token usage priced at each flagship model's official standard-tier API rate divided by observed weekly quota climb (monthly = ×4.35 weeks).",
-    "taskValue": "Weekly API dollar capacity divided by Artificial Analysis FrontierCode-AA 2.0 average API cost per task (evalCost.total / 132 tasks, averaged across 3 Stirrup attempts). Expected solved tasks multiply task capacity by FrontierCode-AA 2.0 mergeability score.",
-    "modelValue": "Per-model value treats every five-hour window that climbed at least 10% as one equation: the climb equals the sum, over the models used in it, of each model's credit burn rate times its API dollars in that window. A non-negative least-squares fit over all windows recovers each model's rate, so mixed windows count too; a bootstrap over windows gives its p10-p90 range. One full weekly quota is the plan's 5h-to-weekly ratio times 100% divided by that rate. Dollars price the model's own calls at its official standard-tier rate; tasks divide those dollars by the model's FrontierCode-AA 2.0 cost per task, and solved tasks multiply by its score. Codex windows must lie on UTC days on which this Mac's logs cover 80-110% of the account's tokens. Antigravity calls without a model label take the model their conversation names. Models with no material share of any window are listed as not measurable, and models without a verified price are fitted at the plan reference model's rates but show tokens only.",
+    "taskValue": "Weekly API dollar capacity divided by the Artificial Analysis Coding Agent Index average API cost per task for the plan's model in its own agent harness (Claude Code, Codex, Antigravity CLI). The index averages FrontierCode-AA 2.0 (132 tasks), SWE-Atlas-QnA-AA (124) and Terminal-Bench 4.1 (66) with equal weights; expected solved tasks multiply task capacity by that index score. Past weeks are recomputed on the same basis.",
+    "modelValue": "Per-model value treats every five-hour window that climbed at least 10% as one equation: the climb equals the sum, over the models used in it, of each model's credit burn rate times its API dollars in that window. A non-negative least-squares fit over all windows recovers each model's rate, so mixed windows count too; a bootstrap over windows gives its p10-p90 range. One full weekly quota is the plan's 5h-to-weekly ratio times 100% divided by that rate. Dollars price the model's own calls at its official standard-tier rate; tasks divide those dollars by the model's Coding Agent Index cost per task, and solved tasks multiply by its index score. Codex windows must lie on UTC days on which this Mac's logs cover 80-110% of the account's tokens. Antigravity calls without a model label take the model their conversation names. Models without a verified price are still included in the fit at the plan reference model's rates so they do not skew shared windows, and are hidden from the UI tables until their rates and benchmarks are confirmed.",
     "caveats": [
       "Personal and highly subjective: inferred from Aarick's own usage on a single machine; not an objective measurement or an official vendor limit. Updated weekly.",
       "Local telemetry is calibrated for Codex with the account's own daily token totals, so web and other-device usage is reflected. Claude and Antigravity remain local single-machine telemetry only: web or multi-device usage consumes quota outside local logs, making measured capacity a conservative lower bound.",
       "Codex account daily totals come from OpenAI's server-side daily buckets, which lag the in-progress UTC day. The current day is excluded and days where the account total is below 95% of the local total are skipped; calibration needs at least 2 settled days, 20% weekly quota and 30% local token coverage, with at least half the local cost on the flagship model.",
-      "Claude Code logs record 1-hour cache writes ($8/M) whereas Artificial Analysis prices cache writes at the 5-minute rate ($5/M); toggle 'Matched AA (5m)' in the UI for rate-aligned comparison.",
-      "Per-model values rest on a few dozen windows at most; each row shows its window count, confidence and p10-p90 range, and a model with fewer than two windows or a range wider than 2x is listed but never ranked. Vendors can change credit rates over time, and each model's windows come from the period in which it was in use. Antigravity meters Gemini models and Claude-and-GPT models in separate pools; only the Gemini pool is tracked, so models of the other pool are listed but not measured.",
-      "FrontierCode-AA 2.0 runs all models in AA's standardized Stirrup harness; native coding harnesses (Claude Code, Codex, Antigravity) can differ in cache-hit and tool-loop overhead.",
+      "Claude Code logs record 1-hour cache writes ($8/M); switch 'Claude cache' to '5m' in the UI to price them at the 5-minute rate ($5/M) instead.",
+      "Per-model values rest on a few dozen windows at most; each row shows its window count, confidence and p10-p90 range, and a model with fewer than two windows or a range wider than 2x is shown but never ranked. Vendors can change credit rates over time, and each model's windows come from the period in which it was in use. Antigravity meters Gemini models and Claude-and-GPT models in separate pools; only the Gemini pool is tracked, and its quota readings only go back to mid-December 2026.",
+      "The Coding Agent Index runs each model in a specific agent harness with default settings; your own prompts, tools, context and cache hit rate change the real cost per task. Its cost does not separate cache writes, so the per-task cost split on the Benchmarks tab is an estimate from official rates, scaled to AA's total.",
       "Subscription prices are the list prices of the plans actually subscribed (Claude Team Standard, ChatGPT Plus, ChatGPT Business, Google AI Pro), periodically verified and editable in config/plans.json."
     ]
   },
@@ -1333,7 +1450,7 @@
     "priceSource": {
       "name": "OpenRouter",
       "url": "https://openrouter.ai/api/v1/models",
-      "fetchedAt": "2026-12-18T12:57:12Z",
+      "fetchedAt": "2026-12-18T17:28:38Z",
       "fetchSource": "cache"
     },
     "defaultReference": "gpt-6-3-astra",
@@ -1364,10 +1481,10 @@
         "sources": [],
         "confidence": "High",
         "model": {
-          "slug": "claude-opus-5-5",
+          "slug": "claude-code/claude-opus-5-5/max",
           "displayName": "Claude Opus 5.5",
           "effort": "max",
-          "scorePct": 46.9
+          "scorePct": 58.16
         },
         "colorVar": "--chart-3"
       },
@@ -1397,10 +1514,10 @@
         "sources": [],
         "confidence": "High",
         "model": {
-          "slug": "gpt-6-3-astra",
+          "slug": "codex/gpt-6-3-astra/max",
           "displayName": "GPT-6.3 Astra",
           "effort": "max",
-          "scorePct": 48.36
+          "scorePct": 55.29
         },
         "colorVar": "--chart-2"
       },
@@ -1430,10 +1547,10 @@
         "sources": [],
         "confidence": "High",
         "model": {
-          "slug": "gpt-6-3-astra",
+          "slug": "codex/gpt-6-3-astra/max",
           "displayName": "GPT-6.3 Astra",
           "effort": "max",
-          "scorePct": 48.36
+          "scorePct": 55.29
         },
         "colorVar": "--chart-1"
       },
@@ -1463,10 +1580,10 @@
         "sources": [],
         "confidence": "Medium",
         "model": {
-          "slug": "gemini-4-neon",
+          "slug": "antigravity-cli/gemini-4-neon/xhigh",
           "displayName": "Gemini 4 Neon",
           "effort": "xhigh",
-          "scorePct": 44.41
+          "scorePct": 58.64
         },
         "colorVar": "--chart-4"
       },
@@ -1539,10 +1656,10 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "gpt-6-3-astra",
+          "slug": "codex/gpt-6-3-astra/max",
           "displayName": "GPT-6.3 Astra",
           "effort": "max",
-          "scorePct": 48.36
+          "scorePct": 55.29
         },
         "colorVar": "--chart-1"
       },
@@ -1603,10 +1720,10 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "gpt-6-3-astra",
+          "slug": "codex/gpt-6-3-astra/max",
           "displayName": "GPT-6.3 Astra",
           "effort": "max",
-          "scorePct": 48.36
+          "scorePct": 55.29
         },
         "colorVar": "--chart-1"
       },
@@ -1661,10 +1778,10 @@
         ],
         "confidence": "Low",
         "model": {
-          "slug": "gpt-6-3-astra",
+          "slug": "codex/gpt-6-3-astra/max",
           "displayName": "GPT-6.3 Astra",
           "effort": "max",
-          "scorePct": 48.36
+          "scorePct": 55.29
         },
         "colorVar": "--chart-1"
       },
@@ -1725,10 +1842,10 @@
         ],
         "confidence": "Low",
         "model": {
-          "slug": "gpt-6-3-astra",
+          "slug": "codex/gpt-6-3-astra/max",
           "displayName": "GPT-6.3 Astra",
           "effort": "max",
-          "scorePct": 48.36
+          "scorePct": 55.29
         },
         "colorVar": "--chart-2"
       },
@@ -1789,10 +1906,10 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "claude-opus-5-5",
+          "slug": "claude-code/claude-opus-5-5/max",
           "displayName": "Claude Opus 5.5",
           "effort": "max",
-          "scorePct": 46.9
+          "scorePct": 58.16
         },
         "colorVar": "--chart-3"
       },
@@ -1853,10 +1970,10 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "claude-opus-5-5",
+          "slug": "claude-code/claude-opus-5-5/max",
           "displayName": "Claude Opus 5.5",
           "effort": "max",
-          "scorePct": 46.9
+          "scorePct": 58.16
         },
         "colorVar": "--chart-3"
       },
@@ -1917,10 +2034,10 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "claude-opus-5-5",
+          "slug": "claude-code/claude-opus-5-5/max",
           "displayName": "Claude Opus 5.5",
           "effort": "max",
-          "scorePct": 46.9
+          "scorePct": 58.16
         },
         "colorVar": "--chart-3"
       },
@@ -1969,10 +2086,10 @@
         ],
         "confidence": "High",
         "model": {
-          "slug": "claude-opus-5-5",
+          "slug": "claude-code/claude-opus-5-5/max",
           "displayName": "Claude Opus 5.5",
           "effort": "max",
-          "scorePct": 46.9
+          "scorePct": 58.16
         },
         "colorVar": "--chart-3"
       },
@@ -2033,10 +2150,10 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "gemini-4-neon",
+          "slug": "antigravity-cli/gemini-4-neon/xhigh",
           "displayName": "Gemini 4 Neon",
           "effort": "xhigh",
-          "scorePct": 44.41
+          "scorePct": 58.64
         },
         "colorVar": "--chart-4"
       },
@@ -2097,57 +2214,178 @@
         ],
         "confidence": "Medium",
         "model": {
-          "slug": "gemini-4-neon",
+          "slug": "antigravity-cli/gemini-4-neon/xhigh",
           "displayName": "Gemini 4 Neon",
           "effort": "xhigh",
-          "scorePct": 44.41
+          "scorePct": 58.64
         },
         "colorVar": "--chart-4"
       }
     ],
     "apiOffers": [
       {
-        "id": "deepseek-v4-1-flash-1214",
-        "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
-        "aaSlug": "deepseek-v4-1-flash",
-        "displayName": "DeepSeek V4.1 Flash 1214",
-        "vendor": "DeepSeek",
+        "id": "claude-opus-5-5",
+        "openrouterId": "anthropic/claude-opus-5.5",
+        "aaSlug": "claude-code/claude-opus-5-5/max",
+        "agent": "Claude Code",
+        "displayName": "Claude Opus 5.5",
+        "vendor": "Anthropic",
         "effort": "max",
-        "scorePct": 28.4,
+        "scorePct": 58.16,
         "pricePerM": {
-          "input": 0.034,
-          "cacheRead": 0.0135,
-          "cacheWrite": 0.034,
-          "output": 0.55
+          "input": 4.0,
+          "cacheRead": 0.2,
+          "cacheWrite": 5.0,
+          "output": 20.0
         },
         "overrides": [],
-        "costPerTaskUsd": 0.363,
-        "aaCostPerTaskUsd": 0.4571,
-        "deviationPct": -20.6,
+        "costPerTaskUsd": 12.6132,
+        "openrouterEstimateUsd": 11.6939,
+        "deviationPct": -7.3,
         "status": "ok",
         "reason": null,
-        "assumptions": [
-          "cacheWriteBilledAsInput"
-        ],
-        "deviationReview": {
-          "reason": "routedProviderRate",
-          "note": "AA prices DeepSeek first-party peak rates; OpenRouter routes to a cheaper provider."
-        },
+        "notes": [],
         "tokensPerTask": {
-          "input": 21373365,
-          "cacheRead": 20705617,
-          "cacheWrite": 667748,
-          "output": 110477
+          "input": 15575000,
+          "cacheRead": 14950378,
+          "output": 310266
+        }
+      },
+      {
+        "id": "claude-fable-5-2",
+        "openrouterId": "anthropic/claude-fable-5.2",
+        "aaSlug": "claude-code/claude-fable-5-2/max",
+        "agent": "Claude Code",
+        "displayName": "Claude Fable 5.2",
+        "vendor": "Anthropic",
+        "effort": "max",
+        "scorePct": 55.74,
+        "pricePerM": {
+          "input": 8.0,
+          "cacheRead": 0.2,
+          "cacheWrite": 10.0,
+          "output": 40.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 44.2245,
+        "openrouterEstimateUsd": 39.7824,
+        "deviationPct": -10.0,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 23403676,
+          "cacheRead": 22120888,
+          "output": 627397
+        }
+      },
+      {
+        "id": "claude-fable-5-1",
+        "openrouterId": "anthropic/claude-fable-5.1",
+        "aaSlug": "claude-code/claude-fable-5-1/max",
+        "agent": "Claude Code",
+        "displayName": "Claude Fable 5.1",
+        "vendor": "Anthropic",
+        "effort": "max",
+        "scorePct": 52.49,
+        "pricePerM": {
+          "input": 10.0,
+          "cacheRead": 0.25,
+          "cacheWrite": 12.5,
+          "output": 50.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 11.7046,
+        "openrouterEstimateUsd": 11.7531,
+        "deviationPct": 0.4,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 6553458,
+          "cacheRead": 6186963,
+          "output": 130829
+        }
+      },
+      {
+        "id": "claude-sonnet-5-5",
+        "openrouterId": "anthropic/claude-sonnet-5.5",
+        "aaSlug": "claude-code/claude-sonnet-5-5/max",
+        "agent": "Claude Code",
+        "displayName": "Claude Sonnet 5.5",
+        "vendor": "Anthropic",
+        "effort": "max",
+        "scorePct": 56.33,
+        "pricePerM": {
+          "input": 2.0,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5,
+          "output": 10.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 11.3986,
+        "openrouterEstimateUsd": 10.133,
+        "deviationPct": -11.1,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 25811986,
+          "cacheRead": 24752278,
+          "output": 553839
+        }
+      },
+      {
+        "id": "claude-haiku-5-5",
+        "openrouterId": "anthropic/claude-haiku-5.5",
+        "aaSlug": "claude-code/claude-haiku-5-5/max",
+        "agent": "Claude Code",
+        "displayName": "Claude Haiku 5.5",
+        "vendor": "Anthropic",
+        "effort": "max",
+        "scorePct": 29.59,
+        "pricePerM": {
+          "input": 0.1,
+          "cacheRead": 0.01,
+          "cacheWrite": 0.125,
+          "output": 0.5
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 100000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 0.5,
+              "cacheRead": 0.05,
+              "cacheWrite": 0.625,
+              "output": 2.5
+            }
+          }
+        ],
+        "costPerTaskUsd": 2.254,
+        "openrouterEstimateUsd": 0.6422,
+        "deviationPct": -71.5,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 11568401,
+          "cacheRead": 10416527,
+          "output": 845738
         }
       },
       {
         "id": "gpt-6-3-astra",
         "openrouterId": "openai/gpt-6.3-astra",
-        "aaSlug": "gpt-6-3-astra",
+        "aaSlug": "codex/gpt-6-3-astra/max",
+        "agent": "Codex",
         "displayName": "GPT-6.3 Astra",
         "vendor": "OpenAI",
         "effort": "max",
-        "scorePct": 48.36,
+        "scorePct": 55.29,
         "pricePerM": {
           "input": 8.0,
           "cacheRead": 0.4,
@@ -2169,57 +2407,69 @@
             }
           }
         ],
-        "costPerTaskUsd": 7.7813,
-        "aaCostPerTaskUsd": 7.7813,
-        "deviationPct": 0.0,
+        "costPerTaskUsd": 6.1972,
+        "openrouterEstimateUsd": 5.5212,
+        "deviationPct": -10.9,
         "status": "ok",
         "reason": null,
-        "assumptions": [],
-        "deviationReview": null,
+        "notes": [],
         "tokensPerTask": {
-          "input": 7687867,
-          "cacheRead": 7440524,
-          "cacheWrite": 247343,
-          "output": 58291
+          "input": 6540803,
+          "cacheRead": 6351119,
+          "output": 36582
         }
       },
       {
-        "id": "claude-opus-5-5",
-        "openrouterId": "anthropic/claude-opus-5.5",
-        "aaSlug": "claude-opus-5-5",
-        "displayName": "Claude Opus 5.5",
-        "vendor": "Anthropic",
+        "id": "gpt-6-2-astra",
+        "openrouterId": "openai/gpt-6.2-astra",
+        "aaSlug": "codex/gpt-6-2-astra/max",
+        "agent": "Codex",
+        "displayName": "GPT-6.2 Astra",
+        "vendor": "OpenAI",
         "effort": "max",
-        "scorePct": 46.9,
+        "scorePct": 53.47,
         "pricePerM": {
-          "input": 4.0,
-          "cacheRead": 0.2,
-          "cacheWrite": 5.0,
-          "output": 20.0
+          "input": 8.0,
+          "cacheRead": 0.4,
+          "cacheWrite": 10.0,
+          "output": 40.0
         },
-        "overrides": [],
-        "costPerTaskUsd": 13.4552,
-        "aaCostPerTaskUsd": 13.4552,
-        "deviationPct": 0.0,
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 16.0,
+              "cacheRead": 0.8,
+              "cacheWrite": 20.0,
+              "output": 60.0
+            }
+          }
+        ],
+        "costPerTaskUsd": 5.1169,
+        "openrouterEstimateUsd": 4.5768,
+        "deviationPct": -10.6,
         "status": "ok",
         "reason": null,
-        "assumptions": [],
-        "deviationReview": null,
+        "notes": [],
         "tokensPerTask": {
-          "input": 34597349,
-          "cacheRead": 34069067,
-          "cacheWrite": 528282,
-          "output": 199997
+          "input": 4622424,
+          "cacheRead": 4489946,
+          "output": 43025
         }
       },
       {
         "id": "gpt-6-2-sol",
         "openrouterId": "openai/gpt-6.2-sol",
-        "aaSlug": "gpt-6-2-sol",
+        "aaSlug": "codex/gpt-6-2-sol/max",
+        "agent": "Codex",
         "displayName": "GPT-6.2 Sol",
         "vendor": "OpenAI",
         "effort": "max",
-        "scorePct": 44.38,
+        "scorePct": 48.62,
         "pricePerM": {
           "input": 2.0,
           "cacheRead": 0.1,
@@ -2241,90 +2491,419 @@
             }
           }
         ],
-        "costPerTaskUsd": 1.2978,
-        "aaCostPerTaskUsd": 1.2978,
-        "deviationPct": 0.0,
+        "costPerTaskUsd": 1.2157,
+        "openrouterEstimateUsd": 1.0842,
+        "deviationPct": -10.8,
         "status": "ok",
         "reason": null,
-        "assumptions": [],
-        "deviationReview": null,
+        "notes": [],
         "tokensPerTask": {
-          "input": 4572593,
-          "cacheRead": 4391315,
-          "cacheWrite": 181278,
-          "output": 40543
+          "input": 4214507,
+          "cacheRead": 4078420,
+          "output": 40415
         }
       },
       {
-        "id": "glm-5-4",
-        "openrouterId": "z-ai/glm-5.4",
-        "aaSlug": "glm-5-4",
-        "displayName": "GLM-5.4",
+        "id": "gpt-6-1-sol",
+        "openrouterId": "openai/gpt-6.1-sol",
+        "aaSlug": "codex/gpt-6-1-sol/max",
+        "agent": "Codex",
+        "displayName": "GPT-6.1 Sol",
+        "vendor": "OpenAI",
+        "effort": "max",
+        "scorePct": 52.16,
+        "pricePerM": {
+          "input": 2.0,
+          "cacheRead": 0.1,
+          "cacheWrite": 2.5,
+          "output": 10.0
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 4.0,
+              "cacheRead": 0.2,
+              "cacheWrite": 5.0,
+              "output": 15.0
+            }
+          }
+        ],
+        "costPerTaskUsd": 1.5066,
+        "openrouterEstimateUsd": 1.3849,
+        "deviationPct": -8.1,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 4268955,
+          "cacheRead": 4062497,
+          "output": 56578
+        }
+      },
+      {
+        "id": "gpt-6-1-terra",
+        "openrouterId": "openai/gpt-6.1-terra",
+        "aaSlug": "codex/gpt-6-1-terra/max",
+        "agent": "Codex",
+        "displayName": "GPT-6.1 Terra",
+        "vendor": "OpenAI",
+        "effort": "max",
+        "scorePct": 48.65,
+        "pricePerM": {
+          "input": 1.0,
+          "cacheRead": 0.05,
+          "cacheWrite": 1.25,
+          "output": 5.0
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 2.0,
+              "cacheRead": 0.1,
+              "cacheWrite": 2.5,
+              "output": 7.5
+            }
+          }
+        ],
+        "costPerTaskUsd": 1.5308,
+        "openrouterEstimateUsd": 1.3287,
+        "deviationPct": -13.2,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 14272285,
+          "cacheRead": 14035838,
+          "output": 78089
+        }
+      },
+      {
+        "id": "gpt-6-astra",
+        "openrouterId": "openai/gpt-6-astra",
+        "aaSlug": "codex/gpt-6-astra/max",
+        "agent": "Codex",
+        "displayName": "GPT-6 Astra",
+        "vendor": "OpenAI",
+        "effort": "max",
+        "scorePct": 53.1,
+        "pricePerM": {
+          "input": 10.0,
+          "cacheRead": 1.0,
+          "cacheWrite": 12.5,
+          "output": 50.0
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 20.0,
+              "cacheRead": 2.0,
+              "cacheWrite": 25.0,
+              "output": 75.0
+            }
+          }
+        ],
+        "costPerTaskUsd": 7.6255,
+        "openrouterEstimateUsd": 7.0421,
+        "deviationPct": -7.7,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 3430466,
+          "cacheRead": 3271470,
+          "output": 43613
+        }
+      },
+      {
+        "id": "gpt-6-luna",
+        "openrouterId": "openai/gpt-6-luna",
+        "aaSlug": "codex/gpt-6-luna/max",
+        "agent": "Codex",
+        "displayName": "GPT-6 Luna",
+        "vendor": "OpenAI",
+        "effort": "max",
+        "scorePct": 25.89,
+        "pricePerM": {
+          "input": 0.1,
+          "cacheRead": 0.01,
+          "cacheWrite": 0.125,
+          "output": 0.5
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 272000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 0.2,
+              "cacheRead": 0.02,
+              "cacheWrite": 0.25,
+              "output": 0.75
+            }
+          }
+        ],
+        "costPerTaskUsd": 0.1922,
+        "openrouterEstimateUsd": 0.1716,
+        "deviationPct": -10.7,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 10041071,
+          "cacheRead": 9807376,
+          "output": 100302
+        }
+      },
+      {
+        "id": "gemini-4-neon",
+        "openrouterId": "google/gemini-4-neon",
+        "aaSlug": "antigravity-cli/gemini-4-neon/xhigh",
+        "agent": "Antigravity CLI",
+        "displayName": "Gemini 4 Neon",
+        "vendor": "Google",
+        "effort": "xhigh",
+        "scorePct": 58.64,
+        "pricePerM": {
+          "input": 3.0,
+          "cacheRead": 0.15,
+          "cacheWrite": 3.0,
+          "output": 15.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 6.8603,
+        "openrouterEstimateUsd": 5.3243,
+        "deviationPct": -22.4,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 13722991,
+          "cacheRead": 13238342,
+          "output": 125640
+        }
+      },
+      {
+        "id": "gemini-4-carbon",
+        "openrouterId": "google/gemini-4-carbon",
+        "aaSlug": "antigravity-cli/gemini-4-carbon/high",
+        "agent": "Antigravity CLI",
+        "displayName": "Gemini 4 Carbon",
+        "vendor": "Google",
+        "effort": "high",
+        "scorePct": 55.47,
+        "pricePerM": {
+          "input": 4.0,
+          "cacheRead": 0.2,
+          "cacheWrite": 4.0,
+          "output": 20.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 9.7501,
+        "openrouterEstimateUsd": 7.7684,
+        "deviationPct": -20.3,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 15310827,
+          "cacheRead": 14706351,
+          "output": 120460
+        }
+      },
+      {
+        "id": "gemini-4-hydrogen",
+        "openrouterId": "google/gemini-4-hydrogen",
+        "aaSlug": "antigravity-cli/gemini-4-hydrogen/xhigh",
+        "agent": "Antigravity CLI",
+        "displayName": "Gemini 4 Hydrogen",
+        "vendor": "Google",
+        "effort": "xhigh",
+        "scorePct": 52.32,
+        "pricePerM": {
+          "input": 1.5,
+          "cacheRead": 0.075,
+          "cacheWrite": 1.5,
+          "output": 7.5
+        },
+        "overrides": [],
+        "costPerTaskUsd": 4.4528,
+        "openrouterEstimateUsd": 4.435,
+        "deviationPct": -0.4,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 18337891,
+          "cacheRead": 17238396,
+          "output": 199053
+        }
+      },
+      {
+        "id": "gemini-4-argon",
+        "openrouterId": "google/gemini-4-argon",
+        "aaSlug": "antigravity-cli/gemini-4-argon/high",
+        "agent": "Antigravity CLI",
+        "displayName": "Gemini 4 Argon",
+        "vendor": "Google",
+        "effort": "high",
+        "scorePct": 45.5,
+        "pricePerM": {
+          "input": 4.0,
+          "cacheRead": 0.2,
+          "cacheWrite": 4.0,
+          "output": 20.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 9.459,
+        "openrouterEstimateUsd": 13.8629,
+        "deviationPct": 46.6,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 16319211,
+          "cacheRead": 14197713,
+          "output": 126869
+        }
+      },
+      {
+        "id": "deepseek-v4-1-flash-1214",
+        "openrouterId": "deepseek/deepseek-v4.1-flash-1214",
+        "aaSlug": "deepseek-harness/deepseek-v4-1-flash/max",
+        "agent": "DeepSeek Harness",
+        "displayName": "DeepSeek V4.1 Flash 1214",
+        "vendor": "DeepSeek",
+        "effort": "max",
+        "scorePct": 48.99,
+        "pricePerM": {
+          "input": 0.034,
+          "cacheRead": 0.0135,
+          "cacheWrite": 0.034,
+          "output": 0.55
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.4342,
+        "openrouterEstimateUsd": 0.2908,
+        "deviationPct": -33.0,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 15565813,
+          "cacheRead": 15137709,
+          "output": 130743
+        }
+      },
+      {
+        "id": "deepseek-v4-1-flash-1017",
+        "openrouterId": "deepseek/deepseek-v4.1-flash-1017",
+        "aaSlug": "deepseek-harness/deepseek-v4-1-flash-1017/max",
+        "agent": "DeepSeek Harness",
+        "displayName": "DeepSeek V4.1 Flash 1017",
+        "vendor": "DeepSeek",
+        "effort": "max",
+        "scorePct": 36.83,
+        "pricePerM": {
+          "input": 0.1,
+          "cacheRead": 0.002,
+          "cacheWrite": 0.1,
+          "output": 0.4
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.321,
+        "openrouterEstimateUsd": 0.107,
+        "deviationPct": -66.7,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 16580273,
+          "cacheRead": 16263191,
+          "output": 106878
+        }
+      },
+      {
+        "id": "glm-5-3",
+        "openrouterId": "z-ai/glm-5.3",
+        "aaSlug": "opencode/glm-5-3/max",
+        "agent": "Opencode",
+        "displayName": "GLM-5.3",
         "vendor": "Z.ai",
         "effort": "max",
-        "scorePct": 28.24,
+        "scorePct": 40.12,
         "pricePerM": {
-          "input": 1.4,
-          "cacheRead": 0.26,
-          "cacheWrite": 1.4,
-          "output": 4.4
+          "input": 0.0697,
+          "cacheRead": 0.0689,
+          "cacheWrite": 0.0697,
+          "output": 1.4
         },
         "overrides": [],
-        "costPerTaskUsd": 3.2523,
-        "aaCostPerTaskUsd": 3.2523,
-        "deviationPct": 0.0,
+        "costPerTaskUsd": 5.4091,
+        "openrouterEstimateUsd": 1.3756,
+        "deviationPct": -74.6,
         "status": "ok",
         "reason": null,
-        "assumptions": [
-          "cacheWriteBilledAsInput"
-        ],
-        "deviationReview": null,
+        "notes": [],
         "tokensPerTask": {
-          "input": 10772130,
-          "cacheRead": 10535146,
-          "cacheWrite": 236984,
-          "output": 41225
+          "input": 17617324,
+          "cacheRead": 17317494,
+          "output": 115366
         }
       },
       {
-        "id": "minimax-m4",
-        "openrouterId": "minimax/minimax-m4",
-        "aaSlug": "minimax-m4",
-        "displayName": "MiniMax M4",
-        "vendor": "MiniMax",
+        "id": "glm-5-3-flash",
+        "openrouterId": "z-ai/glm-5.3-flash",
+        "aaSlug": "zcode/glm-5-3-flash/max",
+        "agent": "ZCode",
+        "displayName": "GLM-5.3-Flash",
+        "vendor": "Z.ai",
         "effort": "max",
-        "scorePct": 32.92,
+        "scorePct": 36.82,
         "pricePerM": {
-          "input": 0.8,
-          "cacheRead": 0.05,
-          "cacheWrite": 0.8,
-          "output": 3.1
+          "input": 0.042,
+          "cacheRead": 0.041,
+          "cacheWrite": 0.042,
+          "output": 0.184
         },
         "overrides": [],
-        "costPerTaskUsd": 1.6958,
-        "aaCostPerTaskUsd": 1.6958,
-        "deviationPct": 0.0,
+        "costPerTaskUsd": 0.5437,
+        "openrouterEstimateUsd": 0.6399,
+        "deviationPct": 17.7,
         "status": "ok",
         "reason": null,
-        "assumptions": [
-          "cacheWriteBilledAsInput"
-        ],
-        "deviationReview": null,
+        "notes": [],
         "tokensPerTask": {
-          "input": 24200252,
-          "cacheRead": 24002753,
-          "cacheWrite": 197499,
-          "output": 108911
+          "input": 15117072,
+          "cacheRead": 14527407,
+          "output": 106068
         }
       },
       {
         "id": "kimi-k3-1-pro",
         "openrouterId": "moonshotai/kimi-k3.1-pro",
-        "aaSlug": "kimi-k3-1-pro",
+        "aaSlug": "kimi-code-cli/kimi-k3-1-pro/max",
+        "agent": "Kimi Code CLI",
         "displayName": "Kimi K3.1 Pro",
         "vendor": "Moonshot AI",
         "effort": "max",
-        "scorePct": 25.45,
+        "scorePct": 48.64,
         "pricePerM": {
           "input": 0.207,
           "cacheRead": 0.155,
@@ -2332,20 +2911,310 @@
           "output": 8.1
         },
         "overrides": [],
-        "costPerTaskUsd": 1.4185,
-        "aaCostPerTaskUsd": 2.3794,
-        "deviationPct": -40.4,
-        "status": "excluded",
-        "reason": "deviationUnreviewed",
-        "assumptions": [
-          "cacheWriteBilledAsInput"
-        ],
-        "deviationReview": null,
+        "costPerTaskUsd": 2.9446,
+        "openrouterEstimateUsd": 1.7672,
+        "deviationPct": -40.0,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
         "tokensPerTask": {
-          "input": 6821276,
-          "cacheRead": 6493365,
-          "cacheWrite": 327911,
-          "output": 42487
+          "input": 8846013,
+          "cacheRead": 8619521,
+          "output": 47447
+        }
+      },
+      {
+        "id": "mistral-large-4",
+        "openrouterId": "mistralai/mistral-large-4-0",
+        "aaSlug": "mistral-vibe/mistral-large-4/high",
+        "agent": "Mistral Vibe",
+        "displayName": "Mistral Large 4",
+        "vendor": "Mistral",
+        "effort": "high",
+        "scorePct": 40.59,
+        "pricePerM": {
+          "input": 0.7,
+          "cacheRead": 0.07,
+          "cacheWrite": 0.7,
+          "output": 2.1
+        },
+        "overrides": [],
+        "costPerTaskUsd": 1.3431,
+        "openrouterEstimateUsd": 1.3431,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 9287949,
+          "cacheRead": 8626514,
+          "output": 131535
+        }
+      },
+      {
+        "id": "mistral-5-flash",
+        "openrouterId": "mistralai/mistral-5-flash",
+        "aaSlug": "mistral-vibe/mistral-5-0-flash/max",
+        "agent": "Mistral Vibe",
+        "displayName": "Mistral 5 Flash",
+        "vendor": "Mistral",
+        "effort": "max",
+        "scorePct": 43.07,
+        "pricePerM": {
+          "input": 0.084,
+          "cacheRead": 0.01,
+          "cacheWrite": 0.084,
+          "output": 0.24
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.6653,
+        "openrouterEstimateUsd": 0.2279,
+        "deviationPct": -65.7,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 17244458,
+          "cacheRead": 16916858,
+          "output": 130074
+        }
+      },
+      {
+        "id": "mistral-5-nano",
+        "openrouterId": "mistralai/mistral-5-nano",
+        "aaSlug": "mistral-vibe/mistral-5-0-nano/max",
+        "agent": "Mistral Vibe",
+        "displayName": "Mistral 5 Nano",
+        "vendor": "Mistral",
+        "effort": "max",
+        "scorePct": 31.27,
+        "pricePerM": {
+          "input": 0.042,
+          "cacheRead": 0.005,
+          "cacheWrite": 0.042,
+          "output": 0.12
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.35,
+        "openrouterEstimateUsd": 0.1198,
+        "deviationPct": -65.8,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 17399579,
+          "cacheRead": 17121239,
+          "output": 187364
+        }
+      },
+      {
+        "id": "muse-ember-1-1",
+        "openrouterId": "meta/muse-ember-1.1",
+        "aaSlug": "muse-code/muse-ember-1-1/max",
+        "agent": "Muse Code",
+        "displayName": "Muse Ember 1.1",
+        "vendor": "Meta",
+        "effort": "max",
+        "scorePct": 45.94,
+        "pricePerM": {
+          "input": 0.07,
+          "cacheRead": 0.002,
+          "cacheWrite": 0.07,
+          "output": 0.35
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.0774,
+        "openrouterEstimateUsd": 0.0689,
+        "deviationPct": -10.9,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 12810774,
+          "cacheRead": 12541640,
+          "output": 71451
+        }
+      },
+      {
+        "id": "muse-ember",
+        "openrouterId": "meta/muse-ember",
+        "aaSlug": "muse-code/muse-ember/max",
+        "agent": "Muse Code",
+        "displayName": "Muse Ember",
+        "vendor": "Meta",
+        "effort": "max",
+        "scorePct": 39.69,
+        "pricePerM": {
+          "input": 0.1,
+          "cacheRead": 0.004,
+          "cacheWrite": 0.1,
+          "output": 0.5
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.2164,
+        "openrouterEstimateUsd": 0.1993,
+        "deviationPct": -7.9,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 21034038,
+          "cacheRead": 20488293,
+          "output": 125504
+        }
+      },
+      {
+        "id": "muse-spark-1-3",
+        "openrouterId": "meta/muse-spark-1.3",
+        "aaSlug": "muse-code/muse-spark-1-3/max",
+        "agent": "Muse Code",
+        "displayName": "Muse Spark 1.3",
+        "vendor": "Meta",
+        "effort": "max",
+        "scorePct": 36.77,
+        "pricePerM": {
+          "input": 1.25,
+          "cacheRead": 0.15,
+          "cacheWrite": 1.25,
+          "output": 4.25
+        },
+        "overrides": [],
+        "costPerTaskUsd": 4.3373,
+        "openrouterEstimateUsd": 4.3373,
+        "deviationPct": 0.0,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 19771699,
+          "cacheRead": 19275405,
+          "output": 194256
+        }
+      },
+      {
+        "id": "muse-wonder",
+        "openrouterId": "meta/muse-wonder",
+        "aaSlug": "muse-code/muse-wonder/max",
+        "agent": "Muse Code",
+        "displayName": "Muse Wonder",
+        "vendor": "Meta",
+        "effort": "max",
+        "scorePct": 44.48,
+        "pricePerM": {
+          "input": 4.0,
+          "cacheRead": 0.2,
+          "cacheWrite": 4.0,
+          "output": 20.0
+        },
+        "overrides": [],
+        "costPerTaskUsd": 7.592,
+        "openrouterEstimateUsd": 8.6228,
+        "deviationPct": 13.6,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 15892607,
+          "cacheRead": 14981920,
+          "output": 99184
+        }
+      },
+      {
+        "id": "ernie-5-5-flash",
+        "openrouterId": "baidu/ernie-5.5-flash-preview",
+        "aaSlug": "claude-code/ernie-5-5-flash/high",
+        "agent": "Claude Code",
+        "displayName": "ERNIE 5.5 Flash Preview",
+        "vendor": "Baidu",
+        "effort": "high",
+        "scorePct": 34.37,
+        "pricePerM": {
+          "input": 0.28,
+          "cacheRead": 0.028,
+          "cacheWrite": 0.28,
+          "output": 1.13
+        },
+        "overrides": [],
+        "costPerTaskUsd": 15.4677,
+        "openrouterEstimateUsd": 0.8592,
+        "deviationPct": -94.4,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 22582635,
+          "cacheRead": 22305029,
+          "output": 138846
+        }
+      },
+      {
+        "id": "grok-4-7",
+        "openrouterId": "x-ai/grok-4.7",
+        "aaSlug": "grok-build/grok-4-7/xhigh",
+        "agent": "Grok Build",
+        "displayName": "Grok 4.7",
+        "vendor": "xAI",
+        "effort": "xhigh",
+        "scorePct": 41.64,
+        "pricePerM": {
+          "input": 2.0,
+          "cacheRead": 0.5,
+          "cacheWrite": 2.0,
+          "output": 6.0
+        },
+        "overrides": [
+          {
+            "minPromptTokens": 200000,
+            "utcStart": null,
+            "utcEnd": null,
+            "utcDays": null,
+            "wrapsMidnight": false,
+            "pricePerM": {
+              "input": 4.0,
+              "cacheRead": 1.0,
+              "cacheWrite": 2.0,
+              "output": 12.0
+            }
+          }
+        ],
+        "costPerTaskUsd": 15.3499,
+        "openrouterEstimateUsd": 9.9254,
+        "deviationPct": -35.3,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 16945445,
+          "cacheRead": 16463717,
+          "output": 121674
+        }
+      },
+      {
+        "id": "beam-1-0",
+        "openrouterId": "reflection/beam-1.0-501b-a23b",
+        "aaSlug": "mirror/reflection-beam",
+        "agent": "Mirror",
+        "displayName": "Beam 1.0",
+        "vendor": "Reflection",
+        "effort": "",
+        "scorePct": 15.48,
+        "pricePerM": {
+          "input": 0.125,
+          "cacheRead": 0.015,
+          "cacheWrite": 0.125,
+          "output": 0.4
+        },
+        "overrides": [],
+        "costPerTaskUsd": 0.3084,
+        "openrouterEstimateUsd": 0.1366,
+        "deviationPct": -55.7,
+        "status": "ok",
+        "reason": null,
+        "notes": [],
+        "tokensPerTask": {
+          "input": 5526767,
+          "cacheRead": 5183442,
+          "output": 39737
         }
       }
     ]

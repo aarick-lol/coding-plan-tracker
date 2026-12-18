@@ -1,6 +1,6 @@
 /* Aarick's Coding Plan Value Index — Optimizer view (zero dependencies, file:// ready).
    Renders the budget optimizer from window.CPTOptimizer results. All copy comes from i18n/<lang>.js.
-   The solver always maximizes expected solved FrontierCode tasks per week within the monthly budget;
+   The solver always maximizes expected solved Coding Agent Index tasks per week within the monthly budget;
    the unit switch only changes how values are displayed (solved tasks or reference-model API dollars).
 
    The panel is split into regions. Dragging the budget slider re-renders only the result region, so
@@ -470,11 +470,11 @@
     const rate = (v) => (v == null ? "—" : usd(v, v < 0.1 ? 3 : 2));
     let note = "";
     if (!ok) note = I18N.has(`opt.offer.reason.${offer.reason}`) ? t(`opt.offer.reason.${offer.reason}`) : t("opt.offer.reason.other");
-    else if (offer.deviationReview) note = t("opt.offer.reviewed", { dev: pct(offer.deviationPct, 0) });
+    else if (offer.openrouterEstimateUsd != null) note = t("opt.offer.estimate", { cost: usd(offer.openrouterEstimateUsd, 2) });
     return `
       <tr class="${on ? "" : "is-off"}${ok ? "" : " is-disabled"}">
         <td class="opt-check-col"><label class="opt-check-hit"><input type="checkbox" class="opt-check" data-opt-api="${esc(offer.id)}" ${on ? "checked" : ""} ${ok ? "" : "disabled"} aria-label="${esc(t("opt.th.use"))}: ${esc(offer.displayName)}" /></label></td>
-        <td><span class="plan-inline">${apiDot()}<strong>${esc(offer.displayName)}</strong><span class="plan-tier">${esc(offer.vendor)} · ${esc(offer.effort)}</span></span></td>
+        <td><span class="plan-inline">${apiDot()}<strong>${esc(offer.displayName)}</strong><span class="plan-tier">${esc(offer.agent || offer.vendor)}${offer.effort ? ` · ${esc(offer.effort)}` : ""}</span></span></td>
         <td class="num">${pct(offer.scorePct, 1)}</td>
         <td class="num">${rate(p.input)} · ${rate(p.cacheRead)} · ${rate(p.output)}</td>
         <td class="num">${offer.costPerTaskUsd != null ? usd(offer.costPerTaskUsd, 2) : "—"}</td>

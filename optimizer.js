@@ -100,8 +100,9 @@
       status: "ok",
       solvedPerMonthlyCent: rate,
       attemptsPerMonthlyCent: weeksPerMonth > 0 ? 1 / denom : 0,
-      assumptions: Array.isArray(offer.assumptions) ? offer.assumptions.slice() : [],
-      deviationReview: offer.deviationReview || null,
+      agent: offer.agent || "",
+      openrouterEstimateUsd: isFiniteNumber(Number(offer.openrouterEstimateUsd)) ? Number(offer.openrouterEstimateUsd) : null,
+      notes: Array.isArray(offer.notes) ? offer.notes.slice() : [],
     };
   }
 
