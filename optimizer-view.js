@@ -1,4 +1,4 @@
-/* Aarick's Coding Plan Value Index — Optimizer view (zero dependencies, file:// ready).
+/* Coding Plan Value Comparison — Optimizer view (zero dependencies, file:// ready).
    Renders the budget optimizer from window.CPTOptimizer results. All copy comes from i18n/<lang>.js.
    The solver always maximizes expected solved Coding Agent Index tasks per week within the monthly budget;
    the unit switch only changes how values are displayed (solved tasks or reference-model API dollars).

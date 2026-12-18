@@ -1,4 +1,4 @@
-# Aarick's Coding Plan Value Tracker · Design report
+# Coding Plan Value Comparison · Design report
 
 Baseline adopted 2026-12-16, plan identity rules and unified chart system added the same day; Optimizer view added 2026-12-18. Use this report when editing any of the six views (`tasks`, `api`, `quota`, `optimizer`, `benchmarks`, `history`). [styles.css](styles.css) defines the tokens and breakpoints, [index.html](index.html) owns the site header and controls, [app.js](app.js) renders the comparisons, and [optimizer-view.js](optimizer-view.js) renders the optimizer from `CPTOptimizer`. Task value uses the Artificial Analysis Coding Agent Index: an equal-weight blend of FrontierCode-AA 2.0 (132 tasks), SWE-Atlas-QnA-AA (124) and Terminal-Bench 4.1 (66), 322 tasks in total. Each model runs in its own agent harness with default settings. Change these together when a design decision changes.
 

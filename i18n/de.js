@@ -1,12 +1,12 @@
-/* Aaricks Coding-Plan-Wert-Tracker — deutsche UI-Texte.
+/* Coding-Plan-Wertvergleich — deutsche UI-Texte.
    Keep the object body strict JSON (double-quoted keys, no comments or trailing commas): tests parse it.
    Keys must match i18n/en.js; placeholders may use the English names or their "<name>Num" variants. */
 window.CPT_I18N = window.CPT_I18N || {};
 window.CPT_I18N.de = {
-  "meta.title": "Aaricks Coding-Plan-Wert-Tracker – persönliche, subjektive Schätzungen",
-  "meta.description": "Jede Woche aktualisiert: Aaricks persönlicher, subjektiver Test, wie großzügig 20-Dollar-Coding-Pläne mit dem jeweiligen Hauptmodell wirklich sind – Wochenlimits, 5-Stunden-Limits und offizielle Resets umgerechnet in Aufgaben des AA Coding Agent Index und offizielle API-Token-Preise, um zu sehen, welcher Plan sich mehr lohnt.",
+  "meta.title": "Coding-Plan-Wertvergleich – persönliche, subjektive Schätzungen",
+  "meta.description": "Jede Woche aktualisiert: ein persönlicher, subjektiver Test, wie großzügig 20-Dollar-Coding-Pläne mit dem jeweiligen Hauptmodell wirklich sind – Wochenlimits, 5-Stunden-Limits und offizielle Resets umgerechnet in Aufgaben des AA Coding Agent Index und offizielle API-Token-Preise, um zu sehen, welcher Plan sich mehr lohnt.",
 
-  "header.title": "Aaricks Coding-Plan-Wert-Tracker",
+  "header.title": "Coding-Plan-Wertvergleich",
   "header.subtitle": "Wie großzügig sind die 20-Dollar-Coding-Pläne wirklich? Wie viele 5-Stunden-Limits passen in jedes Wochenlimit? Und wie viele Aufgaben schafft ein einzelnes 5-Stunden-Limit? Dieser Test nutzt jeweils das Hauptmodell jedes Anbieters und rechnet reale Nutzung – inklusive offizieller Kontingent-Resets – in einer Grafik in nutzbare Aufgaben des <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>AA Coding Agent Index</a> und offizielle API-Token-Preise um. Jede Woche aktualisiert und langfristig dokumentiert, um zu sehen, welcher Coding-Plan sich mehr lohnt.",
   "header.noticeTitle": "Sehr subjektive Schätzungen.",
   "header.noticeBody": "Sie beruhen auf Aaricks Nutzung an einem Rechner und sind weder objektive Messwerte noch offizielle Limits.",

@@ -1,4 +1,4 @@
-/* Aarick's Coding Plan Value Index — i18n runtime (zero dependencies, file:// ready).
+/* Coding Plan Value Comparison — i18n runtime (zero dependencies, file:// ready).
    English is the default. A ?lang=de|zh URL parameter or a saved choice overrides it.
    Dictionaries are registered by i18n/<lang>.js as window.CPT_I18N.<lang>. */
 

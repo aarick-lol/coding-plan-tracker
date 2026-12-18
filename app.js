@@ -1,4 +1,4 @@
-/* Aarick's Coding Plan Value Index — client renderer (zero dependencies, static-host & file:// ready).
+/* Coding Plan Value Comparison — client renderer (zero dependencies, static-host & file:// ready).
    All user-visible copy comes from i18n/<lang>.js through window.CPTi18n (English by default). */
 
 (function () {

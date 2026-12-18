@@ -1,4 +1,4 @@
-# Aarick's Coding Plan Value Tracker
+# Coding Plan Value Comparison
 
 How generous are the $20-tier coding plans? How many 5-hour limits fit inside each plan's weekly limit? And how many tasks can one 5-hour limit actually run? Using each provider's main model from my own real-world usage on one computer, one chart turns it all—including official quota resets—into usable AA Coding Agent Index tasks and official API token prices. Updated every week and tracked over time to see which coding plan is a better deal. Model choice, cache behavior and the kind of code I write all affect the result. The numbers are personal, subjective estimates; only the providers can state their official limits.
 

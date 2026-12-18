@@ -1,12 +1,12 @@
-/* Aarick's Coding Plan Value Tracker — English UI strings (default language).
+/* Coding Plan Value Comparison — English UI strings (default language).
    Keep the object body strict JSON (double-quoted keys, no comments or trailing commas): tests parse it.
    Values are trusted HTML; {placeholders} are filled with escaped values by i18n/runtime.js. */
 window.CPT_I18N = window.CPT_I18N || {};
 window.CPT_I18N.en = {
-  "meta.title": "Aarick's Coding Plan Value Tracker — personal, subjective estimates",
-  "meta.description": "Updated every week: Aarick's personal, subjective look at how generous $20-tier AI coding plans really are—turning each provider's main model usage, weekly and 5-hour limits, and official resets into AA Coding Agent Index tasks and official API token prices to see which plan is a better deal.",
+  "meta.title": "Coding Plan Value Comparison — personal, subjective estimates",
+  "meta.description": "Updated every week: a personal, subjective look at how generous $20-tier AI coding plans really are—turning each provider's main model usage, weekly and 5-hour limits, and official resets into AA Coding Agent Index tasks and official API token prices to see which plan is a better deal.",
 
-  "header.title": "Aarick's Coding Plan Value Tracker",
+  "header.title": "Coding Plan Value Comparison",
   "header.subtitle": "How generous are the $20-tier coding plans? How many 5-hour limits fit inside each plan's weekly limit? And how many tasks can one 5-hour limit actually run? Using each provider's main model, this tracker turns real usage—including official quota resets—into usable <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>AA Coding Agent Index</a> tasks and official API token prices in one chart. Updated every week for long-term tracking to see which coding plan is a better deal.",
   "header.noticeTitle": "Highly subjective estimates.",
   "header.noticeBody": "Based on Aarick’s usage on one computer, these are neither objective measurements nor official limits.",
