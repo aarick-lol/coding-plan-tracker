@@ -235,6 +235,23 @@
     })}</span>`;
   }
 
+  const promotionsOf = (planId) => ((STATE.data && STATE.data.promotions) || []).filter((x) => x.planId === planId);
+  const isRunning = (promo, now = Date.now()) => Date.parse(promo.startsAt) <= now && now < Date.parse(promo.endsAt);
+
+  /** Row detail while a vendor promotion runs. The row itself keeps showing the standard quota. */
+  function promoDetail(p) {
+    const weekly = p.metrics.observed.weeklyApiUsd;
+    return promotionsOf(p.id)
+      .filter((x) => isRunning(x))
+      .map((x) => `<span>${t("rows.promo", {
+        end: I18N.date(x.endDate),
+        factor: mult(x.multiplier, 0),
+        tasks: num((weekly * x.multiplier) / p.benchmarkModel.costPerTaskUsd, 1),
+        usd: usd(weekly * x.multiplier, 0),
+      })}</span>`)
+      .join("");
+  }
+
   function capacityRow({
     p, scale, marks = [], value, metric, secondary, details,
     blockValue, blockFormat, withResets = true, range = null, metaTitle = null,
@@ -280,6 +297,7 @@
           <strong>${heading}</strong>
           ${details}
           ${withResets ? resetDetail(p) : ""}
+          ${withResets ? promoDetail(p) : ""}
         </div>
       </details>
     `;
@@ -1017,7 +1035,8 @@
     // Label placement tweaks to avoid collisions
     const labelOffsets = {
       "antigravity-cli/gemini-4-neon/xhigh": [-12, -12, "end"],
-      "claude-code/claude-opus-5-5/max": [12, -12, "start"],
+      "claude-code/claude-opus-5-6/max": [12, -12, "start"],
+      "claude-code/claude-opus-5-5/max": [12, 2, "start"],
       "codex/gpt-6-3-astra/max": [-14, 4, "end"],
       "claude-code/claude-sonnet-5-5/max": [10, 4, "start"],
       "antigravity-cli/gemini-4-carbon/high": [0, 18, "middle"],
@@ -1376,6 +1395,61 @@
     `;
   }
 
+  /** Vendor promotions and reference-model changes that affect how the snapshots compare. */
+  function renderPlanEvents() {
+    const data = STATE.data;
+    const planById = new Map(data.plans.map((p) => [p.id, p]));
+    const source = (url) => `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${t("events.source")}</a>`;
+    const promotions = (data.promotions || []).map((x) => ({
+      planId: x.planId,
+      sort: x.startDate,
+      dates: `${I18N.date(x.startDate)} – ${I18N.date(x.endDate)}`,
+      title: t("events.promo", { factor: mult(x.multiplier, 0) }),
+      effect: t("events.promoEffect") + (x.resetRedeemBy ? ` ${t("events.promoReset", { date: I18N.date(x.resetRedeemBy) })}` : ""),
+      url: x.sourceUrl,
+    }));
+    const changes = (data.referenceChanges || []).map((x) => ({
+      planId: x.planId,
+      sort: x.date,
+      dates: I18N.date(x.date),
+      title: t("events.model", { from: esc(x.from), to: esc(x.to) }),
+      effect: t("events.modelEffect", { from: esc(x.from), to: esc(x.to), released: I18N.date(x.releasedOn) }),
+      url: x.sourceUrl,
+    }));
+    const rows = [...promotions, ...changes]
+      .filter((x) => planById.has(x.planId))
+      .sort((a, b) => b.sort.localeCompare(a.sort))
+      .map((x) => `
+          <tr>
+            <td style="font-family:var(--font-mono)">${esc(x.dates)}</td>
+            <td>${planCell(planById.get(x.planId))}</td>
+            <td class="cell-event">${x.title}</td>
+            <td class="cell-prose">${x.effect} ${source(x.url)}</td>
+          </tr>`)
+      .join("");
+    if (!rows) return "";
+    return `
+      <section class="chart-section">
+        <div class="section-label"><h2>${t("events.title")}</h2></div>
+        <div class="surface-card">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>${t("history.th.date")}</th>
+                  <th>${t("quota.th.plan")}</th>
+                  <th>${t("events.th.event")}</th>
+                  <th>${t("events.th.effect")}</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
   /** Optimizer view lives in optimizer-view.js; app.js only hands over data, state and shared helpers. */
   function renderOptimizerTab(container) {
     const view = window.CPTOptimizerView;
@@ -1462,6 +1536,8 @@
 
       ${renderResetLedger()}
 
+      ${renderPlanEvents()}
+
       <div class="meth-grid">
         <div class="meth-card">
           <h3>${t("method.title")}</h3>
@@ -1505,6 +1581,7 @@
       document.getElementById("comparison-note").innerHTML =
         STATE.tab === "tasks" ? t("legend.blockTasks") : t("legend.blockApi");
       renderResetNote();
+      renderPromoNote();
     }
 
     VALID_TABS.forEach((tab) => {
@@ -1549,6 +1626,19 @@
     const status =
       STATE.resets === "include" ? t("resetNote.included", { weeks: num(trackedWeeks(), 1) }) : t("resetNote.excluded");
     note.innerHTML = `<span>${t("resetNote.lead", { date: I18N.date(resets.trackedSince) })}</span>${items}<span>${status}</span>`;
+  }
+
+  /** Under the controls: vendor promotions running now, which the values leave out. */
+  function renderPromoNote() {
+    const note = document.getElementById("promo-note");
+    const items = ((STATE.data && STATE.data.plans) || []).flatMap((p) =>
+      promotionsOf(p.id)
+        .filter((x) => isRunning(x))
+        .map((x) => `<span class="legend-item">${planDot(p)}<strong>${planText(p)}</strong><span>${t("promoNote.item", {
+          factor: mult(x.multiplier, 0), start: I18N.date(x.startDate), end: I18N.date(x.endDate),
+        })}</span></span>`));
+    note.hidden = !items.length;
+    note.innerHTML = items.length ? `<span>${t("promoNote.lead")}</span>${items.join("")}<span>${t("promoNote.status")}</span>` : "";
   }
 
   function setTab(tab, pushHash) {

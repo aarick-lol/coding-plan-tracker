@@ -3,7 +3,7 @@
     "date": "2026-12-15",
     "generatedAt": "2026-12-15T17:11:57Z",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-18T17:28:38Z",
+    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -50,11 +50,11 @@
         "weeklyTo5hRatio": 3.89,
         "weeklyApiUsd": 114.8,
         "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.81,
+        "expectedSolvedWeekly": 9.83,
         "tasksPerDollarMonthly": 3.64,
         "apiMultiplierMonthly": 25.0,
-        "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64,
+        "aaCostPerTaskUsd": 6.8649,
+        "aaScorePct": 58.81,
         "monthlyPriceUsd": 19.99
       }
     },
@@ -65,7 +65,7 @@
     "date": "2026-12-16",
     "generatedAt": "2026-12-16T01:10:56Z",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-18T17:28:38Z",
+    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -112,11 +112,11 @@
         "weeklyTo5hRatio": 3.89,
         "weeklyApiUsd": 114.8,
         "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.81,
+        "expectedSolvedWeekly": 9.83,
         "tasksPerDollarMonthly": 3.64,
         "apiMultiplierMonthly": 25.0,
-        "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64,
+        "aaCostPerTaskUsd": 6.8649,
+        "aaScorePct": 58.81,
         "monthlyPriceUsd": 19.99
       }
     },
@@ -127,7 +127,7 @@
     "date": "2026-12-17",
     "generatedAt": "2026-12-17T22:09:30Z",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-18T17:28:38Z",
+    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -180,11 +180,11 @@
         "weeklyTo5hRatio": 4.17,
         "weeklyApiUsd": 114.9,
         "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.82,
+        "expectedSolvedWeekly": 9.84,
         "tasksPerDollarMonthly": 3.64,
         "apiMultiplierMonthly": 25.0,
-        "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64,
+        "aaCostPerTaskUsd": 6.8649,
+        "aaScorePct": 58.81,
         "monthlyPriceUsd": 19.99
       }
     },
@@ -197,7 +197,7 @@
     "weeksPerMonth": 4.35,
     "benchmarkId": "aa-coding-agent-index",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-18T17:28:38Z",
+    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -251,11 +251,79 @@
         "monthlyPriceUsd": 19.99,
         "weeklyApiUsd": 115.3,
         "weeklyTasks": 16.8,
-        "expectedSolvedWeekly": 9.86,
-        "tasksPerDollarMonthly": 3.66,
+        "expectedSolvedWeekly": 9.88,
+        "tasksPerDollarMonthly": 3.65,
         "apiMultiplierMonthly": 25.1,
-        "aaCostPerTaskUsd": 6.8603,
-        "aaScorePct": 58.64
+        "aaCostPerTaskUsd": 6.8649,
+        "aaScorePct": 58.81
+      }
+    }
+  },
+  {
+    "date": "2026-12-22",
+    "generatedAt": "2026-12-22T21:57:23Z",
+    "weeksPerMonth": 4.35,
+    "benchmarkId": "aa-coding-agent-index",
+    "benchmark": "Coding Agent Index",
+    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
+    "plans": {
+      "claude": {
+        "name": "Claude",
+        "flagshipModel": "claude-opus-5-6",
+        "weeklyTo5hRatio": 6.08,
+        "monthlyPriceUsd": 25.0,
+        "weeklyApiUsd": 266.9,
+        "weeklyTasks": 24.4,
+        "expectedSolvedWeekly": 14.61,
+        "tasksPerDollarMonthly": 4.25,
+        "apiMultiplierMonthly": 46.4,
+        "aaCostPerTaskUsd": 10.9236,
+        "aaScorePct": 59.8
+      },
+      "codex_business": {
+        "name": "Codex_Business",
+        "flagshipModel": "gpt-6.3-astra",
+        "weeklyTo5hRatio": 6.4,
+        "monthlyPriceUsd": 25.0,
+        "weeklyApiUsd": 111.7,
+        "weeklyTasks": 18.0,
+        "expectedSolvedWeekly": 9.97,
+        "tasksPerDollarMonthly": 3.14,
+        "apiMultiplierMonthly": 19.4,
+        "aaCostPerTaskUsd": 6.1972,
+        "aaScorePct": 55.29,
+        "localCoveragePct": 86.6,
+        "calibrationDeltaPct": 5.6,
+        "windowWeeklyApiUsd": 105.7
+      },
+      "codex": {
+        "name": "Codex",
+        "flagshipModel": "gpt-6.3-astra",
+        "weeklyTo5hRatio": 6.4,
+        "monthlyPriceUsd": 20.0,
+        "weeklyApiUsd": 108.5,
+        "weeklyTasks": 17.5,
+        "expectedSolvedWeekly": 9.68,
+        "tasksPerDollarMonthly": 3.81,
+        "apiMultiplierMonthly": 23.6,
+        "aaCostPerTaskUsd": 6.1972,
+        "aaScorePct": 55.29,
+        "localCoveragePct": 84.0,
+        "calibrationDeltaPct": -3.4,
+        "windowWeeklyApiUsd": 112.2
+      },
+      "antigravity": {
+        "name": "Antigravity",
+        "flagshipModel": "gemini-4-neon",
+        "weeklyTo5hRatio": 3.97,
+        "monthlyPriceUsd": 19.99,
+        "weeklyApiUsd": 114.4,
+        "weeklyTasks": 16.7,
+        "expectedSolvedWeekly": 9.8,
+        "tasksPerDollarMonthly": 3.63,
+        "apiMultiplierMonthly": 24.9,
+        "aaCostPerTaskUsd": 6.8649,
+        "aaScorePct": 58.81
       }
     }
   }

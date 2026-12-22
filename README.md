@@ -22,6 +22,8 @@ Select a plan in the task or API view to expand its pricing and workload details
 - Optimizer API options use AA's measured Coding Agent Index cost per task and are offered only when OpenRouter lists the model. OpenRouter estimates are for comparison only. The optimizer uses unrounded attempts and the same index as the task view. A team seat is priced as an addition to an existing team.
 - History & Method explains the observations, assumptions and sources of uncertainty.
 - The Codex reset history distinguishes server-side resets I confirmed from those inferred from an unchanged reset credit balance and expiry. The history omits personal and unresolved resets. Estimates use valid samples within each window before and after a reset, without adding reset credits to the standard quota.
+- Vendor promotions do not change the values. While Anthropic counts Claude usage at half rate (December 21, 2026 to January 3, 2027), each call is scaled by that rate before it is compared with the quota it used. The page lists the promotion with its dates and what it adds.
+- Claude uses Opus 5.6 as its reference model from the December 22, 2026 snapshot. Earlier snapshots keep Opus 5.5, so the task count rises without a matching quota change.
 
 The [latest snapshot](data/latest.json) and [history](data/history.json) contain aggregates. The offline bundle mirrors those two files. The local collector, individual observations, account details and conversation logs stay private.
 
