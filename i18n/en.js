@@ -9,7 +9,7 @@ window.CPT_I18N.en = {
   "header.title": "Coding Plan Value Comparison",
   "header.subtitle": "How generous are the $20-tier coding plans? How many 5-hour allowances does each plan's weekly usage limit actually include? Based on actual usage, the allowance is converted into <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>AA Coding Agent Index</a> tasks and official API token prices, and updated every week. You can also enter your budget and current plans to find a suitable subscription and API combination.",
   "header.noticeTitle": "Highly subjective estimates.",
-  "header.noticeBody": "Based on Aarick’s usage on one computer, these are neither objective measurements nor official limits.",
+  "header.noticeBody": "Based on Aarick’s own usage, these are neither objective measurements nor official limits.",
   "header.noticeCadence": "Updated weekly.",
   "header.loading": "Loading snapshot…",
   "header.updated": "Updated weekly · {date}",

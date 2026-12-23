@@ -9,7 +9,7 @@ window.CPT_I18N.de = {
   "header.title": "Coding-Plan-Wertvergleich",
   "header.subtitle": "Wie großzügig sind die 20-Dollar-Coding-Pläne wirklich? Wie viele 5-Stunden-Kontingente umfasst das wöchentliche Nutzungslimit tatsächlich? Auf Grundlage der tatsächlichen Nutzung wird das Kontingent in Aufgaben des <a href='https://artificialanalysis.ai/agents/coding-agents' target='_blank' rel='noopener'>AA Coding Agent Index</a> und offizielle API-Token-Preise umgerechnet und wöchentlich aktualisiert. Sie können auch Ihr Budget und Ihre bestehenden Pläne eingeben, um eine passende Kombination aus Abos und APIs zu finden.",
   "header.noticeTitle": "Sehr subjektive Schätzungen.",
-  "header.noticeBody": "Sie beruhen auf Aaricks Nutzung an einem Rechner und sind weder objektive Messwerte noch offizielle Limits.",
+  "header.noticeBody": "Sie beruhen auf Aaricks eigener Nutzung und sind weder objektive Messwerte noch offizielle Limits.",
   "header.noticeCadence": "Wöchentlich aktualisiert.",
   "header.loading": "Snapshot wird geladen …",
   "header.updated": "Wöchentlich aktualisiert · {date}",
