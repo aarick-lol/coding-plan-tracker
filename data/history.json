@@ -3,7 +3,7 @@
     "date": "2026-12-15",
     "generatedAt": "2026-12-15T17:11:57Z",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
+    "benchmarkFetchedAt": "2026-12-28T08:00:02Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -49,11 +49,11 @@
         "flagshipModel": "gemini-4-neon",
         "weeklyTo5hRatio": 3.89,
         "weeklyApiUsd": 114.8,
-        "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.83,
-        "tasksPerDollarMonthly": 3.64,
+        "weeklyTasks": 11.5,
+        "expectedSolvedWeekly": 6.78,
+        "tasksPerDollarMonthly": 2.51,
         "apiMultiplierMonthly": 25.0,
-        "aaCostPerTaskUsd": 6.8649,
+        "aaCostPerTaskUsd": 9.959,
         "aaScorePct": 58.81,
         "monthlyPriceUsd": 19.99
       }
@@ -65,7 +65,7 @@
     "date": "2026-12-16",
     "generatedAt": "2026-12-16T01:10:56Z",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
+    "benchmarkFetchedAt": "2026-12-28T08:00:02Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -111,11 +111,11 @@
         "flagshipModel": "gemini-4-neon",
         "weeklyTo5hRatio": 3.89,
         "weeklyApiUsd": 114.8,
-        "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.83,
-        "tasksPerDollarMonthly": 3.64,
+        "weeklyTasks": 11.5,
+        "expectedSolvedWeekly": 6.78,
+        "tasksPerDollarMonthly": 2.51,
         "apiMultiplierMonthly": 25.0,
-        "aaCostPerTaskUsd": 6.8649,
+        "aaCostPerTaskUsd": 9.959,
         "aaScorePct": 58.81,
         "monthlyPriceUsd": 19.99
       }
@@ -127,7 +127,7 @@
     "date": "2026-12-17",
     "generatedAt": "2026-12-17T22:09:30Z",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
+    "benchmarkFetchedAt": "2026-12-28T08:00:02Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -179,11 +179,11 @@
         "flagshipModel": "gemini-4-neon",
         "weeklyTo5hRatio": 4.17,
         "weeklyApiUsd": 114.9,
-        "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.84,
-        "tasksPerDollarMonthly": 3.64,
+        "weeklyTasks": 11.5,
+        "expectedSolvedWeekly": 6.78,
+        "tasksPerDollarMonthly": 2.51,
         "apiMultiplierMonthly": 25.0,
-        "aaCostPerTaskUsd": 6.8649,
+        "aaCostPerTaskUsd": 9.959,
         "aaScorePct": 58.81,
         "monthlyPriceUsd": 19.99
       }
@@ -197,7 +197,7 @@
     "weeksPerMonth": 4.35,
     "benchmarkId": "aa-coding-agent-index",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
+    "benchmarkFetchedAt": "2026-12-28T08:00:02Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -250,11 +250,11 @@
         "weeklyTo5hRatio": 4.03,
         "monthlyPriceUsd": 19.99,
         "weeklyApiUsd": 115.3,
-        "weeklyTasks": 16.8,
-        "expectedSolvedWeekly": 9.88,
-        "tasksPerDollarMonthly": 3.65,
+        "weeklyTasks": 11.6,
+        "expectedSolvedWeekly": 6.81,
+        "tasksPerDollarMonthly": 2.52,
         "apiMultiplierMonthly": 25.1,
-        "aaCostPerTaskUsd": 6.8649,
+        "aaCostPerTaskUsd": 9.959,
         "aaScorePct": 58.81
       }
     }
@@ -265,7 +265,7 @@
     "weeksPerMonth": 4.35,
     "benchmarkId": "aa-coding-agent-index",
     "benchmark": "Coding Agent Index",
-    "benchmarkFetchedAt": "2026-12-22T21:57:17Z",
+    "benchmarkFetchedAt": "2026-12-28T08:00:02Z",
     "plans": {
       "claude": {
         "name": "Claude",
@@ -318,11 +318,79 @@
         "weeklyTo5hRatio": 3.97,
         "monthlyPriceUsd": 19.99,
         "weeklyApiUsd": 114.4,
-        "weeklyTasks": 16.7,
-        "expectedSolvedWeekly": 9.8,
-        "tasksPerDollarMonthly": 3.63,
+        "weeklyTasks": 11.5,
+        "expectedSolvedWeekly": 6.76,
+        "tasksPerDollarMonthly": 2.5,
         "apiMultiplierMonthly": 24.9,
-        "aaCostPerTaskUsd": 6.8649,
+        "aaCostPerTaskUsd": 9.959,
+        "aaScorePct": 58.81
+      }
+    }
+  },
+  {
+    "date": "2026-12-28",
+    "generatedAt": "2026-12-28T08:00:06Z",
+    "weeksPerMonth": 4.35,
+    "benchmarkId": "aa-coding-agent-index",
+    "benchmark": "Coding Agent Index",
+    "benchmarkFetchedAt": "2026-12-28T08:00:02Z",
+    "plans": {
+      "claude": {
+        "name": "Claude",
+        "flagshipModel": "claude-opus-5-6",
+        "weeklyTo5hRatio": 6.08,
+        "monthlyPriceUsd": 25.0,
+        "weeklyApiUsd": 272.2,
+        "weeklyTasks": 24.9,
+        "expectedSolvedWeekly": 14.9,
+        "tasksPerDollarMonthly": 4.34,
+        "apiMultiplierMonthly": 47.4,
+        "aaCostPerTaskUsd": 10.9236,
+        "aaScorePct": 59.8
+      },
+      "codex": {
+        "name": "Codex",
+        "flagshipModel": "gpt-6.3-astra",
+        "weeklyTo5hRatio": 6.4,
+        "monthlyPriceUsd": 20.0,
+        "weeklyApiUsd": 108.0,
+        "weeklyTasks": 17.4,
+        "expectedSolvedWeekly": 9.64,
+        "tasksPerDollarMonthly": 3.79,
+        "apiMultiplierMonthly": 23.5,
+        "aaCostPerTaskUsd": 6.1972,
+        "aaScorePct": 55.29,
+        "localCoveragePct": 82.5,
+        "calibrationDeltaPct": -2.7,
+        "windowWeeklyApiUsd": 111.0
+      },
+      "codex_business": {
+        "name": "Codex_Business",
+        "flagshipModel": "gpt-6.3-astra",
+        "weeklyTo5hRatio": 6.4,
+        "monthlyPriceUsd": 25.0,
+        "weeklyApiUsd": 107.4,
+        "weeklyTasks": 17.3,
+        "expectedSolvedWeekly": 9.58,
+        "tasksPerDollarMonthly": 3.02,
+        "apiMultiplierMonthly": 18.7,
+        "aaCostPerTaskUsd": 6.1972,
+        "aaScorePct": 55.29,
+        "localCoveragePct": 79.9,
+        "calibrationDeltaPct": 1.6,
+        "windowWeeklyApiUsd": 105.7
+      },
+      "antigravity": {
+        "name": "Antigravity",
+        "flagshipModel": "gemini-4-neon",
+        "weeklyTo5hRatio": 3.97,
+        "monthlyPriceUsd": 19.99,
+        "weeklyApiUsd": 114.4,
+        "weeklyTasks": 11.5,
+        "expectedSolvedWeekly": 6.76,
+        "tasksPerDollarMonthly": 2.5,
+        "apiMultiplierMonthly": 24.9,
+        "aaCostPerTaskUsd": 9.959,
         "aaScorePct": 58.81
       }
     }

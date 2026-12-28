@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T21:57:23Z",
+  "generatedAt": "2026-12-28T08:00:06Z",
   "weeksPerMonth": 4.35,
   "benchmark": {
     "id": "aa-coding-agent-index",
@@ -8,7 +8,7 @@
     "provider": "Artificial Analysis",
     "url": "https://artificialanalysis.ai/agents/coding-agents",
     "taskCount": 322,
-    "fetchedAt": "2026-12-22T21:57:17Z",
+    "fetchedAt": "2026-12-28T08:00:02Z",
     "fetchSource": "live"
   },
   "flagshipModels": [
@@ -121,8 +121,8 @@
         "isAgentDefault": true,
         "score": 0.588079,
         "scorePct": 58.81,
-        "costPerTaskUsd": 6.8649,
-        "costPerSolvedTaskUsd": 11.6734,
+        "costPerTaskUsd": 9.959,
+        "costPerSolvedTaskUsd": 16.9348,
         "tokensPerTask": {
           "input": 13746023,
           "cacheRead": 13266185,
@@ -132,9 +132,9 @@
         "stepsPerTask": 177.2,
         "timePerTaskSec": 1828.8,
         "costBreakdownPerTaskUsd": {
-          "uncachedInput": 1.8603,
-          "cacheRead": 2.5716,
-          "output": 2.433,
+          "uncachedInput": 2.6987,
+          "cacheRead": 3.7306,
+          "output": 3.5296,
           "estimated": true
         }
       }
@@ -345,8 +345,8 @@
       "isAgentDefault": true,
       "score": 0.588079,
       "scorePct": 58.81,
-      "costPerTaskUsd": 6.8649,
-      "costPerSolvedTaskUsd": 11.6734,
+      "costPerTaskUsd": 9.959,
+      "costPerSolvedTaskUsd": 16.9348,
       "tokensPerTask": {
         "input": 13746023,
         "cacheRead": 13266185,
@@ -556,56 +556,56 @@
         "pctWeeklyPerFull5h": 16.4
       },
       "tokens": {
-        "weeklyInputTokens": 463090195,
-        "weeklyOutputTokens": 4009033
+        "weeklyInputTokens": 467276518,
+        "weeklyOutputTokens": 3949311
       },
       "metrics": {
         "observed": {
-          "usdPer1PctWeekly": 2.67,
-          "full5hApiUsd": 43.9,
-          "weeklyApiUsd": 266.9,
-          "monthlyApiUsd": 1161.0,
-          "apiMultiplierMonthly": 46.4,
-          "apiMultiplierAnnual": 58.1,
-          "full5hTasks": 4.02,
-          "weeklyTasks": 24.4,
-          "monthlyTasks": 106.3,
-          "expectedSolvedWeekly": 14.61,
-          "expectedSolvedMonthly": 63.6,
-          "tasksPerDollarMonthly": 4.25,
-          "tasksPerDollarAnnual": 5.31,
-          "solvedPerDollarMonthly": 2.54,
-          "effectiveUsdPerTaskMonthly": 0.24,
-          "effectiveUsdPerTaskAnnual": 0.19,
+          "usdPer1PctWeekly": 2.72,
+          "full5hApiUsd": 44.8,
+          "weeklyApiUsd": 272.2,
+          "monthlyApiUsd": 1184.0,
+          "apiMultiplierMonthly": 47.4,
+          "apiMultiplierAnnual": 59.2,
+          "full5hTasks": 4.1,
+          "weeklyTasks": 24.9,
+          "monthlyTasks": 108.4,
+          "expectedSolvedWeekly": 14.9,
+          "expectedSolvedMonthly": 64.8,
+          "tasksPerDollarMonthly": 4.34,
+          "tasksPerDollarAnnual": 5.42,
+          "solvedPerDollarMonthly": 2.59,
+          "effectiveUsdPerTaskMonthly": 0.23,
+          "effectiveUsdPerTaskAnnual": 0.18,
           "weeklyTo5hRatio": 6.08
         },
         "matched5m": {
-          "usdPer1PctWeekly": 2.33,
-          "full5hApiUsd": 38.3,
-          "weeklyApiUsd": 233.0,
-          "monthlyApiUsd": 1014.0,
-          "apiMultiplierMonthly": 40.5,
-          "apiMultiplierAnnual": 50.7,
-          "full5hTasks": 4.02,
-          "weeklyTasks": 24.4,
-          "monthlyTasks": 106.3,
-          "expectedSolvedWeekly": 14.61,
-          "expectedSolvedMonthly": 63.6,
-          "tasksPerDollarMonthly": 4.25,
-          "tasksPerDollarAnnual": 5.31,
-          "solvedPerDollarMonthly": 2.54,
-          "effectiveUsdPerTaskMonthly": 0.24,
-          "effectiveUsdPerTaskAnnual": 0.19,
+          "usdPer1PctWeekly": 2.37,
+          "full5hApiUsd": 39.0,
+          "weeklyApiUsd": 236.9,
+          "monthlyApiUsd": 1031.0,
+          "apiMultiplierMonthly": 41.2,
+          "apiMultiplierAnnual": 51.5,
+          "full5hTasks": 4.1,
+          "weeklyTasks": 24.9,
+          "monthlyTasks": 108.4,
+          "expectedSolvedWeekly": 14.9,
+          "expectedSolvedMonthly": 64.8,
+          "tasksPerDollarMonthly": 4.34,
+          "tasksPerDollarAnnual": 5.42,
+          "solvedPerDollarMonthly": 2.59,
+          "effectiveUsdPerTaskMonthly": 0.23,
+          "effectiveUsdPerTaskAnnual": 0.18,
           "weeklyTo5hRatio": 6.08
         }
       },
       "sample": {
-        "ratioWindows": 19,
-        "ratioPoints": 1035,
-        "value5hWindows": 19,
-        "value5hPctObserved": 887.0,
-        "valueWeeklyPctObserved": 147.0,
-        "assistantMessages": 4661,
+        "ratioWindows": 24,
+        "ratioPoints": 1235,
+        "value5hWindows": 24,
+        "value5hPctObserved": 995.0,
+        "valueWeeklyPctObserved": 165.0,
+        "assistantMessages": 6068,
         "dateSpan": "2026-12",
         "confidence": "High"
       },
@@ -617,64 +617,64 @@
           0.1,
           0.9
         ],
-        "windowsUsed": 19,
-        "fitR2": 0.962,
+        "windowsUsed": 24,
+        "fitR2": 0.968,
         "weeksPerMonth": 4.35,
         "models": [
           {
             "id": "claude-opus-5-5",
             "displayName": "Claude Opus 5.5",
             "vendor": "Anthropic",
-            "windows": 16,
-            "pct5hObserved": 729.1,
+            "windows": 14,
+            "pct5hObserved": 677.5,
             "confidence": "High",
-            "weeklyTokens": 460238189,
-            "weeklyOutputTokens": 3868028,
-            "cacheHitPct": 97.6,
-            "weeklyApiUsd": 252.1,
+            "weeklyTokens": 480854817,
+            "weeklyOutputTokens": 3749280,
+            "cacheHitPct": 97.7,
+            "weeklyApiUsd": 253.3,
             "weeklyApiUsdRange": [
-              240.0,
-              272.4
+              240.1,
+              271.5
             ],
-            "weeklyApiUsdMatched5m": 221.3,
-            "usdPer1PctWeekly": 2.521,
-            "usdPerMTok": 0.548,
+            "weeklyApiUsdMatched5m": 222.9,
+            "usdPer1PctWeekly": 2.533,
+            "usdPerMTok": 0.527,
             "benchmark": {
               "slug": "claude-code/claude-opus-5-5/max",
               "score": 0.581586,
               "scorePct": 58.16,
               "costPerTaskUsd": 12.6132
             },
-            "weeklyTasks": 19.99,
-            "expectedSolvedWeekly": 11.62,
+            "weeklyTasks": 20.08,
+            "expectedSolvedWeekly": 11.68,
             "rankable": true
           },
           {
             "id": "claude-opus-5-6",
             "displayName": "Claude Opus 5.6",
             "vendor": "Anthropic",
-            "windows": 3,
-            "pct5hObserved": 90.1,
-            "confidence": "Medium",
-            "weeklyTokens": 423494371,
-            "weeklyOutputTokens": 3503832,
-            "cacheHitPct": 96.7,
-            "weeklyApiUsd": 262.4,
+            "windows": 10,
+            "pct5hObserved": 242.2,
+            "confidence": "High",
+            "weeklyTokens": 409416908,
+            "weeklyOutputTokens": 3536380,
+            "cacheHitPct": 96.5,
+            "weeklyApiUsd": 261.6,
             "weeklyApiUsdRange": [
-              210.9,
-              267.3
+              252.1,
+              275.4
             ],
-            "weeklyApiUsdMatched5m": 220.7,
-            "usdPer1PctWeekly": 2.624,
-            "usdPerMTok": 0.62,
+            "weeklyApiUsdMatched5m": 219.4,
+            "usdPer1PctWeekly": 2.616,
+            "usdPerMTok": 0.639,
             "benchmark": {
               "slug": "claude-code/claude-opus-5-6/max",
               "score": 0.597973,
               "scorePct": 59.8,
               "costPerTaskUsd": 10.9236
             },
-            "weeklyTasks": 24.02,
-            "expectedSolvedWeekly": 14.36,
+            "weeklyTasks": 23.95,
+            "expectedSolvedWeekly": 14.32,
             "rankable": true
           },
           {
@@ -682,10 +682,10 @@
             "displayName": "Claude Sonnet 5.5",
             "vendor": "Anthropic",
             "windows": 5,
-            "pct5hObserved": 54.0,
+            "pct5hObserved": 53.0,
             "confidence": "Low",
-            "weeklyTokens": 715298590,
-            "weeklyOutputTokens": 6163494,
+            "weeklyTokens": 729117539,
+            "weeklyOutputTokens": 6282568,
             "cacheHitPct": 96.9,
             "weeklyApiUsd": null,
             "weeklyApiUsdRange": null,
@@ -702,231 +702,42 @@
           {
             "id": "claude-sonnet-5-6",
             "displayName": "Claude Sonnet 5.6",
-            "calls": 37,
-            "tokens": 3430078,
+            "calls": 109,
+            "tokens": 12802209,
             "reason": "share"
           },
           {
             "id": "claude-haiku-5-5",
             "displayName": "Claude Haiku 5.5",
-            "calls": 84,
-            "tokens": 2976121,
+            "calls": 198,
+            "tokens": 6521853,
             "reason": "share"
           }
         ],
         "spread": {
           "tokens": {
-            "min": 423494371.0,
+            "min": 409416908.0,
             "minModelId": "claude-opus-5-6",
-            "max": 460238189.0,
+            "max": 480854817.0,
             "maxModelId": "claude-opus-5-5",
-            "ratio": 1.09
+            "ratio": 1.17
           },
           "usd": {
-            "min": 252.1,
+            "min": 253.3,
             "minModelId": "claude-opus-5-5",
-            "max": 262.4,
+            "max": 261.6,
             "maxModelId": "claude-opus-5-6",
-            "ratio": 1.04
+            "ratio": 1.03
           },
           "tasks": {
-            "min": 19.99,
+            "min": 20.08,
             "minModelId": "claude-opus-5-5",
-            "max": 24.02,
+            "max": 23.95,
             "maxModelId": "claude-opus-5-6",
-            "ratio": 1.2
+            "ratio": 1.19
           }
         },
         "bestValueModelId": "claude-opus-5-6"
-      }
-    },
-    {
-      "id": "codex_business",
-      "name": "Codex_Business",
-      "tierLabel": "ChatGPT Business",
-      "flagshipModel": "gpt-6.3-astra",
-      "flagshipDisplayName": "GPT-6.3 Astra",
-      "flagshipEffort": "max",
-      "vendor": "OpenAI",
-      "colorVar": "chart-2",
-      "pricing": {
-        "monthlyUsd": 25.0,
-        "annualUsd": 20.0,
-        "source": "OpenAI ChatGPT Business/Team ($25/mo monthly, $20/mo billed annually)"
-      },
-      "officialApiPerM": {
-        "input": 8.0,
-        "cacheRead": 0.4,
-        "cacheWrite": 10.0,
-        "output": 40.0
-      },
-      "benchmarkModel": {
-        "slug": "codex/gpt-6-3-astra/max",
-        "name": "Codex · GPT-6.3 Astra (Max)",
-        "agent": "Codex",
-        "agentSlug": "codex",
-        "model": "GPT-6.3 Astra",
-        "modelSlug": "gpt-6-3-astra",
-        "creator": "OpenAI",
-        "effort": "max",
-        "isAgentDefault": true,
-        "score": 0.552876,
-        "scorePct": 55.29,
-        "costPerTaskUsd": 6.1972,
-        "costPerSolvedTaskUsd": 11.209,
-        "tokensPerTask": {
-          "input": 6540803,
-          "cacheRead": 6351119,
-          "output": 36582
-        },
-        "cacheHitRate": 0.971,
-        "stepsPerTask": 90.2,
-        "timePerTaskSec": 1360.3
-      },
-      "quota": {
-        "weeklyTo5hRatio": 6.4,
-        "ratioRange": [
-          6.37,
-          6.42
-        ],
-        "pctWeeklyPerFull5h": 15.6
-      },
-      "tokens": {
-        "weeklyInputTokens": 150229694,
-        "weeklyOutputTokens": 603190
-      },
-      "metrics": {
-        "observed": {
-          "usdPer1PctWeekly": 1.12,
-          "full5hApiUsd": 17.5,
-          "weeklyApiUsd": 111.7,
-          "monthlyApiUsd": 486.0,
-          "apiMultiplierMonthly": 19.4,
-          "apiMultiplierAnnual": 24.3,
-          "full5hTasks": 2.82,
-          "weeklyTasks": 18.0,
-          "monthlyTasks": 78.4,
-          "expectedSolvedWeekly": 9.97,
-          "expectedSolvedMonthly": 43.3,
-          "tasksPerDollarMonthly": 3.14,
-          "tasksPerDollarAnnual": 3.92,
-          "solvedPerDollarMonthly": 1.73,
-          "effectiveUsdPerTaskMonthly": 0.32,
-          "effectiveUsdPerTaskAnnual": 0.26,
-          "weeklyTo5hRatio": 6.4
-        },
-        "matched5m": null
-      },
-      "sample": {
-        "ratioWindows": 19,
-        "ratioPoints": 3979,
-        "value5hWindows": 13,
-        "value5hPctObserved": 836.0,
-        "valueWeeklyPctObserved": 132.0,
-        "full5hWindows": 6,
-        "dateSpan": "2026-12",
-        "confidence": "High",
-        "valuationMethod": "account_calibrated",
-        "localCoveragePct": 86.6,
-        "calibratedDays": 7,
-        "calibratedWeeklyPct": 151.0,
-        "windowWeeklyApiUsd": 105.7,
-        "calibrationDeltaPct": 5.6
-      },
-      "modelValue": {
-        "status": "measured",
-        "method": "window_regression",
-        "minRankWindows": 2,
-        "interval": [
-          0.1,
-          0.9
-        ],
-        "windowsUsed": 13,
-        "fitR2": 0.984,
-        "weeksPerMonth": 4.35,
-        "models": [
-          {
-            "id": "gpt-6.3-astra",
-            "displayName": "GPT-6.3 Astra",
-            "vendor": "OpenAI",
-            "windows": 12,
-            "pct5hObserved": 612.7,
-            "confidence": "High",
-            "weeklyTokens": 146537211,
-            "weeklyOutputTokens": 587623,
-            "cacheHitPct": 97.9,
-            "weeklyApiUsd": 105.0,
-            "weeklyApiUsdRange": [
-              101.0,
-              107.9
-            ],
-            "weeklyApiUsdMatched5m": null,
-            "usdPer1PctWeekly": 1.05,
-            "usdPerMTok": 0.716,
-            "benchmark": {
-              "slug": "codex/gpt-6-3-astra/max",
-              "score": 0.552876,
-              "scorePct": 55.29,
-              "costPerTaskUsd": 6.1972
-            },
-            "weeklyTasks": 16.94,
-            "expectedSolvedWeekly": 9.37,
-            "rankable": true
-          },
-          {
-            "id": "gpt-6.2-sol",
-            "displayName": "GPT-6.2 Sol",
-            "vendor": "OpenAI",
-            "windows": 3,
-            "pct5hObserved": 74.4,
-            "confidence": "Medium",
-            "weeklyTokens": 220955841,
-            "weeklyOutputTokens": 1090298,
-            "cacheHitPct": 96.8,
-            "weeklyApiUsd": 46.3,
-            "weeklyApiUsdRange": [
-              40.8,
-              50.6
-            ],
-            "weeklyApiUsdMatched5m": null,
-            "usdPer1PctWeekly": 0.463,
-            "usdPerMTok": 0.21,
-            "benchmark": {
-              "slug": "codex/gpt-6-2-sol/max",
-              "score": 0.486171,
-              "scorePct": 48.62,
-              "costPerTaskUsd": 1.2157
-            },
-            "weeklyTasks": 38.09,
-            "expectedSolvedWeekly": 18.52,
-            "rankable": true
-          }
-        ],
-        "unmeasured": [],
-        "spread": {
-          "tokens": {
-            "min": 146537211.0,
-            "minModelId": "gpt-6.3-astra",
-            "max": 220955841.0,
-            "maxModelId": "gpt-6.2-sol",
-            "ratio": 1.51
-          },
-          "usd": {
-            "min": 46.3,
-            "minModelId": "gpt-6.2-sol",
-            "max": 105.0,
-            "maxModelId": "gpt-6.3-astra",
-            "ratio": 2.27
-          },
-          "tasks": {
-            "min": 16.94,
-            "minModelId": "gpt-6.3-astra",
-            "max": 38.09,
-            "maxModelId": "gpt-6.2-sol",
-            "ratio": 2.25
-          }
-        },
-        "bestValueModelId": "gpt-6.2-sol"
       }
     },
     {
@@ -981,25 +792,25 @@
         "pctWeeklyPerFull5h": 15.6
       },
       "tokens": {
-        "weeklyInputTokens": 153145033,
-        "weeklyOutputTokens": 531596
+        "weeklyInputTokens": 148402552,
+        "weeklyOutputTokens": 546871
       },
       "metrics": {
         "observed": {
           "usdPer1PctWeekly": 1.08,
           "full5hApiUsd": 16.9,
-          "weeklyApiUsd": 108.5,
-          "monthlyApiUsd": 472.0,
-          "apiMultiplierMonthly": 23.6,
+          "weeklyApiUsd": 108.0,
+          "monthlyApiUsd": 470.0,
+          "apiMultiplierMonthly": 23.5,
           "apiMultiplierAnnual": null,
-          "full5hTasks": 2.74,
-          "weeklyTasks": 17.5,
-          "monthlyTasks": 76.2,
-          "expectedSolvedWeekly": 9.68,
-          "expectedSolvedMonthly": 42.1,
-          "tasksPerDollarMonthly": 3.81,
+          "full5hTasks": 2.72,
+          "weeklyTasks": 17.4,
+          "monthlyTasks": 75.8,
+          "expectedSolvedWeekly": 9.64,
+          "expectedSolvedMonthly": 41.9,
+          "tasksPerDollarMonthly": 3.79,
           "tasksPerDollarAnnual": null,
-          "solvedPerDollarMonthly": 2.11,
+          "solvedPerDollarMonthly": 2.1,
           "effectiveUsdPerTaskMonthly": 0.26,
           "effectiveUsdPerTaskAnnual": null,
           "weeklyTo5hRatio": 6.4
@@ -1007,20 +818,20 @@
         "matched5m": null
       },
       "sample": {
-        "ratioWindows": 85,
-        "ratioPoints": 12751,
-        "value5hWindows": 20,
-        "value5hPctObserved": 1253.0,
-        "valueWeeklyPctObserved": 193.0,
+        "ratioWindows": 88,
+        "ratioPoints": 13164,
+        "value5hWindows": 22,
+        "value5hPctObserved": 1305.0,
+        "valueWeeklyPctObserved": 201.0,
         "full5hWindows": 7,
         "dateSpan": "2026-07–2026-12",
         "confidence": "High",
         "valuationMethod": "account_calibrated",
-        "localCoveragePct": 84.0,
-        "calibratedDays": 8,
-        "calibratedWeeklyPct": 204.0,
-        "windowWeeklyApiUsd": 112.2,
-        "calibrationDeltaPct": -3.4
+        "localCoveragePct": 82.5,
+        "calibratedDays": 11,
+        "calibratedWeeklyPct": 222.0,
+        "windowWeeklyApiUsd": 111.0,
+        "calibrationDeltaPct": -2.7
       },
       "modelValue": {
         "status": "measured",
@@ -1235,6 +1046,195 @@
       }
     },
     {
+      "id": "codex_business",
+      "name": "Codex_Business",
+      "tierLabel": "ChatGPT Business",
+      "flagshipModel": "gpt-6.3-astra",
+      "flagshipDisplayName": "GPT-6.3 Astra",
+      "flagshipEffort": "max",
+      "vendor": "OpenAI",
+      "colorVar": "chart-2",
+      "pricing": {
+        "monthlyUsd": 25.0,
+        "annualUsd": 20.0,
+        "source": "OpenAI ChatGPT Business/Team ($25/mo monthly, $20/mo billed annually)"
+      },
+      "officialApiPerM": {
+        "input": 8.0,
+        "cacheRead": 0.4,
+        "cacheWrite": 10.0,
+        "output": 40.0
+      },
+      "benchmarkModel": {
+        "slug": "codex/gpt-6-3-astra/max",
+        "name": "Codex · GPT-6.3 Astra (Max)",
+        "agent": "Codex",
+        "agentSlug": "codex",
+        "model": "GPT-6.3 Astra",
+        "modelSlug": "gpt-6-3-astra",
+        "creator": "OpenAI",
+        "effort": "max",
+        "isAgentDefault": true,
+        "score": 0.552876,
+        "scorePct": 55.29,
+        "costPerTaskUsd": 6.1972,
+        "costPerSolvedTaskUsd": 11.209,
+        "tokensPerTask": {
+          "input": 6540803,
+          "cacheRead": 6351119,
+          "output": 36582
+        },
+        "cacheHitRate": 0.971,
+        "stepsPerTask": 90.2,
+        "timePerTaskSec": 1360.3
+      },
+      "quota": {
+        "weeklyTo5hRatio": 6.4,
+        "ratioRange": [
+          6.37,
+          6.42
+        ],
+        "pctWeeklyPerFull5h": 15.6
+      },
+      "tokens": {
+        "weeklyInputTokens": 147168001,
+        "weeklyOutputTokens": 551031
+      },
+      "metrics": {
+        "observed": {
+          "usdPer1PctWeekly": 1.07,
+          "full5hApiUsd": 16.8,
+          "weeklyApiUsd": 107.4,
+          "monthlyApiUsd": 467.0,
+          "apiMultiplierMonthly": 18.7,
+          "apiMultiplierAnnual": 23.4,
+          "full5hTasks": 2.71,
+          "weeklyTasks": 17.3,
+          "monthlyTasks": 75.4,
+          "expectedSolvedWeekly": 9.58,
+          "expectedSolvedMonthly": 41.7,
+          "tasksPerDollarMonthly": 3.02,
+          "tasksPerDollarAnnual": 3.77,
+          "solvedPerDollarMonthly": 1.67,
+          "effectiveUsdPerTaskMonthly": 0.33,
+          "effectiveUsdPerTaskAnnual": 0.27,
+          "weeklyTo5hRatio": 6.4
+        },
+        "matched5m": null
+      },
+      "sample": {
+        "ratioWindows": 23,
+        "ratioPoints": 4140,
+        "value5hWindows": 13,
+        "value5hPctObserved": 836.0,
+        "valueWeeklyPctObserved": 132.0,
+        "full5hWindows": 6,
+        "dateSpan": "2026-12",
+        "confidence": "High",
+        "valuationMethod": "account_calibrated",
+        "localCoveragePct": 79.9,
+        "calibratedDays": 8,
+        "calibratedWeeklyPct": 176.0,
+        "windowWeeklyApiUsd": 105.7,
+        "calibrationDeltaPct": 1.6
+      },
+      "modelValue": {
+        "status": "measured",
+        "method": "window_regression",
+        "minRankWindows": 2,
+        "interval": [
+          0.1,
+          0.9
+        ],
+        "windowsUsed": 13,
+        "fitR2": 0.984,
+        "weeksPerMonth": 4.35,
+        "models": [
+          {
+            "id": "gpt-6.3-astra",
+            "displayName": "GPT-6.3 Astra",
+            "vendor": "OpenAI",
+            "windows": 12,
+            "pct5hObserved": 612.7,
+            "confidence": "High",
+            "weeklyTokens": 146537211,
+            "weeklyOutputTokens": 587623,
+            "cacheHitPct": 97.9,
+            "weeklyApiUsd": 105.0,
+            "weeklyApiUsdRange": [
+              101.0,
+              107.9
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 1.05,
+            "usdPerMTok": 0.716,
+            "benchmark": {
+              "slug": "codex/gpt-6-3-astra/max",
+              "score": 0.552876,
+              "scorePct": 55.29,
+              "costPerTaskUsd": 6.1972
+            },
+            "weeklyTasks": 16.94,
+            "expectedSolvedWeekly": 9.37,
+            "rankable": true
+          },
+          {
+            "id": "gpt-6.2-sol",
+            "displayName": "GPT-6.2 Sol",
+            "vendor": "OpenAI",
+            "windows": 3,
+            "pct5hObserved": 74.4,
+            "confidence": "Medium",
+            "weeklyTokens": 220955841,
+            "weeklyOutputTokens": 1090298,
+            "cacheHitPct": 96.8,
+            "weeklyApiUsd": 46.3,
+            "weeklyApiUsdRange": [
+              40.8,
+              50.6
+            ],
+            "weeklyApiUsdMatched5m": null,
+            "usdPer1PctWeekly": 0.463,
+            "usdPerMTok": 0.21,
+            "benchmark": {
+              "slug": "codex/gpt-6-2-sol/max",
+              "score": 0.486171,
+              "scorePct": 48.62,
+              "costPerTaskUsd": 1.2157
+            },
+            "weeklyTasks": 38.09,
+            "expectedSolvedWeekly": 18.52,
+            "rankable": true
+          }
+        ],
+        "unmeasured": [],
+        "spread": {
+          "tokens": {
+            "min": 146537211.0,
+            "minModelId": "gpt-6.3-astra",
+            "max": 220955841.0,
+            "maxModelId": "gpt-6.2-sol",
+            "ratio": 1.51
+          },
+          "usd": {
+            "min": 46.3,
+            "minModelId": "gpt-6.2-sol",
+            "max": 105.0,
+            "maxModelId": "gpt-6.3-astra",
+            "ratio": 2.27
+          },
+          "tasks": {
+            "min": 16.94,
+            "minModelId": "gpt-6.3-astra",
+            "max": 38.09,
+            "maxModelId": "gpt-6.2-sol",
+            "ratio": 2.25
+          }
+        },
+        "bestValueModelId": "gpt-6.2-sol"
+      }
+    },
+    {
       "id": "antigravity",
       "name": "Antigravity",
       "tierLabel": "Google AI Pro",
@@ -1266,8 +1266,8 @@
         "isAgentDefault": true,
         "score": 0.588079,
         "scorePct": 58.81,
-        "costPerTaskUsd": 6.8649,
-        "costPerSolvedTaskUsd": 11.6734,
+        "costPerTaskUsd": 9.959,
+        "costPerSolvedTaskUsd": 16.9348,
         "tokensPerTask": {
           "input": 13746023,
           "cacheRead": 13266185,
@@ -1297,15 +1297,15 @@
           "monthlyApiUsd": 498.0,
           "apiMultiplierMonthly": 24.9,
           "apiMultiplierAnnual": null,
-          "full5hTasks": 4.2,
-          "weeklyTasks": 16.7,
-          "monthlyTasks": 72.5,
-          "expectedSolvedWeekly": 9.8,
-          "expectedSolvedMonthly": 42.6,
-          "tasksPerDollarMonthly": 3.63,
+          "full5hTasks": 2.89,
+          "weeklyTasks": 11.5,
+          "monthlyTasks": 50.0,
+          "expectedSolvedWeekly": 6.76,
+          "expectedSolvedMonthly": 29.4,
+          "tasksPerDollarMonthly": 2.5,
           "tasksPerDollarAnnual": null,
-          "solvedPerDollarMonthly": 2.13,
-          "effectiveUsdPerTaskMonthly": 0.28,
+          "solvedPerDollarMonthly": 1.47,
+          "effectiveUsdPerTaskMonthly": 0.4,
           "effectiveUsdPerTaskAnnual": null,
           "weeklyTo5hRatio": 3.97
         },
@@ -1313,7 +1313,7 @@
       },
       "sample": {
         "ratioWindows": 7,
-        "ratioPoints": 94,
+        "ratioPoints": 159,
         "valueWeeklyWindows": 3,
         "valueWeeklyPctObserved": 220.9,
         "dateSpan": "2026-12",
@@ -1353,10 +1353,10 @@
               "slug": "antigravity-cli/gemini-4-neon/xhigh",
               "score": 0.588079,
               "scorePct": 58.81,
-              "costPerTaskUsd": 6.8649
+              "costPerTaskUsd": 9.959
             },
-            "weeklyTasks": 20.89,
-            "expectedSolvedWeekly": 12.28,
+            "weeklyTasks": 14.4,
+            "expectedSolvedWeekly": 8.47,
             "rankable": false
           },
           {
@@ -1410,7 +1410,7 @@
         },
         "bestValueModelId": null,
         "labels": {
-          "calls": 4142,
+          "calls": 4174,
           "labelledPct": 99.8,
           "inferredPct": 0.2
         }
@@ -1487,10 +1487,10 @@
     "promotions": "While a vendor counts usage at a reduced rate, each call is scaled by that rate before it is compared with the quota it used. All values therefore describe the standard quota, and the promotion is listed separately with its dates and multiplier.",
     "apiDollarValue": "Claude uses the logged token mix at reference rates per full five-hour allowance times the weekly ratio. Codex uses account-calibrated dollars per full week when available, otherwise local windows. Antigravity uses the weekly high-water samples. Monthly value = weekly value × weeksPerMonth.",
     "taskValue": "Weekly API dollar capacity divided by the Artificial Analysis Coding Agent Index average API cost per task for the plan's model in its own agent harness (Claude Code, Codex, Antigravity CLI). The index weights its three benchmarks equally. Score-adjusted tasks = attempts × index score (partial credit counts). Past weeks are recomputed on the same basis, each with the model that was the plan's reference then.",
-    "modelValue": "Per-model value treats every five-hour window that climbed at least 10% as one equation: the climb equals the sum, over the models used in it, of each model's credit burn rate times its API dollars in that window. A non-negative least-squares fit over all windows recovers each model's rate, so mixed windows count too; a bootstrap over windows gives its p10-p90 range. One full weekly quota is the plan's 5h-to-weekly ratio times 100% divided by that rate. Dollars price the model's own calls at its official standard-tier rate; tasks divide those dollars by the model's Coding Agent Index cost per task, and weighted tasks multiply by its index score. Codex windows must lie on UTC days on which this Mac's logs cover 80-110% of the account's tokens. Antigravity calls without a model label take the model their conversation names. Models without a verified price are still included in the fit at the plan reference model's rates so they do not skew shared windows, and are hidden from the UI tables until their rates and benchmarks are confirmed.",
+    "modelValue": "Per-model value treats every five-hour window that climbed at least 10% as one equation: the climb equals the sum, over the models used in it, of each model's credit burn rate times its API dollars in that window. A non-negative least-squares fit over all windows recovers each model's rate, so mixed windows count too; a bootstrap over windows gives its p10-p90 range. One full weekly quota is the plan's 5h-to-weekly ratio times 100% divided by that rate. Dollars price the model's own calls at its official standard-tier rate; tasks divide those dollars by the model's Coding Agent Index cost per task, and weighted tasks multiply by its index score. Codex windows must lie on UTC days on which the local logs cover 80-110% of the account's tokens. Antigravity calls without a model label take the model their conversation names. Models without a verified price are still included in the fit at the plan reference model's rates so they do not skew shared windows, and are hidden from the UI tables until their rates and benchmarks are confirmed.",
     "caveats": [
-      "Personal and highly subjective: inferred from Aarick's own usage on a single machine; not an objective measurement or an official vendor limit. Updated weekly.",
-      "Local telemetry is calibrated for Codex with the account's own daily token totals, so web and other-device usage is reflected. Claude and Antigravity remain local single-machine telemetry only: web or multi-device usage consumes quota outside local logs, making measured capacity a conservative lower bound.",
+      "Personal and highly subjective: inferred from Aarick's own usage; not an objective measurement or an official vendor limit. Updated weekly.",
+      "Local telemetry is calibrated for Codex with the account's own daily token totals, so web and other-device usage is reflected. Claude and Antigravity rely on local telemetry only: web usage and usage on other devices consume quota outside local logs, making measured capacity a conservative lower bound.",
       "Codex account daily totals come from OpenAI's server-side daily buckets, which lag the in-progress UTC day. The current day is excluded and days where the account total is below 95% of the local total are skipped; calibration needs at least 2 settled days, 20% weekly quota and 30% local token coverage, with at least half the local cost on the flagship model.",
       "Claude observed uses logged 5m and 1h writes. The all-5m comparison only reprices 1h writes. Hits, token counts, quota, task estimates and optimizer results stay fixed.",
       "Per-model values rest on a few dozen windows at most; each row shows its window count, confidence and p10-p90 range, and a model with fewer than two windows or a range wider than 2x is shown but never ranked. Vendors can change credit rates over time, and each model's windows come from the period in which it was in use. Antigravity meters Gemini models and Claude-and-GPT models in separate pools; only the Gemini pool is tracked, and its quota readings only go back to mid-December 2026.",
@@ -1502,7 +1502,7 @@
     "priceSource": {
       "name": "OpenRouter",
       "url": "https://openrouter.ai/api/v1/models",
-      "fetchedAt": "2026-12-22T21:57:23Z",
+      "fetchedAt": "2026-12-28T08:00:06Z",
       "fetchSource": "live"
     },
     "defaultReference": "gpt-6-3-astra",
@@ -2809,7 +2809,7 @@
           "output": 15.0
         },
         "overrides": [],
-        "costPerTaskUsd": 6.8649,
+        "costPerTaskUsd": 9.959,
         "openrouterEstimateUsd": null,
         "deviationPct": null,
         "status": "ok",
@@ -2911,127 +2911,15 @@
         "effort": "max",
         "scorePct": 48.99,
         "pricePerM": {
-          "input": 0.15,
-          "cacheRead": 0.003,
-          "cacheWrite": 0.15,
-          "output": 0.6
+          "input": 0.02,
+          "cacheRead": 0.018,
+          "cacheWrite": 0.02,
+          "output": 0.1
         },
-        "overrides": [
-          {
-            "minPromptTokens": null,
-            "utcStart": null,
-            "utcEnd": null,
-            "utcDays": [
-              "saturday",
-              "sunday"
-            ],
-            "wrapsMidnight": false,
-            "pricePerM": {
-              "input": 0.15,
-              "cacheRead": 0.003,
-              "cacheWrite": 0.15,
-              "output": 0.6
-            }
-          },
-          {
-            "minPromptTokens": null,
-            "utcStart": 0,
-            "utcEnd": 100,
-            "utcDays": [
-              "monday",
-              "tuesday",
-              "wednesday",
-              "thursday",
-              "friday"
-            ],
-            "wrapsMidnight": false,
-            "pricePerM": {
-              "input": 0.15,
-              "cacheRead": 0.003,
-              "cacheWrite": 0.15,
-              "output": 0.6
-            }
-          },
-          {
-            "minPromptTokens": null,
-            "utcStart": 100,
-            "utcEnd": 400,
-            "utcDays": [
-              "monday",
-              "tuesday",
-              "wednesday",
-              "thursday",
-              "friday"
-            ],
-            "wrapsMidnight": false,
-            "pricePerM": {
-              "input": 0.3,
-              "cacheRead": 0.006,
-              "cacheWrite": 0.15,
-              "output": 1.2
-            }
-          },
-          {
-            "minPromptTokens": null,
-            "utcStart": 400,
-            "utcEnd": 600,
-            "utcDays": [
-              "monday",
-              "tuesday",
-              "wednesday",
-              "thursday",
-              "friday"
-            ],
-            "wrapsMidnight": false,
-            "pricePerM": {
-              "input": 0.15,
-              "cacheRead": 0.003,
-              "cacheWrite": 0.15,
-              "output": 0.6
-            }
-          },
-          {
-            "minPromptTokens": null,
-            "utcStart": 600,
-            "utcEnd": 1000,
-            "utcDays": [
-              "monday",
-              "tuesday",
-              "wednesday",
-              "thursday",
-              "friday"
-            ],
-            "wrapsMidnight": false,
-            "pricePerM": {
-              "input": 0.3,
-              "cacheRead": 0.006,
-              "cacheWrite": 0.15,
-              "output": 1.2
-            }
-          },
-          {
-            "minPromptTokens": null,
-            "utcStart": 1000,
-            "utcEnd": 0,
-            "utcDays": [
-              "monday",
-              "tuesday",
-              "wednesday",
-              "thursday",
-              "friday"
-            ],
-            "wrapsMidnight": true,
-            "pricePerM": {
-              "input": 0.15,
-              "cacheRead": 0.003,
-              "cacheWrite": 0.15,
-              "output": 0.6
-            }
-          }
-        ],
+        "overrides": [],
         "costPerTaskUsd": 0.4342,
-        "openrouterEstimateUsd": 0.1881,
-        "deviationPct": -56.7,
+        "openrouterEstimateUsd": 0.2941,
+        "deviationPct": -32.3,
         "status": "ok",
         "reason": null,
         "notes": [],
@@ -3053,14 +2941,14 @@
         "scorePct": 36.83,
         "pricePerM": {
           "input": 0.098,
-          "cacheRead": 0.00294,
+          "cacheRead": 0.0029,
           "cacheWrite": 0.098,
           "output": 0.294
         },
         "overrides": [],
         "costPerTaskUsd": 0.321,
-        "openrouterEstimateUsd": 0.1103,
-        "deviationPct": -65.6,
+        "openrouterEstimateUsd": 0.1097,
+        "deviationPct": -65.8,
         "status": "ok",
         "reason": null,
         "notes": [],
@@ -3081,15 +2969,15 @@
         "effort": "max",
         "scorePct": 40.12,
         "pricePerM": {
-          "input": 0.0774,
-          "cacheRead": 0.0765,
-          "cacheWrite": 0.0774,
-          "output": 1.554
+          "input": 0.45,
+          "cacheRead": 0.0,
+          "cacheWrite": 0.45,
+          "output": 2.0
         },
         "overrides": [],
         "costPerTaskUsd": 5.4091,
-        "openrouterEstimateUsd": 1.5273,
-        "deviationPct": -71.8,
+        "openrouterEstimateUsd": 0.3657,
+        "deviationPct": -93.2,
         "status": "ok",
         "reason": null,
         "notes": [],
@@ -3110,15 +2998,15 @@
         "effort": "max",
         "scorePct": 36.82,
         "pricePerM": {
-          "input": 0.11,
-          "cacheRead": 0.02,
-          "cacheWrite": 0.11,
-          "output": 0.6
+          "input": 0.075,
+          "cacheRead": 0.015,
+          "cacheWrite": 0.075,
+          "output": 0.25
         },
         "overrides": [],
-        "costPerTaskUsd": 0.5437,
-        "openrouterEstimateUsd": 0.4191,
-        "deviationPct": -22.9,
+        "costPerTaskUsd": 0.8328,
+        "openrouterEstimateUsd": 0.2887,
+        "deviationPct": -65.3,
         "status": "ok",
         "reason": null,
         "notes": [],
@@ -3139,15 +3027,15 @@
         "effort": "max",
         "scorePct": 48.64,
         "pricePerM": {
-          "input": 0.2298,
-          "cacheRead": 0.17205,
-          "cacheWrite": 0.2298,
-          "output": 8.991
+          "input": 0.3,
+          "cacheRead": 0.15,
+          "cacheWrite": 0.3,
+          "output": 8.0
         },
         "overrides": [],
         "costPerTaskUsd": 2.9446,
-        "openrouterEstimateUsd": 1.9616,
-        "deviationPct": -33.4,
+        "openrouterEstimateUsd": 1.7405,
+        "deviationPct": -40.9,
         "status": "ok",
         "reason": null,
         "notes": [],
@@ -3195,7 +3083,7 @@
         "displayName": "Mistral 5 Flash",
         "vendor": "Mistral",
         "effort": "max",
-        "scorePct": 43.07,
+        "scorePct": 47.46,
         "pricePerM": {
           "input": 0.084,
           "cacheRead": 0.01,
@@ -3203,18 +3091,18 @@
           "output": 0.24
         },
         "overrides": [],
-        "costPerTaskUsd": 0.6653,
-        "openrouterEstimateUsd": 0.2279,
-        "deviationPct": -65.7,
+        "costPerTaskUsd": 0.6333,
+        "openrouterEstimateUsd": 0.2159,
+        "deviationPct": -65.9,
         "status": "ok",
         "reason": null,
         "notes": [],
         "tokensPerTask": {
-          "input": 17244458,
-          "cacheRead": 16916858,
-          "output": 130074
+          "input": 17119223,
+          "cacheRead": 16807456,
+          "output": 90014
         },
-        "score": 0.4307
+        "score": 0.474561
       },
       {
         "id": "mistral-5-nano",
@@ -3224,7 +3112,7 @@
         "displayName": "Mistral 5 Nano",
         "vendor": "Mistral",
         "effort": "max",
-        "scorePct": 31.27,
+        "scorePct": 41.65,
         "pricePerM": {
           "input": 0.042,
           "cacheRead": 0.005,
@@ -3232,18 +3120,18 @@
           "output": 0.12
         },
         "overrides": [],
-        "costPerTaskUsd": 0.35,
-        "openrouterEstimateUsd": 0.1198,
-        "deviationPct": -65.8,
+        "costPerTaskUsd": 0.4196,
+        "openrouterEstimateUsd": 0.1416,
+        "deviationPct": -66.2,
         "status": "ok",
         "reason": null,
         "notes": [],
         "tokensPerTask": {
-          "input": 17399579,
-          "cacheRead": 17121239,
-          "output": 187364
+          "input": 23087236,
+          "cacheRead": 22738559,
+          "output": 110704
         },
-        "score": 0.312695
+        "score": 0.416536
       },
       {
         "id": "muse-ember-1-1",
@@ -3437,30 +3325,25 @@
         "id": "beam-1-0",
         "openrouterId": "reflection/beam-1.0-501b-a23b",
         "aaSlug": "mirror/reflection-beam",
-        "agent": "Mirror",
+        "agent": "",
         "displayName": "Beam 1.0",
         "vendor": "Reflection",
         "effort": "",
-        "scorePct": 15.48,
+        "scorePct": null,
         "pricePerM": {
-          "input": 0.125,
-          "cacheRead": 0.015,
-          "cacheWrite": 0.125,
-          "output": 0.4
+          "input": null,
+          "cacheRead": null,
+          "cacheWrite": null,
+          "output": null
         },
         "overrides": [],
-        "costPerTaskUsd": 0.3719,
-        "openrouterEstimateUsd": 0.1366,
-        "deviationPct": -63.3,
-        "status": "ok",
-        "reason": null,
+        "costPerTaskUsd": null,
+        "openrouterEstimateUsd": null,
+        "deviationPct": null,
+        "status": "excluded",
+        "reason": "benchmarkUnavailable",
         "notes": [],
-        "tokensPerTask": {
-          "input": 5526767,
-          "cacheRead": 5183442,
-          "output": 39737
-        },
-        "score": 0.15477
+        "tokensPerTask": null
       }
     ]
   }
